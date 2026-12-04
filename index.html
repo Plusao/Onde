@@ -1273,6 +1273,17 @@ button.ladder{width:100%;text-align:left;color:inherit}
 .obsl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;font-weight:600;color:var(--mut)}
 .obsl span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
 .obs>div:last-child{min-width:0}.obs .sb{white-space:normal}
+
+/* ===== v46 : naissance en musique ===== */
+.bdr{display:flex;gap:8px;align-items:center}
+.bdr input{flex:1;min-width:0;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:600 16px Inter,sans-serif;padding:0 12px;color-scheme:dark}
+.bdr .btn{flex:none;padding:0 16px;height:46px}
+.bdhero{text-align:center;margin:6px 0 10px}.bdhero small{color:var(--mut);font-weight:600}.bdhero b{display:block;font-family:Sora;font-size:30px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(90deg,#ffc46b,#ff8fb8,#c9a6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bdch{justify-content:center;flex-wrap:wrap}
+.bdrow{display:flex;align-items:center;gap:12px;padding:8px 0}
+.bdrow .rk{width:24px;text-align:center;color:var(--mut);font-weight:800;flex:none}
+.bdrow .mid{flex:1;min-width:0}.bdrow .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bdrow .sb{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdrow:nth-child(1) .rk{color:#ffc46b}.bdrow:nth-child(2) .rk{color:#d4e5ff}.bdrow:nth-child(3) .rk{color:#ffad78}
 </style>
 </head>
 <body class="booting">
@@ -1317,7 +1328,7 @@ button.ladder{width:100%;text-align:left;color:inherit}
     <li><b>2</b><span>Coche <strong>Historique de streaming étendu</strong> et valide la demande (mail de confirmation).</span></li>
     <li><b>3</b><span>Quand le mail arrive (jusqu'à 30 jours), télécharge le <strong>.zip</strong> et importe-le direct ici, ou les fichiers <strong>Streaming_History_Audio_….json</strong>.</span></li>
   </ul>
-  <p class="priv">Tout est calculé sur ton appareil. Rien n'est envoyé nulle part. · v45</p>
+  <p class="priv">Tout est calculé sur ton appareil. Rien n'est envoyé nulle part. · v46</p>
 </div>
 
 <main id="app" hidden>
@@ -1905,7 +1916,7 @@ function fyBuild(){
   </section><section id="fyR">${recs.length?`<h2>Records de séries</h2><div class="card list">${rowsCustom(recs.map(([a,b])=>({kind:'ar',key:a,name:a,sub:'jusqu\'à la semaine du '+wl(b.end),val:b.n+' sem.',valSub:'dans le top 5'})))}</div>`:''}
   </section><p class="note" style="margin:14px 4px 0">Calculé jusqu'à ta dernière écoute importée, le ${fmtDate(maxT)}.</p>`;
 }
-const PTITLE={day:'Jour par jour',time:"Temps d'écoute",habits:'Habitudes',disc:'Découvertes','top:ar':'Top artistes','top:tr':'Top titres','top:al':'Top albums',item:'',pl:'Playlist',rank:'Ton rang',ach:'Succès',rec:'Records de séries',wrap:'Wrapped'};
+const PTITLE={bday:'Ta naissance en musique',day:'Jour par jour',time:"Temps d'écoute",habits:'Habitudes',disc:'Découvertes','top:ar':'Top artistes','top:tr':'Top titres','top:al':'Top albums',item:'',pl:'Playlist',rank:'Ton rang',ach:'Succès',rec:'Records de séries',wrap:'Wrapped'};
 function renderView(keep){
   const pg=stack[stack.length-1];const sheetI=!!pg&&pg.n==='item';
   $('#top').hidden=!!pg&&!sheetI;$('#phead').hidden=!pg||sheetI;$('#v-page').hidden=!pg;$('#sheetbg').hidden=!sheetI;
@@ -1913,9 +1924,9 @@ function renderView(keep){
   document.querySelectorAll('#navin button').forEach(b=>b.classList.toggle('on',b.dataset.tab===root));if(!navDrag)placeLens(true);
   if(pg&&!sheetI){
     $('#pgTitle').textContent=pg.n==='item'?'':PTITLE[pg.n];
-    const chips=!['item','pl','rank','ach','rec','wrap','day'].includes(pg.n);$('#pgChips').hidden=!chips;
+    const chips=!['item','pl','rank','ach','rec','wrap','day','bday'].includes(pg.n);$('#pgChips').hidden=!chips;
     if(chips){const opts=[['1d',"Aujourd'hui"],['7d','7 jours'],['4w','4 semaines'],['6m','6 mois'],['12m','12 mois'],...years().map(y=>[String(y),String(y)]),['all','Tout']];$('#pgChips').innerHTML=opts.map(([k,l])=>`<button class="chip ${period===k?'on':''}" data-p="${k}">${l}</button>`).join('');}
-    const html=pg.n==='day'?pageDay(pg):pg.n==='time'?pageTime():pg.n==='habits'?pageHabits():pg.n==='disc'?pageDisc():pg.n==='item'?pageItem(pg.kind,pg.key):pg.n==='pl'?pagePl(pg.id):pg.n==='rank'?pageRank2():pg.n==='ach'?achHtml().replace(/<h2>.*?<\/h2>/,''):pg.n==='rec'?(rForYou(),fyPart('fyR').replace(/<h2>.*?<\/h2>/,'')||'<p class="mut">Pas encore de record.</p>'):pg.n==='wrap'?pageWrap():pageTop(pg.n.slice(4));
+    const html=pg.n==='bday'?pageBday(pg):pg.n==='day'?pageDay(pg):pg.n==='time'?pageTime():pg.n==='habits'?pageHabits():pg.n==='disc'?pageDisc():pg.n==='item'?pageItem(pg.kind,pg.key):pg.n==='pl'?pagePl(pg.id):pg.n==='rank'?pageRank2():pg.n==='ach'?achHtml().replace(/<h2>.*?<\/h2>/,''):pg.n==='rec'?(rForYou(),fyPart('fyR').replace(/<h2>.*?<\/h2>/,'')||'<p class="mut">Pas encore de record.</p>'):pg.n==='wrap'?pageWrap():pageTop(pg.n.slice(4));
     const v=$('#v-page');v.innerHTML=html;v.style.animation='none';v.offsetWidth;v.style.animation='';addHideBar(pg);
   }
   if((!pg||sheetI)&&!(keep===true&&$('#v-'+root).firstChild)){({home:rHome,artists:rTopAll,explore:rExplore,foryou:rForYou,wrap:rWrapNew,me:rMe,search:rSearchTab})[root]();if(root==='me')appendHiddenCard();if(root==='wrap'&&!rWrap.cf){rWrap.cf=1;setTimeout(()=>confetti(),350);}if(root==='home'&&typeof renderNow==='function')renderNow();}
@@ -2999,7 +3010,7 @@ function rMe(){
   <h2>Succès <span style="font-size:15px;color:var(--mut);font-weight:600">${lv}/${A.length*4}</span></h2>
   <div class="achs">${top6.map(a=>`<div class="ach ${a.on?'on':''} l${a.lv}" data-ach="${a.id}"><div class="md" style="--lc:${LVC[a.lv]}"><em>${a.ic}</em></div><div class="an">${a.name}</div><div class="alv" style="color:${LVC[a.lv]}">${a.lv?LVL[a.lv]:'À débloquer'}</div></div>`).join('')}</div>
   <button class="btn ghost" data-open="ach" style="width:100%;margin-top:10px">Voir tous les succès</button>
-  ${milestonesHtml()}${obscHtml()}
+  ${milestonesHtml()}${obscHtml()}${bdCard()}
   <h2>Plus de stats</h2>
   <div class="card list links">
     ${[['time','⏱️',"Temps d'écoute",'Évolution, calendrier, records'],['habits','🕘','Habitudes','Horloge, jours, appareils, zappés'],['disc','🧭','Découvertes','Nouveaux artistes, coups de foudre'],['rec','🏆','Records de séries','Tes plus longues séries']].map(([k,ic,t,s])=>`<button class="row" data-open="${k}"><span class="lic">${ic}</span><div class="mid"><div class="nm">${t}</div><div class="sb">${s}</div></div>${CHEV.replace('<svg','<svg style="width:16px;height:16px;flex:none;color:var(--mut)"')}</button>`).join('')}
@@ -3436,6 +3447,53 @@ async function obscLoad(){if(INFRAME||isDemo||!ALL.length)return;const since=max
   el.innerHTML=`<div class="obs"><div class="obsn"><span data-count="${score}">0</span><small>/100</small></div><div><div class="nm">${lab}</div><div class="sb">Plus ton score est haut, plus tu écoutes des artistes peu connus.</div></div></div><div class="obsbar"><i style="width:${u/tot*100}%;background:#ff5fa8"></i><i style="width:${m/tot*100}%;background:#7ff6ff"></i><i style="width:${b/tot*100}%;background:#ffc46b"></i></div><div class="obsl"><span style="--c:#ff5fa8">Underground ${pc(u)} %</span><span style="--c:#7ff6ff">Montant ${pc(m)} %</span><span style="--c:#ffc46b">Connu ${pc(b)} %</span></div>${rare?`<p class="note" style="margin-top:10px">Ta pépite la plus rare : <b>${esc(rare.o.r.ar)}</b>, ${nf.format(rare.f)} fans sur Deezer.</p>`:''}`;
   runCounters();}
 {const _rMe0=rMe;rMe=function(){_rMe0();obscLoad();};}
+/* ======================= v46 : ta naissance en musique ======================= */
+const BD_SC=[['d','Le jour J'],['w','La semaine'],['m','Le mois'],['y',"L'année"]];
+const BD_CACHE=new Map();
+const bdGet=()=>{try{return lsGet('ondes.bday')||'';}catch(e){return'';}};
+const iso=d=>d.toISOString().slice(0,10);
+function bdRange(ds,sc){const[y,m,d]=ds.split('-').map(Number);
+  if(sc==='d')return[new Date(Date.UTC(y,m-1,d)),new Date(Date.UTC(y,m-1,d+1)),11];
+  if(sc==='w')return[new Date(Date.UTC(y,m-1,d-3)),new Date(Date.UTC(y,m-1,d+4)),11];
+  if(sc==='m')return[new Date(Date.UTC(y,m-1,1)),new Date(Date.UTC(y,m,1)),10];
+  return[new Date(Date.UTC(y,0,1)),new Date(Date.UTC(y+1,0,1)),9];}
+async function bdQuery(ds,sc){const k=ds+'|'+sc;if(BD_CACHE.has(k))return BD_CACHE.get(k);
+  const[a,b,prec]=bdRange(ds,sc);
+  const q=`SELECT ?album ?albumLabel (SAMPLE(?d) AS ?date) (MAX(?l) AS ?links) (GROUP_CONCAT(DISTINCT ?an; separator=", ") AS ?artists) WHERE {
+ VALUES ?type { wd:Q482994 wd:Q208569 }
+ ?album wdt:P31 ?type; wikibase:sitelinks ?l; p:P577/psv:P577 [ wikibase:timeValue ?d; wikibase:timePrecision ?p ].
+ FILTER(?d >= "${iso(a)}T00:00:00Z"^^xsd:dateTime && ?d < "${iso(b)}T00:00:00Z"^^xsd:dateTime && ?p >= ${prec})
+ OPTIONAL { ?album wdt:P175 ?ar. ?ar rdfs:label ?an. FILTER(LANG(?an)="en") }
+ SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". ?album rdfs:label ?albumLabel. }
+} GROUP BY ?album ?albumLabel ORDER BY DESC(?links) LIMIT 40`;
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+  try{const r=await fetch('https://query.wikidata.org/sparql',{method:'POST',headers:{'Accept':'application/sparql-results+json','Content-Type':'application/x-www-form-urlencoded'},body:'query='+encodeURIComponent(q),signal:ctl.signal});
+    if(!r.ok)return null;const j=await r.json();
+    const out=(j.results.bindings||[]).map(x=>({al:x.albumLabel&&x.albumLabel.value||'',ar:x.artists&&x.artists.value||'',d:x.date?x.date.value.slice(0,10):'',n:+(x.links&&x.links.value||0)})).filter(o=>o.al&&!/^Q\d+$/.test(o.al)).filter((o,i,arr)=>arr.findIndex(z=>z.al===o.al&&z.ar===o.ar)===i);
+    BD_CACHE.set(k,out);return out;}catch(e){return null;}finally{clearTimeout(tm);}}
+async function bdCover(o){const key='bd:'+o.al+'\u0001'+o.ar;if(IMG.has(key))return key;
+  const q=o.ar?`artist:"${o.ar.split(',')[0]}" album:"${o.al}"`:o.al;const d=await dzJ('https://api.deezer.com/search/album?limit=3&q='+encodeURIComponent(q));
+  const x=d&&(d.data||[])[0];if(x&&(x.cover_big||x.cover_medium))imgSet(key,okDz(x.cover_big||x.cover_medium));return key;}
+const bdFmt=ds=>{if(!ds)return'';const[y,m,d]=ds.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});};
+function bdCard(){const v=bdGet(),max=iso(new Date());
+  return`<h2>Ta naissance en musique</h2><div class="card bdc"><p class="mut" style="margin:0 0 12px">Les albums sortis le jour où tu es né, des plus marquants aux moins connus.</p><div class="bdr"><input type="date" id="bdIn" min="1940-01-01" max="${max}" value="${esc(v)}" aria-label="Ta date de naissance"><button class="btn" data-bdgo>Voir les albums</button></div><p class="note" style="margin:8px 2px 0">Ta date reste sur ton téléphone.</p></div>`;}
+function pageBday(pg){const ds=pg.d,sc=pg.sc||'d';
+  setTimeout(()=>bdLoad(ds,sc,!pg.sc),30);
+  return`<div class="bdhero"><small>Né le</small><b>${esc(bdFmt(ds))}</b></div><div class="chips bdch">${BD_SC.map(([k,l])=>`<button class="chip ${k===sc?'on':''}" data-bdsc="${k}">${l}</button>`).join('')}</div><p class="note" id="bdNote" style="margin:4px 2px 10px">Classés par notoriété : nombre de pages Wikipédia consacrées à l'album.</p><div class="card list" id="bdl"><div class="loading"><i></i>Je fouille les sorties de l'époque…</div></div>`;}
+async function bdLoad(ds,sc,auto){const el=$('#bdl');if(!el)return;
+  let L=await bdQuery(ds,sc),used=sc;
+  if(auto&&L&&L.length<6){for(const nx of['w','m','y'].slice(['d','w','m'].indexOf(sc))){const L2=await bdQuery(ds,nx);if(L2&&L2.length>=6){L=L2;used=nx;break;}}}
+  const top=stack[stack.length-1];if(!top||top.n!=='bday'||top.d!==ds||!$('#bdl'))return;
+  if(used!==sc){top.sc=used;document.querySelectorAll('[data-bdsc]').forEach(b=>b.classList.toggle('on',b.dataset.bdsc===used));const n=$('#bdNote');if(n)n.innerHTML=`Peu d'albums connus sortis pile ce jour-là, alors j'ai élargi à <b>${({w:'la semaine',m:'tout le mois',y:"toute l'année"})[used]}</b>. Classés par notoriété.`;}
+  if(L===null){$('#bdl').innerHTML=`<p class="mut">Impossible de joindre la base d'albums${INFRAME?' depuis cet aperçu : essaie sur ta version en ligne':' pour l\'instant, réessaie dans un moment'}.</p>`;return;}
+  if(!L.length){$('#bdl').innerHTML='<p class="mut">Aucun album trouvé sur cette période.</p>';return;}
+  $('#bdl').innerHTML=L.slice(0,30).map((o,i)=>{const key='bd:'+o.al+'\u0001'+o.ar;return`<div class="bdrow rin" style="--d:${Math.min(i,12)*45}ms"><b class="rk">${i+1}</b>${art(o.al,'sq','md','',key)}<div class="mid"><div class="nm">${esc(o.al)}</div><div class="sb">${esc(o.ar||'Artiste inconnu')}${o.d?' · '+esc(bdFmt(o.d)):''}</div></div><a class="lk splk" href="https://open.spotify.com/search/${encodeURIComponent((o.al+' '+(o.ar.split(',')[0]||'')).trim())}" target="_blank" rel="noopener" aria-label="Ouvrir dans Spotify">${SP_IC}</a></div>`;}).join('');
+  hydrate();
+  if(!INFRAME){await pool(L.slice(0,30),bdCover,3);if($('#bdl'))hydrate();}}
+document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;
+  if(T.closest('[data-bdgo]')){e.preventDefault();e.stopPropagation();const v=($('#bdIn')||{}).value;if(!v){toast('Choisis ta date de naissance');const i=$('#bdIn');if(i)i.focus();return;}lsSet('ondes.bday',v);go({n:'bday',d:v});return;}
+  const s=T.closest('[data-bdsc]');if(s){e.preventDefault();e.stopPropagation();const top=stack[stack.length-1];if(top&&top.n==='bday'){top.sc=s.dataset.bdsc;renderView();}return;}
+},true);
 let shS=null;
 document.addEventListener('touchstart',e=>{const sh=e.target.closest&&e.target.closest('#v-page.asheet');const t=e.touches[0];shS=(sh&&e.touches.length===1&&sh.scrollTop<=0&&!e.target.closest('input,.plrow,.chips,.bars.scroll,.ycal'))?{y:t.clientY,x:t.clientX,t:Date.now(),el:sh,on:false,dy:0}:null;},{passive:true});
 $('#v-page').addEventListener('touchmove',e=>{if(!shS)return;const t=e.touches[0],dy=t.clientY-shS.y,dx=t.clientX-shS.x;
