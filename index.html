@@ -1319,6 +1319,18 @@ button.ladder{width:100%;text-align:left;color:inherit}
 .bilan-result ul{padding-inline-start:20px;margin-block:8px 16px}
 .bilan-result h3:not(:first-child){margin-top:15px}
 .bilan :focus-visible,.bilan-link:focus-visible{outline:2px solid #ffc2de;outline-offset:2px}
+
+/* ===== v53 : verre plus fluide ===== */
+.top .icon,.top .pill,.phead .icon{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(255,255,255,.085)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  nav.bot{-webkit-backdrop-filter:blur(15px) saturate(140%);backdrop-filter:blur(15px) saturate(140%)}
+  .mini{-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+}
+nav.bot{contain:layout style}
+#lens{backface-visibility:hidden}
+#lens.jump::before{animation:lensJump .52s cubic-bezier(.3,.75,.3,1)}
+@keyframes lensJump{0%{transform:scale(1,1)}30%{transform:scale(1.18,.88)}62%{transform:scale(.96,1.04)}100%{transform:scale(1,1)}}
+@media(prefers-reduced-motion:reduce){#lens.jump::before{animation:none}}
 </style>
 </head>
 <body class="booting">
@@ -1370,7 +1382,7 @@ button.ladder{width:100%;text-align:left;color:inherit}
     <li><b>2</b><span>Coche <strong>Historique de streaming étendu</strong> et valide la demande (mail de confirmation).</span></li>
     <li><b>3</b><span>Quand le mail arrive (jusqu'à 30 jours), télécharge le <strong>.zip</strong> et importe-le direct ici, ou les fichiers <strong>Streaming_History_Audio_….json</strong>.</span></li>
   </ul>
-  <p class="priv">Ton historique importé reste sur cet appareil. Spotify et les services de métadonnées sont utilisés pour les fonctions en ligne. · v52</p>
+  <p class="priv">Ton historique importé reste sur cet appareil. Spotify et les services de métadonnées sont utilisés pour les fonctions en ligne. · v53</p>
 </div>
 
 <main id="app" hidden>
@@ -1875,11 +1887,17 @@ $('#navin').insertAdjacentHTML('beforeend',NAV.map(([k,l,p])=>`<button type="but
 const nv=$('#navin'),navBar=$('#nav'),navLens=$('#lens');
 const navButtons=[...nv.querySelectorAll('button')];
 const navMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let navDrag=null,navFrame=0,navSuppressClick=false;
+let navDrag=null,navFrame=0,navSuppressClick=false,navPending=null;
+function navGo(tab,jump){
+  if(tab===root&&!stack.length&&!navPending){setRoot(tab);return;}
+  const from=navButtons.findIndex(b=>b.dataset.tab===(navPending||root));navPending=tab;syncNav();
+  if(jump&&from>=0&&!navMotion.matches){navLens.classList.remove('jump');void navLens.offsetWidth;navLens.classList.add('jump');}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=navPending;navPending=null;if(t)setRoot(t);}));
+}
 nv.style.setProperty('--nav-count',navButtons.length);
 
 function syncNav(){
-  const selected=navButtons.findIndex(button=>button.dataset.tab===root);
+  const selected=navButtons.findIndex(button=>button.dataset.tab===(navPending||root));
   for(const [index,button] of navButtons.entries()){
     button.classList.toggle('on',index===selected);
     if(index===selected)button.setAttribute('aria-current','page');
@@ -1932,7 +1950,8 @@ function finishNavDrag(event,commit){
     const padding=drag.moved?26:0;
     const inside=event.clientY>=drag.top-padding&&event.clientY<=drag.bottom+padding;
     if(inside&&(drag.moved||(target===drag.button&&event.clientX>=drag.left&&event.clientX<=drag.left+drag.width))){
-      setRoot(target.dataset.tab);
+      navGo(target.dataset.tab,!drag.moved);
+      return;
     }
   }
   syncNav();
@@ -1964,7 +1983,7 @@ addEventListener('resize',()=>{if(navDrag)finishNavDrag({pointerId:navDrag.id},f
 nv.addEventListener('click',event=>{
   const button=event.target.closest('button[data-tab]');
   if(event.detail&&navSuppressClick){navSuppressClick=false;event.preventDefault();return;}
-  if(button)setRoot(button.dataset.tab);
+  if(button)navGo(button.dataset.tab,true);
 });
 
 /* ---------- top artistes ---------- */
@@ -2053,14 +2072,18 @@ function renderView(keep){
     const html=Object.hasOwn(bilanPages,pg.n)?pageBilan(pg):pg.n==='bday'?pageBday(pg):pg.n==='day'?pageDay(pg):pg.n==='time'?pageTime():pg.n==='habits'?pageHabits():pg.n==='disc'?pageDisc():pg.n==='item'?pageItem(pg.kind,pg.key):pg.n==='pl'?pagePl(pg.id):pg.n==='rank'?pageRank2():pg.n==='ach'?achHtml().replace(/<h2>.*?<\/h2>/,''):pg.n==='rec'?(rForYou(),fyPart('fyR').replace(/<h2>.*?<\/h2>/,'')||'<p class="mut">Pas encore de record.</p>'):pg.n==='wrap'?pageWrap():pageTop(pg.n.slice(4));
     const v=$('#v-page');v.innerHTML=html;v.style.animation='none';v.offsetWidth;v.style.animation='';addHideBar(pg);
   }
-  if((!pg||sheetI)&&!(keep===true&&$('#v-'+root).firstChild)){({home:rHome,artists:rTopAll,explore:rExplore,foryou:rForYou,wrap:rWrapNew,me:rMe,search:rSearchTab})[root]();if(root==='me')appendHiddenCard();if(root==='wrap'&&!rWrap.cf){rWrap.cf=1;setTimeout(()=>confetti(),350);}if(root==='home'&&typeof renderNow==='function')renderNow();}
+  const vEl=$('#v-'+root),vKeep=TAB_SWITCH&&!pg&&(root==='explore'||root==='me')&&vEl&&vEl.firstChild&&vEl.__sig===viewSig();
+  if(!vKeep&&!pg&&vEl)vEl.__sig=viewSig();
+  if((!pg||sheetI)&&!vKeep&&!(keep===true&&$('#v-'+root).firstChild)){({home:rHome,artists:rTopAll,explore:rExplore,foryou:rForYou,wrap:rWrapNew,me:rMe,search:rSearchTab})[root]();if(root==='me')appendHiddenCard();if(root==='wrap'&&!rWrap.cf){rWrap.cf=1;setTimeout(()=>confetti(),350);}if(root==='home'&&typeof renderNow==='function')renderNow();}
   if(sheetI){const v=$('#v-page');v.style.transform='';v.style.transition='';v.style.animation='';$('#sheetbg').style.cssText='';v.classList.add('asheet');v.scrollTop=0;v.innerHTML='<div class="grab" data-sheetclose></div>'+pageItem(pg.kind,pg.key);addHideBar(pg);}else{$('#v-page').classList.remove('asheet');}
   requestAnimationFrame(()=>{(keep===true?$('#v-page'):document).querySelectorAll(keep===true?'.bars.scroll,.ycal':'main .bars.scroll,main .ycal').forEach(b=>b.scrollLeft=b.scrollWidth);fxEnter();runCounters();});
 }
 const SCR={};
 function go(pg){const sh=pg.n==='item';if(!stack.length)SCR[root]=scrollY;stack.push(pg);renderView(sh);if(!sh)scrollTo(0,0);}
 function back(){const p=stack.pop(),sh=!!p&&p.n==='item';renderView(sh&&!stack.length);if(!sh&&!stack.length)scrollTo(0,SCR[root]||0);}
-function setRoot(r){const same=r===root&&!stack.length;if(!stack.length)SCR[root]=scrollY;if(same){scrollTo({top:0,behavior:navMotion.matches?'instant':'smooth'});return;}root=r;stack=[];renderView();scrollTo(0,SCR[r]||0);}
+let TAB_SWITCH=false;
+const viewSig=()=>[period,ALL.length,maxT,Object.keys(HIDE).length,active,isDemo,PLAY,dn(Date.now()),typeof wrapYear!=='undefined'?wrapYear:''].join('|');
+function setRoot(r){const same=r===root&&!stack.length;if(!stack.length)SCR[root]=scrollY;if(same){scrollTo({top:0,behavior:navMotion.matches?'instant':'smooth'});return;}root=r;stack=[];TAB_SWITCH=true;try{renderView();}finally{TAB_SWITCH=false;}scrollTo(0,SCR[r]||0);}
 function refresh(){F=filt();renderView();}
 function showApp(){
   const has=ALL.length>0;
