@@ -1060,7 +1060,7 @@ body:not(.booted) #top,body:not(.booted) main,body:not(.booted) #empty,body:not(
 .wshare{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);z-index:21;background:#fff;color:#000;font-weight:800;font-size:17px;padding:16px 30px;border-radius:999px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .wshare:active{transform:translateX(-50%) scale(.95)}
 /* slides spécifiques */
-.wcover{width:min(76vw,360px);aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55);position:relative;margin:18px 0}
+.wcover{width:min(70vw,340px);aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55);position:relative;margin:18px 0}
 .wcover img,.wcover .art{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
 .ws.on .wcover.float{animation:wZoom .9s cubic-bezier(.3,1.4,.5,1) .15s both,flt 6s 1.1s ease-in-out infinite}
 @keyframes flt{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-1.2deg)}}
@@ -1251,7 +1251,7 @@ button.ladder{width:100%;text-align:left;color:inherit}
 .holo i{mix-blend-mode:normal!important;opacity:.75!important}
 .ws:not(.on) *,.ws:not(.on)::after{animation-play-state:paused!important}
 .wcov{filter:none!important;animation-duration:30s!important}
-.wcov::after{content:'';position:absolute;inset:0;background:rgba(10,8,14,.55)}
+.wcov::after{content:'';position:absolute;inset:0;background:rgba(10,8,14,.72)}
 .acin::before{mix-blend-mode:normal!important;opacity:.35}
 .w26pill{justify-content:center}
 #w26snd{visibility:hidden}
@@ -1317,7 +1317,7 @@ button.ladder{width:100%;text-align:left;color:inherit}
     <li><b>2</b><span>Coche <strong>Historique de streaming étendu</strong> et valide la demande (mail de confirmation).</span></li>
     <li><b>3</b><span>Quand le mail arrive (jusqu'à 30 jours), télécharge le <strong>.zip</strong> et importe-le direct ici, ou les fichiers <strong>Streaming_History_Audio_….json</strong>.</span></li>
   </ul>
-  <p class="priv">Tout est calculé sur ton appareil. Rien n'est envoyé nulle part. · v44</p>
+  <p class="priv">Tout est calculé sur ton appareil. Rien n'est envoyé nulle part. · v45</p>
 </div>
 
 <main id="app" hidden>
@@ -3208,8 +3208,8 @@ function w26Build(W){const y=W.y,S=[],ik=o=>IKA(o.r.ar),it=r=>wimg(IKT(r)),ia=a=
     if(x.maxDay>=6)return`Tu l'as écouté ${x.maxDay} fois dans la même journée. Pourquoi changer quand on sait ce qu'on aime ?`;
     if(x.streak>=4)return`Tu l'as écouté ${x.streak} jours d'affilée. C'était ton petit rituel.`;
     return`${nf.format(o.n)} écoutes depuis ${mo}. Il ne t'a jamais vraiment quitté.`;};
-  [2,1].forEach(i=>{const o=T[i];if(!o)return;const u=it(o.r);S.push(`<section class="ws" style="--c:#f4978e" ${trSec(o.r)}>${i===1&&u?`<div class="wcov" style="background-image:url('${esc(u)}')"></div><div class="wfade"></div>`:holo('',[[30,10,50,12],[80,25,41,10],[50,40,33,15]])}<div class="wsin"><div class="wgrow"></div>${i===2||!u?`<div class="wcover float">${pic(u,o.r.tr)}${spFab('tr',[o.r],'spmini wsp')}</div>`:`<div ${wa(0)} style="align-self:flex-end">${spFab('tr',[o.r],'spmini')}</div><div class="wgrow"></div>`}<div ${wa(300,'zoom wkick')} style="font-size:clamp(28px,8vw,40px)">N° ${i+1}</div><div class="wtit">${words(o.r.tr,450,70)}</div><div ${wa(650,'wsub')}>${esc(o.r.ar)}</div><div ${wa(900,'wtxt')}>${esc(story(o,i))}</div><div class="wgrow" style="flex:.4"></div></div></section>`);});
-  if(T[0]){const o=T[0],u=it(o.r);S.push(`<section class="ws" style="--c:#f4978e" ${trSec(o.r)}>${u?`<div class="wcov" style="background-image:url('${esc(u)}');filter:blur(0) brightness(.5)"></div><div class="wfade"></div>`:holo('',[[50,30,77,14],[10,80,38,11]])}<div class="wsin"><div ${wa(0)} style="align-self:flex-end">${spFab('tr',[o.r],'spmini')}</div><div class="wgrow"></div>${u?'':`<div class="wcover float">${pic(u,o.r.tr)}</div>`}<div ${wa(250,'blur wkick')}>Ton titre préféré</div><div class="wtit" style="font-size:clamp(36px,11vw,58px)">${words(o.r.tr,400,90)}</div><div ${wa(700,'wsub')}>${esc(o.r.ar)}</div><div ${wa(950,'wtxt')}>${esc(story(o,0))}</div><div class="wgrow" style="flex:.25"></div></div></section>`);}
+  [2,1].forEach(i=>{const o=T[i];if(!o)return;const u=it(o.r);S.push(`<section class="ws" style="--c:#f4978e" ${trSec(o.r)}>${i===1&&u?`<div class="wcov" style="background-image:url('${esc(u)}')"></div><div class="wfade"></div>`:holo('',[[30,10,50,12],[80,25,41,10],[50,40,33,15]])}<div class="wsin"><div class="wgrow"></div><div class="wcover float">${pic(u,o.r.tr)}${spFab('tr',[o.r],'spmini wsp')}</div><div ${wa(300,'zoom wkick')} style="font-size:clamp(28px,8vw,40px)">N° ${i+1}</div><div class="wtit">${words(o.r.tr,450,70)}</div><div ${wa(650,'wsub')}>${esc(o.r.ar)}</div><div ${wa(900,'wtxt')}>${esc(story(o,i))}</div><div class="wgrow" style="flex:.4"></div></div></section>`);});
+  if(T[0]){const o=T[0],u=it(o.r);S.push(`<section class="ws" style="--c:#f4978e" ${trSec(o.r)}>${u?`<div class="wcov" style="background-image:url('${esc(u)}');filter:blur(0) brightness(.5)"></div><div class="wfade"></div>`:holo('',[[50,30,77,14],[10,80,38,11]])}<div class="wsin"><div class="wgrow"></div><div class="wcover float">${pic(u,o.r.tr)}${spFab('tr',[o.r],'spmini wsp')}</div><div ${wa(250,'blur wkick')}>Ton titre préféré</div><div class="wtit" style="font-size:clamp(36px,11vw,58px)">${words(o.r.tr,400,90)}</div><div ${wa(700,'wsub')}>${esc(o.r.ar)}</div><div ${wa(950,'wtxt')}>${esc(story(o,0))}</div><div class="wgrow" style="flex:.25"></div></div></section>`);}
   // 8 top artistes bulles
   if(A.length){const pos=[[0,4,52],[56,14,40],[4,60,30],[38,60,25],[68,64,21]];
     S.push(`<section class="ws" style="--c:#a99cff;background:radial-gradient(130% 70% at 50% 40%,#3b2a9e 0%,#1e1747 55%,#121214)" ${trSec(W.arTop.get(A[0].r.ar))}><div class="wsin" style="padding-top:calc(env(safe-area-inset-top) + 90px)"><div class="wtit">${words('Ton Top Artistes',0,90)}</div><div class="bubs">${A.slice(0,5).map((o,i)=>{const[x,yy,s]=pos[i];return`<div class="bub" style="left:${x}%;top:${yy}%;width:${s}%;aspect-ratio:1;--d:${200+i*140}ms">${pic(ia(o.r.ar),o.r.ar,'round')}</div>`;}).join('')}</div><div class="wlist">${A.slice(0,5).map((o,i)=>`<div ${wa(800+i*110)}><i>${i+1}</i>${esc(o.r.ar)}</div>`).join('')}</div></div></section>`);}
