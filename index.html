@@ -304,7 +304,7 @@ nav.bot button{position:relative;z-index:2;justify-content:center;gap:2px;transi
 nav.bot button svg{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
 nav.bot button.hov svg{transform:scale(1.22)}
 nav.bot button.on{color:#fff}
-#lens{position:absolute;top:0;bottom:0;left:0;width:20%;z-index:1;border-radius:999px;pointer-events:none;transform-origin:center;will-change:transform;
+#lens{position:absolute;top:0;bottom:0;left:0;width:25%;z-index:1;border-radius:999px;pointer-events:none;transform-origin:center;will-change:transform;
   background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.07) 55%,rgba(255,255,255,.12));
   -webkit-backdrop-filter:blur(3px) brightness(1.3) saturate(1.8);backdrop-filter:blur(3px) brightness(1.3) saturate(1.8);
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.18),inset 1px 0 1px rgba(255,255,255,.12),inset -1px 0 1px rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.28);
@@ -563,7 +563,9 @@ body.tinted::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:n
 @keyframes eglow{50%{filter:drop-shadow(0 0 20px var(--ec))}}
 .emb .rays{animation:spin 14s linear infinite}
 .rankhero{text-align:center;padding:10px 0 14px}
-.rankhero .emb{margin:0 auto;animation:rkin .9s cubic-bezier(.2,1.5,.4,1) both}
+.rankhero>.rankReplay{display:block;margin:0 auto;padding:0;border-radius:50%}
+.rankReplay:focus-visible{outline:2px solid var(--tone,#fff);outline-offset:3px}
+.rankReplay .vemb{animation:rkin .9s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes rkin{from{transform:scale(.4) rotate(-20deg);opacity:0}}
 .rankhero h2{margin:8px 0 2px;font-size:30px}
 .rankhero .proj{display:inline-block;margin-top:12px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.08);font-size:13px}
@@ -669,7 +671,7 @@ body[data-swdir=r] main .view:not([hidden]){animation:swr .35s cubic-bezier(.2,.
 .sv{font-family:Sora;font-weight:800;font-size:24px;letter-spacing:-.03em;line-height:1.1}
 .w-sum .btn{background:#1a0b1e!important;color:#fff!important}
 .wcard .wc{flex:1;min-height:0}
-.rkmini{display:flex;flex-direction:column;align-items:center;gap:0;margin-bottom:-4px;animation:rkin .8s cubic-bezier(.2,1.5,.4,1) both}
+.rkmini{display:flex;flex-direction:column;align-items:center;gap:0;margin-bottom:-4px}
 .rkmini span{font-family:Sora;font-weight:800;font-size:11px;color:var(--mut);margin-top:-2px}.rkmini small{font-size:9px;margin-left:2px}
 .rkmini:active{transform:scale(.92)}
 /* respiration */
@@ -864,7 +866,6 @@ body.hasmini .toast{bottom:calc(172px + env(safe-area-inset-bottom))}
 .peak .pk{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--pc)}
 .peak .nm{font-size:19px;font-weight:800}
 .peak .go{margin-left:auto;font-size:13px;font-weight:700;color:var(--pc)}
-.rankhero .emb{cursor:pointer}
 .ach{cursor:pointer}
 .lvls{margin-top:14px}
 .lvl{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:.5px solid rgba(255,255,255,.1)}
@@ -1167,12 +1168,13 @@ body:not(.booted) #top,body:not(.booted) main,body:not(.booted) #empty,body:not(
 
 /* ===== v39 : vinyles de rang ===== */
 .vemb{position:relative;display:block;isolation:isolate;flex:none;vertical-align:middle;overflow:visible}
-.vemb .vt{position:absolute;inset:0;background-repeat:no-repeat;display:block}
-.vemb .vfr{-webkit-mask-composite:source-in;mask-composite:intersect}
-.vemb .vdisc{border-radius:50%}
-.vemb.anim .vdisc{animation:spin var(--spin) linear infinite}
+.vemb>.vbase{position:absolute;inset:0;display:grid;place-items:center}
+.vemb>.vfr,.vemb>.vdisc{position:absolute;inset:0;width:100%;height:100%;display:none}
+.vemb.ready>.vbase{display:none}
+.vemb.ready>.vfr,.vemb.ready>.vdisc{display:block}
+.vemb>.vdisc{border-radius:50%;background:var(--vinyl-art) center/100% 100% no-repeat;clip-path:circle(var(--vinyl-disc));animation:spin var(--spin) linear infinite}
 .vemb .vdisc::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 25deg,transparent 0 47%,#fff5 50%,transparent 55% 93%,#fff2 96%,transparent);mix-blend-mode:screen;opacity:.5}
-.vemb .vsw{position:absolute;inset:0;opacity:0;background:linear-gradient(112deg,transparent 39%,#fff9 50%,transparent 60%);background-size:275% 100%;mix-blend-mode:screen;animation:vsweep 8s ease-in-out infinite}
+.vemb .vsw{position:absolute;inset:0;clip-path:circle(var(--vinyl-disc));opacity:0;background:linear-gradient(112deg,transparent 39%,#fff9 50%,transparent 60%);background-size:275% 100%;mix-blend-mode:screen;animation:vsweep 8s ease-in-out infinite}
 .vemb[data-r="1"] .vsw{opacity:.42}.vemb[data-r="2"] .vsw{opacity:.62;animation-duration:6s}
 .vemb[data-r="3"] .vsw,.vemb[data-r="5"] .vsw,.vemb[data-r="7"] .vsw,.vemb[data-r="8"] .vsw{opacity:.76}
 .vemb .vaura,.vemb .vorb,.vemb .vst{display:none;position:absolute;inset:5%;border-radius:50%;pointer-events:none}
@@ -1190,16 +1192,36 @@ body:not(.booted) #top,body:not(.booted) main,body:not(.booted) #empty,body:not(
 .vemb[data-v="1"] .vorb{border-style:dashed}
 .vemb[data-v="1"] .vsw{background:linear-gradient(112deg,transparent 35%,#d1abffb0 44%,#fff9 50%,#b5e8ff8a 56%,transparent 65%);background-size:275% 100%}
 .vemb[data-v="2"] .vaura{animation-name:vripple}
-.vemb[data-v="2"] .vorb.in{transform:rotate(25deg);animation-direction:reverse;animation-duration:20s}
+.vemb[data-v="2"] .vorb.in{animation-duration:20s}
 .vemb .vst{inset:0}
 .vemb[data-r="5"] .vst,.vemb[data-r="8"] .vst{display:block}
-.vemb .vst b{position:absolute;left:var(--x);top:var(--y);width:12px;aspect-ratio:1;background:#fff;clip-path:polygon(50% 0,61% 40%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 40%);animation:vglint 4s ease-in-out infinite;animation-delay:var(--dl)}
+.vemb .vst b{position:absolute;left:var(--x);top:var(--y);width:7px;aspect-ratio:1;background:#fff;clip-path:polygon(50% 0,61% 40%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 40%);animation:vglint 4s ease-in-out infinite;animation-delay:var(--dl)}
 @keyframes vsweep{0%,24%{background-position:100% 0}66%,100%{background-position:0 0}}
 @keyframes vbreathe{50%{transform:scale(1.05);opacity:.58}}
 @keyframes vripple{0%{transform:scale(.88);opacity:.55}90%,100%{transform:scale(1.13);opacity:0}}
 @keyframes vglint{0%,28%,68%,100%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.65)}}
-.emb.vemb.glow{filter:none;animation:none}
-@media(prefers-reduced-motion:reduce){.vemb *{animation:none!important}}
+.vemb:not(.ready) :is(.vaura,.vsw,.vorb,.vst){display:none}
+@media(prefers-reduced-motion:reduce){.rankReplay .vemb,.vemb *{animation:none!important}}
+
+/* ===== v41 : vinyles partout, sans repli SVG ===== */
+.vemb>.vbase i{width:72%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#241732 0 2px,#0f0b17 3px 4px);box-shadow:0 0 0 2px var(--tone)}
+.vemb.still>.vdisc{animation:none}
+.vemb.nofx :is(.vaura,.vsw,.vorb,.vst){display:none!important}
+/* ===== v40 : recherche dans Découvrir, playlists découverte ===== */
+.sbox{position:relative;margin:2px 0 14px}
+.sbox svg{position:absolute;left:14px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+.sbox .sin{width:100%;padding-left:42px!important;margin:0!important}
+#v-explore:not(.searching) #sRes{display:none}
+#v-explore.searching>:not(.ahead):not(.sbox):not(#sRes){display:none}
+.plsk{flex:none;width:150px;height:200px;border-radius:14px;background:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 70%);background-size:300% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{from{background-position:100% 0}to{background-position:-100% 0}}
+.fanb{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--mut)}
+.fanb.ug{background:rgba(255,95,168,.18);color:#ff8fb8}.fanb.mid{background:rgba(127,246,255,.14);color:#7ff6ff}.fanb.big{background:rgba(255,196,107,.18);color:#ffc46b}
+.pvb{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#fff;margin-left:4px}
+.pvb svg{width:16px;height:16px}.pvb .weq{display:none}
+.pvb.on{background:var(--acc2)}.pvb.on .pl{display:none}.pvb.on .weq{display:inline-flex;height:14px}
+.splk{width:34px;height:34px;border-radius:50%;background:#1ed760!important;color:#000!important;display:grid!important;place-items:center;margin-left:6px}
+.splk svg{width:20px;height:20px}
 </style>
 </head>
 <body class="booting">
@@ -1244,7 +1266,7 @@ body:not(.booted) #top,body:not(.booted) main,body:not(.booted) #empty,body:not(
     <li><b>2</b><span>Coche <strong>Historique de streaming étendu</strong> et valide la demande (mail de confirmation).</span></li>
     <li><b>3</b><span>Quand le mail arrive (jusqu'à 30 jours), télécharge le <strong>.zip</strong> et importe-le direct ici, ou les fichiers <strong>Streaming_History_Audio_….json</strong>.</span></li>
   </ul>
-  <p class="priv">Tout est calculé sur ton appareil. Rien n'est envoyé nulle part. · v39</p>
+  <p class="priv">Tout est calculé sur ton appareil. Rien n'est envoyé nulle part. · v41</p>
 </div>
 
 <main id="app" hidden>
@@ -1522,7 +1544,7 @@ function weekLabel(w){const a=new Date(w*D),b=new Date((w+6)*D),ma=MONTHS[a.getU
 const DEV_FR={iPhone:'Téléphone',Android:'Téléphone',iPad:'Tablette',Windows:'PC',Mac:'Mac',Web:'Navigateur',Cast:'Enceinte Cast',PlayStation:'PlayStation',Xbox:'Xbox',TV:'TV',Voiture:'Voiture',Linux:'Linux',Autre:'Autre'};
 function rHome(){
   const el=$('#v-home');
-  const head=`<div class="hello"><div><h1>Accueil</h1><button class="per" data-persheet>${plab(period)} ${CHEVD}</button></div>${ALL.length?(()=>{const R=rankOf(seasonXP(monthList(curMo())).xp);return`<button class="rkmini" data-open="rank" aria-label="Ton rang">${emblem(R.tier,R.div,58)}<span>${R.rr}<small>RR</small></span></button>`;})():''}</div><div id="nowSlot"></div>`;
+  const head=`<div class="hello"><div><h1>Accueil</h1><button class="per" data-persheet>${plab(period)} ${CHEVD}</button></div>${ALL.length?(()=>{const R=rankOf(seasonXP(monthList(curMo())).xp);return`<button class="rkmini" data-open="rank" aria-label="Ton rang">${emblem(R.tier,R.div,46,false)}<span>${R.rr}<small>RR</small></span></button>`;})():''}</div><div id="nowSlot"></div>`;
   const demo=isDemo?`<div class="card demo"><span>Données démo, artistes inventés.</span><button class="btn" data-imp>Importer</button></div>`:'';
   if(!F.length){el.innerHTML=head+demo+todayCard()+'<div class="card"><p class="mut">Aucune écoute sur cette période. Change de période juste au-dessus.</p></div>';return;}
   const tot=sum(F,r=>r.ms),P=prevList(),span=F[F.length-1].d-F[0].d+1;
@@ -1742,6 +1764,7 @@ function rWrap(){
 /* ---------- navigation ---------- */
 let root='home',stack=[];
 const NAV=[['home','Accueil','<path d="M4 10.5l8-6.5 8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>'],['artists','Top','<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 21h8M9 17h6v4H9z"/>'],['explore','Découvrir','<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'],['search','Recherche','<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'],['me','Moi','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>']];
+{const i=NAV.findIndex(n=>n[0]==='search');if(i>=0)NAV.splice(i,1);}
 $('#navin').insertAdjacentHTML('beforeend',NAV.map(([k,l,p])=>`<button data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${l}</button>`).join(''));
 
 /* ---------- verre liquide (barre du bas) ---------- */
@@ -1992,7 +2015,7 @@ document.addEventListener('click',async e=>{
   if(T.closest('[data-imp]')){openFile();return;}
   if(T.closest('#bCopy')){try{navigator.clipboard.writeText(rWrap.text).then(()=>toast('Résumé copié'),()=>toast('Copie refusée par le navigateur'));}catch(_){toast('Copie refusée par le navigateur');}return;}
   const it=T.closest('[data-kind][data-key]');if(it){$('#srch').hidden=true;go({n:'item',kind:it.dataset.kind,key:it.dataset.key});return;}
-  if(T.closest('#bSrch')){setRoot('search');return;}
+  if(T.closest('#bSrch')){if(root!=='explore'||stack.length)setRoot('explore');setTimeout(()=>{const i=$('#sIn');if(i){scrollTo({top:0,behavior:'smooth'});i.focus();}},80);return;}
   if(T.closest('[data-srchclose]')){$('#srch').hidden=true;return;}
   if(T.closest('[data-sheetclose],#sheetbg')){back();return;}
   if(T.closest('[data-bkexport]')){exportBackup();return;}
@@ -2495,8 +2518,11 @@ function chainHtml(){
 function rExplore(){
   const el=$('#v-explore');PLS={};
   const pls=localPlaylists();
+  el.classList.remove('searching');
   el.innerHTML=`<div class="ahead"><h1>Découvrir</h1></div>
-  <h2>Playlists pour toi</h2><div class="plrow" id="plrow">${pls.map(plCard).join('')||'<p class="mut">Pas encore assez d\'écoutes pour créer des playlists.</p>'}</div>
+  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sIn" class="sin" type="search" placeholder="Un titre, un artiste, un album" autocomplete="off" enterkeyhint="search"></div><div id="sRes"></div>
+  <h2>Playlists découverte</h2><p class="note" style="margin:-6px 2px 10px">Que des artistes que tu n'écoutes pas encore, underground et connus.</p><div class="plrow" id="plrow">${INFRAME||isDemo?'<p class="mut">Les playlists découverte se créent avec tes vraies données, sur ta version en ligne.</p>':'<div class="plsk"></div><div class="plsk"></div><div class="plsk"></div>'}</div>
+  <h2>Tes mix</h2><div class="plrow" id="plrow2">${pls.map(plCard).join('')||'<p class="mut">Pas encore assez d\'écoutes pour créer des mix.</p>'}</div>
   <h2>Tes styles</h2><div class="card" id="exStyles">${INFRAME||isDemo?'<p class="mut">Les styles s\'affichent avec tes vraies données, sur ta version en ligne.</p>':'<div class="loading"><i></i>Analyse de tes styles…</div>'}</div>
   <h2>Styles qui vont bien ensemble</h2><div id="exCombos"><p class="mut" style="margin:0 2px">${INFRAME||isDemo?'Dispo sur ta version en ligne.':'En attente de l\'analyse des styles…'}</p></div>
   <h2>Enchaînements</h2><div id="exChain"></div>
@@ -2529,17 +2555,16 @@ async function exploreLoad(run){
       return`<button class="combo" ${p?`data-pl="${esc(id)}"`:''}><div class="cp"><span class="g" style="background:${GCOL[gi(a)%8]}">${esc(a)}</span><span class="plus">+</span><span class="g" style="background:${GCOL[gi(b)%8]}">${esc(b)}</span><div class="cs">Tu les enchaînes dans ${nf.format(sessN.get(k))} sessions${p?' · touche pour le mix':''}</div></div>${CHEV.replace('<svg','<svg style="width:18px;height:18px;flex:none;color:var(--mut)"')}</button>`;}).join(''):'<p class="mut" style="margin:0 2px">Pas assez de mélanges repérés pour l\'instant.</p>';
   // playlists par style
   const extra=gl.slice(0,3).map(([n],i)=>mkPl('g:'+n,'Mix '+n,'Tes meilleurs sons '+n,`linear-gradient(135deg,${GCOL[i%8]}99,transparent)`,tracksOf(R6.filter(r=>primary.get(r.ar)===n)).sort((x,y)=>y.n-x.n).map(o=>o.r))).filter(Boolean);
-  if(extra.length&&live())$('#plrow').insertAdjacentHTML('beforeend',extra.map(plCard).join(''));
-  // découvertes
-  const seeds=A.slice(0,8),rel=await pool(seeds,o=>relatedOf(o.r.ar),3);if(!live())return;
-  const known=new Set([...artistPlays.keys()].map(a=>nz(a))),cand=new Map();
-  seeds.forEach((o,i)=>(rel[i]||[]).forEach((x,j)=>{if(known.has(nz(x.name))||HIDE[hideId('ar',x.name)])return;let c=cand.get(x.name);if(!c)cand.set(x.name,c={...x,score:0,why:[]});c.score+=1+(12-j)/24+(8-i)/16;if(c.why.length<2)c.why.push(o.r.ar);}));
-  const rec=[...cand.values()].sort((a,b)=>b.score-a.score).slice(0,12);
-  rec.forEach(c=>{if(c.pic)imgSet(IKA(c.name),c.pic);});
-  $('#exDisc').innerHTML=rec.length?`<div class="disc">${rec.map(c=>`<div class="dcard">${art(c.name,'round','lg','',IKA(c.name))}<div class="nm">${esc(c.name)}</div><div class="why">Parce que t'écoutes ${c.why.map(esc).join(' et ')}</div><a class="btn" href="spotify:search:${encodeURIComponent(c.name)}" target="_blank" rel="noopener">Écouter</a></div>`).join('')}</div>`:'<p class="mut" style="margin:0 2px">Pas de nouvelle découverte trouvée pour l\'instant.</p>';
-  const tops=await pool(rec,c=>dzTop(c.id),3);if(!live())return;
-  const p=mkPl('disc','Découvertes de la semaine','Un son par artiste qui devrait te plaire','linear-gradient(135deg,rgba(127,246,255,.45),rgba(255,95,168,.35))',tops);
-  if(p)$('#plrow').insertAdjacentHTML('afterbegin',plCard(p));
+  if(extra.length&&live())$('#plrow2').insertAdjacentHTML('beforeend',extra.map(plCard).join(''));
+  // découvertes : artistes jamais ou très peu écoutés, mélange underground + connus
+  const DS=await discoverySet(A);if(!live())return;
+  if(!DS||!DS.arts.length){$('#exDisc').innerHTML='<p class="mut" style="margin:0 2px">Le catalogue ne répond pas pour l\'instant, réessaie dans un moment.</p>';$('#plrow').innerHTML='<p class="mut">Impossible de préparer tes découvertes pour l\'instant.</p>';return;}
+  discApply(DS);
+  const pls=discPlaylists(DS,A);
+  $('#plrow').innerHTML=pls.length?pls.map(plCard).join(''):'<p class="mut">Pas encore assez de matière pour des découvertes.</p>';
+  const rec=DS.arts.slice(0,12);
+  $('#exDisc').innerHTML=`<div class="disc">${rec.map(c=>`<div class="dcard">${art(c.name,'round','lg','',IKA(c.name))}<div class="nm">${esc(c.name)}</div><span class="fanb ${fanCls(c.fan)}">${fanLab(c.fan)}</span><div class="why">Proche de ${c.why.map(esc).join(' et ')}</div><a class="btn" href="https://open.spotify.com/search/${encodeURIComponent(c.name)}" target="_blank" rel="noopener" style="padding:9px 16px;font-size:13px">Écouter</a></div>`).join('')}</div>`;
+  hydrate();
 }
 const IC_EXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 const spTrack=r=>r.u?`spotify:track:${r.u}`:`spotify:search:${encodeURIComponent(r.tr+' '+r.ar)}`;
@@ -2547,7 +2572,7 @@ function pagePl(id){const p=PLS[id];if(!p)return'<p class="mut">Playlist introuv
   const known=new Set(ALL.map(r=>r.k));
   return`<div class="plhead">${mosaic(p,true)}<div><h2 style="margin:4px 0 2px">${esc(p.name)}</h2><div class="mut">${esc(p.desc)} · ${p.tracks.length} titres</div></div>
    ${liveOn()?`<button class="btn" data-plcreate="${esc(id)}" style="padding:12px 22px">Créer sur Spotify</button>`:`<p class="note">Connecte le live Spotify pour l'ajouter direct à ton compte.</p>`}</div>
-  <div class="card list">${p.tracks.map((r,i)=>`<div class="trk"><b class="rk">${i+1}</b>${art(r.al||r.tr,'sq','sm','',IKT(r))}<div class="mid" ${known.has(r.tr+'\u0001'+r.ar)?`data-kind="tr" data-key="${esc(r.tr+'\u0001'+r.ar)}"`:''}><div class="nm">${esc(r.tr)}</div><div class="sb">${esc(r.ar)}</div></div><a class="lk" href="${spTrack(r)}" target="_blank" rel="noopener" aria-label="Ouvrir sur Spotify">${IC_EXT}</a></div>`).join('')}</div>`;}
+  <div class="card list">${p.tracks.map((r,i)=>`<div class="trk"><b class="rk">${i+1}</b>${art(r.al||r.tr,'sq','sm','',IKT(r))}<div class="mid" ${known.has(r.tr+'\u0001'+r.ar)?`data-kind="tr" data-key="${esc(r.tr+'\u0001'+r.ar)}"`:''}><div class="nm">${esc(r.tr)}</div><div class="sb">${esc(r.ar)}</div></div>${r.pre?`<button class="pvb" data-pv="${esc(r.pre)}" aria-label="Écouter un extrait"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span class="weq"><i></i><i></i><i></i></span></button>`:''}<a class="lk splk" href="${esc(r.u?'https://open.spotify.com/track/'+r.u:'https://open.spotify.com/search/'+encodeURIComponent(r.tr+' '+r.ar))}" target="_blank" rel="noopener" aria-label="Ouvrir dans Spotify">${SP_IC}</a></div>`).join('')}</div>`;}
 async function apiSend(method,path,body){const t=await token();if(!t)return{ok:false,status:0};try{const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});let j=null;try{j=await r.json();}catch(e){}return{ok:r.ok,status:r.status,j};}catch(e){return{ok:false,status:0};}}
 async function createPl(id){const p=PLS[id];if(!p)return;toast('Création de la playlist…',20000);
   const uris=[];for(const r of p.tracks){if(r.u){uris.push('spotify:track:'+r.u);continue;}
@@ -2562,9 +2587,9 @@ async function createPl(id){const p=PLS[id];if(!p)return;toast('Création de la 
 /* ######################## MISE À JOUR "TEST" ######################## */
 
 /* ---------- Rangs ---------- */
-const TIERS=[['Fer','#a7abb5','#3f424a'],['Bronze','#e0a06a','#6b3a1a'],['Argent','#e8edf5','#7d8796'],['Or','#ffd76b','#9a6a12'],['Platine','#8ff3e6','#16736e'],['Diamant','#e0b6ff','#6c2fc9'],['Ascendant','#9dffb4','#16804a'],['Immortel','#ff7d98','#8a0f35'],['Radiant','#fff6cc','#ffb03d']];
+const TIERS=[['Fer','#a7abb5','#3f424a'],['Bronze','#e0a06a','#6b3a1a'],['Argent','#e8edf5','#7d8796'],['Or','#ffd76b','#9a6a12'],['Platine','#8ff3e6','#16736e'],['Diamant','#e0b6ff','#6c2fc9'],['Ascendant','#9dffb4','#16804a'],['Immortel','#ff7d98','#8a0f35'],['Astral','#fff6cc','#ffb03d']];
 const RTH=Array.from({length:25},(_,i)=>Math.round(18000*Math.pow(i/24,2.2)/10)*10);
-const RAD_V=[18000,22000,26000],RAD_N=['Radiant','Radiant Prisme','Radiant Éclipse'];
+const RAD_V=[18000,22000,26000],RAD_N=['Astral','Astral Prisme','Astral Éclipse'];
 const ROMAN=['I','II','III'];
 function rankOf(xp){let i=0;while(i<24&&xp>=RTH[i+1])i++;const tier=i===24?8:Math.floor(i/3),div=i===24?(xp>=RAD_V[2]?2:xp>=RAD_V[1]?1:0):i%3;const next=i<24?RTH[i+1]:null;
   return{i,tier,div,name:tier===8?RAD_N[div]:TIERS[tier][0]+' '+ROMAN[div],rr:next?Math.floor((xp-RTH[i])/(next-RTH[i])*100):100,need:next?next-xp:0,xp};}
@@ -2586,14 +2611,14 @@ function emblem(tier,div,size=72,anim=true){const[c1,c2]=TIERS[tier],id='eg'+(EM
 function rankCard(){const mo=curMo(),S=seasonXP(monthList(mo)),R=rankOf(S.xp);
   const now=new Date(maxT||Date.now()),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),el=Math.max(1,now.getDate());
   const proj=rankOf(Math.round(S.xp/el*dim));
-  return`<button class="rankc" data-open="rank"><div class="remb">${emblem(R.tier,R.div,74)}</div><div class="mid"><div class="lbl" style="color:${TIERS[R.tier][0]==='Fer'?'#c9ccd4':TIERS[R.tier][1]}">Rang · ${MONTHSL[mo%12]}</div><div class="rn">${R.name}</div><div class="rrb"><i style="width:${R.rr}%;background:linear-gradient(90deg,${TIERS[R.tier][2]},${TIERS[R.tier][1]})"></i></div><div class="sb">${R.tier===8?'Sommet atteint':`${R.rr}/100 RR · encore ${Math.ceil(R.need)} pts`}${proj.i>R.i?` · vise ${proj.name}`:''}</div></div>${CHEV.replace('<svg','<svg style="width:18px;height:18px;flex:none;color:var(--mut)"')}</button>`;}
+  return`<button class="rankc" data-open="rank"><div class="remb">${emblem(R.tier,R.div,62,false)}</div><div class="mid"><div class="lbl" style="color:${TIERS[R.tier][0]==='Fer'?'#c9ccd4':TIERS[R.tier][1]}">Rang · ${MONTHSL[mo%12]}</div><div class="rn">${R.name}</div><div class="rrb"><i style="width:${R.rr}%;background:linear-gradient(90deg,${TIERS[R.tier][2]},${TIERS[R.tier][1]})"></i></div><div class="sb">${R.tier===8?'Sommet atteint':`${R.rr}/100 RR · encore ${Math.ceil(R.need)} pts`}${proj.i>R.i?` · vise ${proj.name}`:''}</div></div>${CHEV.replace('<svg','<svg style="width:18px;height:18px;flex:none;color:var(--mut)"')}</button>`;}
 function pageRank(){const mo=curMo(),S=seasonXP(monthList(mo)),R=rankOf(S.xp);
   const now=new Date(maxT||Date.now()),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),el=Math.max(1,now.getDate()),proj=rankOf(Math.round(S.xp/el*dim));
   const mos=[...new Set(ALL.map(r=>r.mo))].sort((a,b)=>b-a).slice(0,12);
   const hist=mos.map(m=>({m,R:rankOf(seasonXP(monthList(m)).xp)}));
-  return`<div class="rankhero">${emblem(R.tier,R.div,170)}<h2>${R.name}</h2><div class="mut">Saison ${moName(mo)}</div>
+  return`<div class="rankhero"><button type="button" class="rankReplay" aria-label="Rejouer l’animation du rang">${vinylEmblem(R.tier,R.div,118)}</button><h2>${R.name}</h2><div class="mut">Saison ${moName(mo)}</div>
     <div class="rrb big"><i style="width:${R.rr}%;background:linear-gradient(90deg,${TIERS[R.tier][2]},${TIERS[R.tier][1]})"></i></div>
-    <div class="sb" style="margin-top:6px">${R.tier===8?'T\'es au sommet. Radiant.':`${R.rr}/100 RR · encore <b>${Math.ceil(R.need)} pts</b> pour ${rankOf(RTH[R.i+1]).name}`}</div>
+    <div class="sb" style="margin-top:6px">${R.tier===8?'T\'es au sommet. Astral.':`${R.rr}/100 RR · encore <b>${Math.ceil(R.need)} pts</b> pour ${rankOf(RTH[R.i+1]).name}`}</div>
     ${proj.i>R.i?`<div class="proj">À ce rythme, tu finis le mois <b>${proj.name}</b></div>`:''}</div>
   <div class="card hls"><h3>Tes points ce mois-ci · ${nf.format(S.xp)}</h3>
     <div class="h"><span>Minutes d'écoute (1 pt / min)</span><b>${nf.format(S.min)}</b></div>
@@ -2758,7 +2783,7 @@ function liveTodayExtra(){return NP&&!NP.idle&&NP.playing?Math.min(NP.dur,NP.pro
 setInterval(()=>{const t=document.getElementById('tdayMin');if(t)t.textContent=Math.floor((todayMs()+liveTodayExtra())/6e4)+' min';},1000);
 
 /* ---------- Gestes : onglets, retour, tirer pour synchroniser ---------- */
-(()=>{const ROOTS=['home','artists','explore','search','me'];let sx=0,sy=0,st=0,ok=false,pull=false,dyMax=0,drag=false,lock=false,dxNow=0;const ptr=document.createElement('div');ptr.className='ptr';ptr.innerHTML='<i></i>';document.body.appendChild(ptr);
+(()=>{const ROOTS=['home','artists','explore','me'];let sx=0,sy=0,st=0,ok=false,pull=false,dyMax=0,drag=false,lock=false,dxNow=0;const ptr=document.createElement('div');ptr.className='ptr';ptr.innerHTML='<i></i>';document.body.appendChild(ptr);
   const blocked=t=>t.closest('.plrow,.weeks,.chips,.bars.scroll,.ycal,.strack,nav.bot,.sheet,.npv,.vc,.asheet,.srch,.story,.seg,input,.seasons');
   const mainEl=()=>document.getElementById('app');
   const overlayOpen=()=>(document.getElementById('w26')&&!document.getElementById('w26').hidden)||!$('#story').hidden||!$('#npv').hidden||!$('#sheet').hidden||!$('#vc').hidden;
@@ -2965,15 +2990,15 @@ function celebrate({medal,kicker,title,sub,c1='#ffc46b',c2='#ff5fa8'}){
   const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),400);};o.onclick=close;setTimeout(()=>{if(o.isConnected)close();},7000);}
 const achMedal=a=>`<div class="bigmd" style="--c1:${LVC[Math.max(1,a.lv)]}"><em>${a.ic}</em></div>`;
 function celebrateAch(a){celebrate({medal:achMedal(a),kicker:`${a.name} · ${LVL[a.lv]}`,title:'Niveau débloqué',sub:`${nf.format(a.g[a.lv-1])} ${a.unit}`,c1:LVC[a.lv],c2:a.lv>=4?'#6c2fc9':a.lv===3?'#9a6a12':'#ff5fa8'});}
-function celebrateRank(R,kicker,sub){celebrate({medal:emblem(R.tier,R.div,200),kicker,title:R.name,sub,c1:TIERS[R.tier][1],c2:TIERS[R.tier][2]});}
+function celebrateRank(R,kicker,sub,animated=true){celebrate({medal:animated?vinylEmblem(R.tier,R.div,144):emblem(R.tier,R.div,120,false),kicker,title:R.name,sub,c1:TIERS[R.tier][1],c2:TIERS[R.tier][2]});}
 function rankCheck(){if(isDemo||!ALL.length)return;const mo=curMo(),R=rankOf(seasonXP(monthList(mo)).xp),key='ondes.rank.'+active+'.'+mo,prev=lsGet(key);lsSet(key,String(R.i));
-  if(prev==null||+prev>=R.i)return;celebrateRank(R,'Promotion !','Continue comme ça pour la suite');}
+  if(prev==null||+prev>=R.i)return;celebrateRank(R,'Promotion !','Continue comme ça pour la suite',false);}
 function achCheck(){rankCheck();if(isDemo||!ALL.length)return;const key='ondes.ach2.'+active;let seen;try{seen=JSON.parse(lsGet(key)||'null');}catch(e){seen=null;}
   const A=achData(),cur={};A.forEach(a=>cur[a.id]=a.lv);lsSet(key,JSON.stringify(cur));if(!seen)return;
   const up=A.filter(a=>a.lv>(seen[a.id]||0));if(!up.length)return;setTimeout(()=>celebrateAch(up[0]),$('.cele')?7200:300);}
 function peakRank(){const mos=[...new Set(ALL.map(r=>r.mo))];let best=null,bm=null;for(const m of mos){const R=rankOf(seasonXP(monthList(m)).xp);if(!best||R.i>best.i){best=R;bm=m;}}return best?{R:best,m:bm}:null;}
 function pageRank2(){const P=peakRank(),h=pageRank();if(!P)return h;const c=TIERS[P.R.tier][1];
-  const card=`<button class="peak" data-peak style="--pc:${c}">${emblem(P.R.tier,P.R.div,64)}<div><div class="pk">PEAK</div><div class="nm">${P.R.name}</div><div class="sb">Ton meilleur rang, en ${moName(P.m)}</div></div><span class="go">Revoir ▶</span></button>`;
+  const card=`<button class="peak" data-peak style="--pc:${c}">${emblem(P.R.tier,P.R.div,48,false)}<div><div class="pk">PEAK</div><div class="nm">${P.R.name}</div><div class="sb">Ton meilleur rang, en ${moName(P.m)}</div></div><span class="go">Revoir ▶</span></button>`;
   const i=h.indexOf('<div class="card hls">');return i<0?h+card:h.slice(0,i)+card+h.slice(i);}
 function achSheet(id){const a=achData().find(x=>x.id===id);if(!a)return;
   sheet(`<div style="text-align:center;padding-top:6px">${achMedal(a).replace('class="bigmd"','class="bigmd" style="width:110px;height:110px;font-size:50px;margin:0 auto;--c1:'+LVC[Math.max(1,a.lv)]+'"')}<h3 style="justify-content:center;margin:14px 0 2px;font-size:22px">${a.name}</h3><div class="mut">${a.lv?LVL[a.lv]:'Pas encore débloqué'}</div></div>
@@ -2984,7 +3009,7 @@ document.addEventListener('click',e=>{const T=e.target;
   const ac=T.closest('[data-ach]');if(ac){achSheet(ac.dataset.ach);return;}
   const ra=T.closest('[data-replayach]');if(ra){closeSheet();const a=achData().find(x=>x.id===ra.dataset.replayach);if(a)celebrateAch(a);return;}
   if(T.closest('[data-peak]')){const P=peakRank();if(P)celebrateRank(P.R,'Ton peak',`Atteint en ${moName(P.m)}`);return;}
-  if(T.closest('.rankhero .emb')){const R=rankOf(seasonXP(monthList(curMo())).xp);celebrateRank(R,'Ton rang actuel','Saison '+moName(curMo()));return;}
+  if(T.closest('.rankReplay')){const R=rankOf(seasonXP(monthList(curMo())).xp);celebrateRank(R,'Ton rang actuel','Saison '+moName(curMo()));return;}
 });
 
 const SPOT_CID='31b70844bbad416e96b67832d0b30c40';
@@ -3206,16 +3231,97 @@ async function shareW26(y){const W=w26Data(y);toast('Création de l\'image…',8
   closeW26();sheet(`<h3>Ton image est prête</h3><img src="${URL.createObjectURL(blob)}" style="width:100%;border-radius:14px;margin:6px 0 12px"><p class="note">Reste appuyé sur l'image pour l'enregistrer.</p>`);}
 
 
-/* ======================= v39 : vinyles de rang ======================= */
-const VR_T=[[[236,218,76,362,105],[624,218,73,361,109],[1014,217,55,362,102],[236,596,452,741,102],[623,596,453,741,102],[1013,596,431,741,102],[235,982,835,1128,104],[623,982,833,1128,102],[1013,981,811,1128,101]],[[230,211,70,359,97],[623,211,68,359,96],[1018,211,40,362,96],[230,596,452,746,98],[623,594,451,746,103],[1018,598,425,747,97],[230,983,838,1138,98],[623,984,834,1138,100],[1018,983,807,1139,97]],[[240,196,61,336,94],[625,196,61,333,94],[1005,196,30,336,96],[240,570,434,710,96],[625,570,433,709,95],[1005,570,403,710,97],[240,949,768,1122,85],[625,949,777,1117,90],[1005,949,787,1109,99]]];
-const VR_SPIN=[32,30,29,27,25,24,23,21,19],VR_TONE=['#a1a1bd','#ffad78','#d4e5ff','#ffc763','#6cefff','#b086ff','#45ffd0','#ff4c89','#ffe1a0'],VR_RAD=['#ffe1a0','#d4bdff','#ffeabf'];
-function emblem(tier,div,size=72,anim=true){div=Math.max(0,Math.min(2,div|0));
-  const b=Math.floor(tier/3),[x,y,top,bot,rad]=VR_T[b][(tier%3)*3+div],k=size/400,u=`rangs-${b+1}.webp`,tone=tier===8?VR_RAD[div]:VR_TONE[tier],f=n=>(+n).toFixed(2)+'px';
-  const tile=`background-image:url(${u});background-size:${f(1254*k)} auto;background-position:${f((200-x)*k)} ${f((200-y)*k)}`;
-  const mk=`linear-gradient(to bottom,transparent ${f((200-y+top-8)*k)},#000 ${f((200-y+top)*k)},#000 ${f((200-y+bot)*k)},transparent ${f((200-y+bot+7)*k)}),linear-gradient(to right,transparent,#000 3%,#000 97%,transparent)`;
+/* ======================= Vinyles de rang ======================= */
+const VR_RADIUS=[[26.25,27.25,25.5],[25.5,25.5,25.5],[26.0,25.5,25.25],[24.25,24.0,24.0],[24.5,25.75,24.25],[24.5,25.0,24.25],[23.5,23.5,24.0],[24.0,23.75,24.25],[21.25,22.5,24.75]];
+const VR_SPIN=[32,30,29,27,25,24,23,21,19],VR_TONE=['#a1a1bd','#ffad78','#d4e5ff','#ffc763','#6cefff','#b086ff','#45ffd0','#ff4c89','#ffe1a0'],VR_ASTRAL=['#ffe1a0','#d4bdff','#ffeabf'];
+function vinylEmblem(tier,div,size,anim=true){div=Math.max(0,Math.min(2,div|0));
+  const tone=tier===8?VR_ASTRAL[div]:VR_TONE[tier],url=`./rank-art/v1/${tier}-${div}.webp`;
+  const speed=VR_SPIN[tier]-(tier===8?0:div);
   const fx=anim&&size>=90;
-  return`<span class="emb vemb${anim?' anim':''}${fx?' fx':''}" data-r="${tier}" data-v="${tier===8?div:''}" style="width:${size}px;height:${size}px;--ec:${tone};--tone:${tone};--spin:${VR_SPIN[tier]-(tier===8?0:div)}s">${fx?'<i class="vaura"></i>':''}<i class="vt vfr" style="${tile};-webkit-mask-image:${mk};mask-image:${mk}"></i><i class="vt vdisc" style="${tile};clip-path:circle(${f(rad*k)} at 50% 50%)"></i>${fx?`<i class="vsw" style="clip-path:circle(${f(rad*k)} at 50% 50%)"></i><i class="vorb in"></i><i class="vorb out"></i><i class="vst"><b style="--x:13%;--y:24%;--dl:-1s"></b><b style="--x:80%;--y:28%;--dl:-3s"></b><b style="--x:73%;--y:79%;--dl:-2s"></b><b style="--x:20%;--y:66%;--dl:-.5s"></b></i>`:''}</span>`;}
-(()=>{for(let i=1;i<=3;i++){const im=new Image();im.src=`rangs-${i}.webp`;}})();
+  return `<span class="emb vemb${anim?'':' still'}${fx?'':' nofx'}" aria-hidden="true" data-r="${tier}" data-v="${tier===8?div:''}"
+    style="width:${size}px;height:${size}px;--tone:${tone};--spin:${speed}s;--vinyl-disc:${VR_RADIUS[tier][div]}%;--vinyl-art:url(${url})">
+    <i class="vaura"></i><span class="vbase"><i></i></span>
+    <img class="vfr" src="${url}" width="${size}" height="${size}" alt="" decoding="async" onload="this.parentElement.classList.add('ready')">
+    <i class="vdisc"></i><i class="vsw"></i><i class="vorb in"></i><i class="vorb out"></i>
+    <i class="vst"><b style="--x:13%;--y:24%;--dl:-1s"></b><b style="--x:80%;--y:28%;--dl:-3s"></b><b style="--x:73%;--y:79%;--dl:-2s"></b><b style="--x:20%;--y:66%;--dl:-.5s"></b></i>
+  </span>`;
+}
+function emblem(tier,div,size=72,anim=true){return vinylEmblem(tier,div,size,anim);}
+/* ======================= v40 : découvertes (jamais écoutés) ======================= */
+async function dzJ(url){let d=await jsonp(url);if(d&&d.error&&d.error.code===4){await new Promise(r=>setTimeout(r,1500));d=await jsonp(url);}return d&&!d.error?d:null;}
+async function relById(id,name){const k='#'+id;if(META.rel[k])return META.rel[k];const d=await dzJ(`https://api.deezer.com/artist/${id}/related?limit=15`);if(!d)return null;
+  const r=(d.data||[]).map(x=>({name:x.name,id:x.id,pic:okDz(x.picture_big||x.picture_medium),fan:x.nb_fan||0}));META.rel[k]=r;metaSave();return r;}
+async function relOf2(a){const id=await dzId(a);if(!id)return null;return relById(id,a);}
+async function dzTops(id,n=3){const d=await dzJ(`https://api.deezer.com/artist/${id}/top?limit=${n}`);if(!d)return null;
+  return(d.data||[]).filter(t=>t&&t.title&&t.artist).map(t=>({tr:t.title,ar:t.artist.name,al:t.album?t.album.title:'',u:'',pre:t.preview||'',img:okDz(t.album&&(t.album.cover_big||t.album.cover_medium))}));}
+const fanLab=f=>!f?'À découvrir':f<80000?'Underground':f<500000?'Montant':'Connu';
+const fanCls=f=>!f?'':f<80000?'ug':f<500000?'mid':'big';
+/* rotation : la playlist de la semaine change chaque lundi, les autres tous les 3 jours */
+const DX_WEEK=()=>Math.floor((dn(Date.now())+3)/7),DX_P3=()=>Math.floor(dn(Date.now())/3);
+function rngOf(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296;};}
+const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function dxHist(){try{return JSON.parse(lsGet('ondes.dxhist.'+active)||'{}');}catch(e){return{};}}
+function dxHistSave(h){lsSet('ondes.dxhist.'+active,JSON.stringify(h));}
+async function discoverySet(A){
+  const p3=DX_P3(),key='ondes.disc3.'+active,sig=A.slice(0,8).map(o=>o.r.ar).join('|');
+  try{const c=JSON.parse(lsGet(key)||'null');if(c&&c.p3===p3&&c.sig===sig&&c.arts&&c.arts.length)return c;}catch(e){}
+  const R=rngOf(sig+'#'+p3);
+  const plays=new Map();for(const[a,n]of artistPlays)plays.set(nz(a),(plays.get(nz(a))||0)+n);
+  const fresh=n=>(plays.get(nz(n))||0)<=3&&!HIDE[hideId('ar',n)];
+  // graines : ton top 6 + 6 autres artistes de ton top 25, tirés au sort tous les 3 jours
+  const seeds=[...A.slice(0,6),...shuf(A.slice(6,25),R).slice(0,6)],cand=new Map();
+  const add=(x,w,why)=>{if(!x||!x.name||!fresh(x.name))return;let c=cand.get(x.name);if(!c)cand.set(x.name,c={name:x.name,id:x.id,pic:x.pic,fan:x.fan||0,score:0,why:[]});c.score+=w;if(why&&c.why.length<2&&!c.why.includes(why))c.why.push(why);};
+  const rel=await pool(seeds,o=>relOf2(o.r.ar),3);
+  seeds.forEach((o,i)=>(rel[i]||[]).forEach((x,j)=>add(x,1+(15-j)/20+(12-i)/24,o.r.ar)));
+  // 2e degré pour creuser : 10 artistes tirés parmi les 24 plus proches
+  const lvl1=shuf([...cand.values()].sort((a,b)=>b.score-a.score).slice(0,24),R).slice(0,10);
+  const rel2=await pool(lvl1,c=>relById(c.id,c.name),3);
+  lvl1.forEach((c,i)=>(rel2[i]||[]).forEach((x,j)=>add(x,.45+(15-j)/40,c.why[0])));
+  const all=[...cand.values()].sort((a,b)=>b.score-a.score);
+  const by=f=>all.filter(f).slice(0,16),list=[...new Set([...by(c=>c.fan<80000),...by(c=>c.fan>=80000&&c.fan<500000),...by(c=>c.fan>=500000)])];
+  if(!list.length)return null;
+  const tops=await pool(list,c=>dzTops(c.id,8),3);
+  const heard=new Set(ALL.map(r=>nz(r.tr)+'|'+nz(r.ar)));
+  list.forEach((c,i)=>{c.tracks=(tops[i]||[]).filter(t=>!heard.has(nz(t.tr)+'|'+nz(t.ar)));});
+  const out={p3,sig,arts:list.filter(c=>c.tracks.length).map(({name,id,pic,fan,score,why,tracks})=>({name,id,pic,fan,score,why,tracks}))};
+  if(out.arts.length)lsSet(key,JSON.stringify(out));return out;}
+function discApply(D){for(const c of D.arts){if(c.pic)imgSet(IKA(c.name),c.pic);for(const t of c.tracks)if(t.img){imgSet(IKT(t),t.img);if(t.al)imgSet(IKL(t),t.img);}}}
+function discPlaylists(D,A){
+  const wk=DX_WEEK(),p3=DX_P3(),H=dxHist();H.w=H.w||{};H.p=H.p||{};
+  const recent=(m,cur,n)=>{const s=new Set();Object.keys(m).forEach(k=>{if(+k<cur&&+k>=cur-n)m[k].forEach(x=>s.add(x));});return s;};
+  const usedW=recent(H.w,wk,3),usedP=recent(H.p,p3,2);
+  // on évite les artistes déjà proposés récemment, sauf s'il n'y a pas assez de choix
+  const avoid=(list,used,min)=>{const f=list.filter(a=>!used.has(a.name));return f.length>=min?f:f.concat(list.filter(a=>used.has(a.name)));};
+  const cat=(l,f)=>l.filter(f),UG=a=>a.fan<80000,MID=a=>a.fan>=80000&&a.fan<500000,BIG=a=>a.fan>=500000;
+  const trackOf=(a,r)=>a.tracks[Math.floor(r()*Math.min(a.tracks.length,5))];
+  const mixOf=(arts,r,n)=>{const q=[shuf(cat(arts,UG),r),shuf(cat(arts,MID),r),shuf(cat(arts,BIG),r)],o=[];let i=0;while(o.length<n&&q.some(l=>l.length)){const l=q[i%3];if(l.length)o.push(trackOf(l.shift(),r));i++;}return o;};
+  const pick=(arts,per,r)=>{const o=[];for(const a of shuf(arts,r)){const t=shuf(a.tracks.slice(0,5),r).slice(0,per);o.push(...t);}return o;};
+  const rW=rngOf('w'+wk+D.sig),rP=rngOf('p'+p3+D.sig);
+  const wArts=avoid(D.arts,usedW,15),pArts=avoid(D.arts,usedP,15);
+  let week=H.wl&&H.wl.wk===wk&&H.wl.sig===D.sig&&Array.isArray(H.wl.t)?H.wl.t:null;
+  if(!week||week.length<5){week=mixOf(wArts,rW,30).filter(Boolean);H.wl={wk,sig:D.sig,t:week};}
+  const nextMon=7-((dn(Date.now())+3)%7),nextP=3-(dn(Date.now())%3);
+  const lw=`Change dans ${nextMon} j`,lp=`Change dans ${nextP} j`;
+  const out=[mkPl('dx:week','Découvertes de la semaine',`Un son par artiste que tu n'écoutes pas encore · ${lw}`,'linear-gradient(135deg,rgba(127,246,255,.5),rgba(255,95,168,.4))',week),
+    mkPl('dx:mix','Ta découverte du moment',`Connus et underground, mélangés · ${lp}`,'linear-gradient(135deg,rgba(198,243,107,.6),rgba(140,107,214,.45))',mixOf(pArts.filter(a=>!week.some(t=>t&&t.ar===a.name)).length>=10?pArts.filter(a=>!week.some(t=>t&&t.ar===a.name)):pArts,rP,30)),
+    mkPl('dx:ug','Pépites underground',`Des artistes confidentiels proches de tes goûts · ${lp}`,'linear-gradient(135deg,rgba(255,95,168,.6),rgba(20,10,40,.2))',pick(cat(pArts,UG).length>=5?cat(pArts,UG):cat(pArts,a=>a.fan<200000),2,rP)),
+    mkPl('dx:big','Les incontournables que tu rates',`Des gros noms de ton univers jamais lancés · ${lp}`,'linear-gradient(135deg,rgba(255,196,107,.65),transparent)',pick(cat(pArts,BIG),2,rP))];
+  shuf(A.slice(0,10).map(o=>o.r.ar),rngOf('u'+p3)).filter(s=>pArts.filter(a=>a.why.includes(s)).length>=3).slice(0,3).forEach((s,k)=>out.push(mkPl('dx:u'+k,'Dans l\'univers de '+s,`Des artistes proches de ${s} · ${lp}`,`linear-gradient(135deg,${GCOL[(k+3)%8]}aa,transparent)`,pick(pArts.filter(a=>a.why.includes(s)),2,rP))));
+  const res=out.filter(Boolean);
+  // mémorise qui a été proposé, pour varier aux prochains tirages
+  H.w[wk]=[...new Set(week.filter(Boolean).map(t=>t.ar))];H.p[p3]=[...new Set(res.filter(p=>p.id!=='dx:week').flatMap(p=>p.tracks.map(t=>t.ar)))];
+  for(const m of[H.w,H.p])Object.keys(m).sort((a,b)=>b-a).slice(5).forEach(k=>delete m[k]);dxHistSave(H);
+  return res;}
+/* extraits 30 s dans les playlists */
+const PV={a:null,u:''};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pv]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(!PV.a){PV.a=new Audio();PV.a.addEventListener('ended',()=>{document.querySelectorAll('.pvb.on').forEach(x=>x.classList.remove('on'));PV.u='';});}
+  const u=b.dataset.pv;document.querySelectorAll('.pvb.on').forEach(x=>x.classList.remove('on'));
+  if(PV.u===u&&!PV.a.paused){PV.a.pause();PV.u='';return;}
+  PV.u=u;PV.a.src=u;PV.a.play().then(()=>b.classList.add('on')).catch(()=>toast('Extrait indisponible'));},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&PV.a)PV.a.pause();});
+/* recherche intégrée à Découvrir */
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='sIn'){const v=$('#v-explore');if(v)v.classList.toggle('searching',!!e.target.value.trim());}});
 let shS=null;
 document.addEventListener('touchstart',e=>{const sh=e.target.closest&&e.target.closest('#v-page.asheet');const t=e.touches[0];shS=(sh&&e.touches.length===1&&sh.scrollTop<=0&&!e.target.closest('input,.plrow,.chips,.bars.scroll,.ycal'))?{y:t.clientY,x:t.clientX,t:Date.now(),el:sh,on:false,dy:0}:null;},{passive:true});
 $('#v-page').addEventListener('touchmove',e=>{if(!shS)return;const t=e.touches[0],dy=t.clientY-shS.y,dx=t.clientX-shS.x;
