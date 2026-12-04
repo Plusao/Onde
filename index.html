@@ -1164,6 +1164,42 @@ body:not(.booted) #top,body:not(.booted) main,body:not(.booted) #empty,body:not(
 .ws.on .sc26:nth-child(2){animation-delay:.12s}.ws.on .sc26:nth-child(3){animation-delay:.24s}
 .wbtn2{margin-top:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;padding:12px 20px;border-radius:999px}
 @media(prefers-reduced-motion:reduce){.wa,.ww,.bub,.chip26{opacity:1!important;animation:none!important}.holo i,.acin,.cube3,.orbit .ring,.orbit .ob>div,.night .road,.ws::after{animation:none!important}}
+
+/* ===== v39 : vinyles de rang ===== */
+.vemb{position:relative;display:block;isolation:isolate;flex:none;vertical-align:middle;overflow:visible}
+.vemb .vt{position:absolute;inset:0;background-repeat:no-repeat;display:block}
+.vemb .vfr{-webkit-mask-composite:source-in;mask-composite:intersect}
+.vemb .vdisc{border-radius:50%}
+.vemb.anim .vdisc{animation:spin var(--spin) linear infinite}
+.vemb .vdisc::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 25deg,transparent 0 47%,#fff5 50%,transparent 55% 93%,#fff2 96%,transparent);mix-blend-mode:screen;opacity:.5}
+.vemb .vsw{position:absolute;inset:0;opacity:0;background:linear-gradient(112deg,transparent 39%,#fff9 50%,transparent 60%);background-size:275% 100%;mix-blend-mode:screen;animation:vsweep 8s ease-in-out infinite}
+.vemb[data-r="1"] .vsw{opacity:.42}.vemb[data-r="2"] .vsw{opacity:.62;animation-duration:6s}
+.vemb[data-r="3"] .vsw,.vemb[data-r="5"] .vsw,.vemb[data-r="7"] .vsw,.vemb[data-r="8"] .vsw{opacity:.76}
+.vemb .vaura,.vemb .vorb,.vemb .vst{display:none;position:absolute;inset:5%;border-radius:50%;pointer-events:none}
+.vemb .vaura{z-index:-1;box-shadow:0 0 42px -4px var(--tone),inset 0 0 20px -10px var(--tone);opacity:.2;animation:vbreathe 5s ease-in-out infinite}
+.vemb[data-r="3"] .vaura,.vemb[data-r="4"] .vaura,.vemb[data-r="7"] .vaura,.vemb[data-r="8"] .vaura{display:block}
+.vemb[data-r="4"] .vaura{animation-name:vripple}.vemb[data-r="7"] .vaura{animation-duration:2.5s}
+.vemb[data-r="8"] .vaura{inset:1%;box-shadow:0 0 64px 8px var(--tone),inset 0 0 44px -12px var(--tone)}
+.vemb .vorb{inset:4%;animation:spin 15s linear infinite;border:1px solid color-mix(in srgb,var(--tone) 28%,transparent)}
+.vemb .vorb::before,.vemb .vorb::after{content:'';position:absolute;top:50%;left:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px var(--tone)}
+.vemb .vorb::after{left:auto;right:-3px}
+.vemb[data-r="6"] .vorb.in,.vemb[data-r="7"] .vorb.in,.vemb[data-r="8"] .vorb{display:block}
+.vemb[data-r="6"] .vorb::after{display:none}
+.vemb[data-r="8"] .vorb.out{inset:-1%;animation:spin 18s linear infinite reverse}
+.vemb[data-r="8"] .vorb.in{inset:8%;animation-duration:11s}
+.vemb[data-v="1"] .vorb{border-style:dashed}
+.vemb[data-v="1"] .vsw{background:linear-gradient(112deg,transparent 35%,#d1abffb0 44%,#fff9 50%,#b5e8ff8a 56%,transparent 65%);background-size:275% 100%}
+.vemb[data-v="2"] .vaura{animation-name:vripple}
+.vemb[data-v="2"] .vorb.in{transform:rotate(25deg);animation-direction:reverse;animation-duration:20s}
+.vemb .vst{inset:0}
+.vemb[data-r="5"] .vst,.vemb[data-r="8"] .vst{display:block}
+.vemb .vst b{position:absolute;left:var(--x);top:var(--y);width:12px;aspect-ratio:1;background:#fff;clip-path:polygon(50% 0,61% 40%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 40%);animation:vglint 4s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes vsweep{0%,24%{background-position:100% 0}66%,100%{background-position:0 0}}
+@keyframes vbreathe{50%{transform:scale(1.05);opacity:.58}}
+@keyframes vripple{0%{transform:scale(.88);opacity:.55}90%,100%{transform:scale(1.13);opacity:0}}
+@keyframes vglint{0%,28%,68%,100%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.65)}}
+.emb.vemb.glow{filter:none;animation:none}
+@media(prefers-reduced-motion:reduce){.vemb *{animation:none!important}}
 </style>
 </head>
 <body class="booting">
@@ -1208,7 +1244,7 @@ body:not(.booted) #top,body:not(.booted) main,body:not(.booted) #empty,body:not(
     <li><b>2</b><span>Coche <strong>Historique de streaming étendu</strong> et valide la demande (mail de confirmation).</span></li>
     <li><b>3</b><span>Quand le mail arrive (jusqu'à 30 jours), télécharge le <strong>.zip</strong> et importe-le direct ici, ou les fichiers <strong>Streaming_History_Audio_….json</strong>.</span></li>
   </ul>
-  <p class="priv">Tout est calculé sur ton appareil. Rien n'est envoyé nulle part. · v38</p>
+  <p class="priv">Tout est calculé sur ton appareil. Rien n'est envoyé nulle part. · v39</p>
 </div>
 
 <main id="app" hidden>
@@ -2527,10 +2563,11 @@ async function createPl(id){const p=PLS[id];if(!p)return;toast('Création de la 
 
 /* ---------- Rangs ---------- */
 const TIERS=[['Fer','#a7abb5','#3f424a'],['Bronze','#e0a06a','#6b3a1a'],['Argent','#e8edf5','#7d8796'],['Or','#ffd76b','#9a6a12'],['Platine','#8ff3e6','#16736e'],['Diamant','#e0b6ff','#6c2fc9'],['Ascendant','#9dffb4','#16804a'],['Immortel','#ff7d98','#8a0f35'],['Radiant','#fff6cc','#ffb03d']];
-const RTH=Array.from({length:25},(_,i)=>Math.round(10000*Math.pow(i/24,1.7)));
+const RTH=Array.from({length:25},(_,i)=>Math.round(18000*Math.pow(i/24,2.2)/10)*10);
+const RAD_V=[18000,22000,26000],RAD_N=['Radiant','Radiant Prisme','Radiant Éclipse'];
 const ROMAN=['I','II','III'];
-function rankOf(xp){let i=0;while(i<24&&xp>=RTH[i+1])i++;const tier=i===24?8:Math.floor(i/3),div=i===24?0:i%3;const next=i<24?RTH[i+1]:null;
-  return{i,tier,div,name:TIERS[tier][0]+(tier===8?'':' '+ROMAN[div]),rr:next?Math.floor((xp-RTH[i])/(next-RTH[i])*100):100,need:next?next-xp:0,xp};}
+function rankOf(xp){let i=0;while(i<24&&xp>=RTH[i+1])i++;const tier=i===24?8:Math.floor(i/3),div=i===24?(xp>=RAD_V[2]?2:xp>=RAD_V[1]?1:0):i%3;const next=i<24?RTH[i+1]:null;
+  return{i,tier,div,name:tier===8?RAD_N[div]:TIERS[tier][0]+' '+ROMAN[div],rr:next?Math.floor((xp-RTH[i])/(next-RTH[i])*100):100,need:next?next-xp:0,xp};}
 function seasonXP(list){if(!list.length)return{xp:0,min:0,days:0,disc:0,streak:0};
   const min=sum(list,r=>r.ms)/6e4,days=new Set(list.map(r=>r.d)).size,t0=list[0].t,t1=list[list.length-1].t;
   let disc=0;for(const[a,t]of firstSeen)if(t>=t0&&t<=t1)disc++;const st=streak(list).best;
@@ -2563,7 +2600,7 @@ function pageRank(){const mo=curMo(),S=seasonXP(monthList(mo)),R=rankOf(S.xp);
     <div class="h"><span>Jours actifs (25 pts / jour)</span><b>${S.days} j · ${nf.format(S.days*25)}</b></div>
     <div class="h"><span>Nouveaux artistes (15 pts, max 40)</span><b>${S.disc} · ${nf.format(Math.min(S.disc,40)*15)}</b></div>
     <div class="h"><span>Meilleure série (10 pts / jour)</span><b>${S.streak} j · ${nf.format(S.streak*10)}</b></div></div>
-  <div class="card list"><h3>Les rangs</h3>${TIERS.map((t,k)=>`<div class="ladder ${k===R.tier?'on':''}">${emblem(k,2,46,false)}<div class="mid"><div class="nm">${t[0]}</div><div class="sb">${k===8?'Dès '+nf.format(RTH[24])+' pts':'Dès '+nf.format(RTH[k*3])+' pts'}</div></div>${k===R.tier?'<span class="you">TOI</span>':''}</div>`).join('')}</div>
+  <div class="card list"><h3>Les rangs</h3>${TIERS.map((t,k)=>`<div class="ladder ${k===R.tier?'on':''}">${emblem(k,k===8?0:2,46,false)}<div class="mid"><div class="nm">${t[0]}</div><div class="sb">${k===8?'Dès '+nf.format(RTH[24])+' pts · Prisme '+nf.format(RAD_V[1])+' · Éclipse '+nf.format(RAD_V[2]):'Dès '+nf.format(RTH[k*3])+' pts'}</div></div>${k===R.tier?'<span class="you">TOI</span>':''}</div>`).join('')}</div>
   ${hist.length>1?`<div class="card list"><h3>Tes saisons</h3><div class="seasons">${hist.map(h=>`<div class="ss">${emblem(h.R.tier,h.R.div,54,false)}<b>${MS[h.m%12]} ${String(Math.floor(h.m/12)).slice(2)}</b><span>${h.R.name}</span></div>`).join('')}</div></div>`:''}`;}
 function rankCheck(){if(isDemo||!ALL.length)return;const mo=curMo(),R=rankOf(seasonXP(monthList(mo)).xp),key='ondes.rank.'+active+'.'+mo,prev=lsGet(key);lsSet(key,String(R.i));
   if(prev==null||+prev>=R.i)return;const p=document.createElement('div');p.className='achpop rankpop';p.innerHTML=`${emblem(R.tier,R.div,120)}<div class="k">Promotion !</div><h3>${R.name}</h3><div class="mut">Continue comme ça pour la suite</div>`;document.body.appendChild(p);confetti(170);p.onclick=()=>p.remove();setTimeout(()=>p.remove(),4500);}
@@ -3168,6 +3205,17 @@ async function shareW26(y){const W=w26Data(y);toast('Création de l\'image…',8
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mon Wrapped '+y});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   closeW26();sheet(`<h3>Ton image est prête</h3><img src="${URL.createObjectURL(blob)}" style="width:100%;border-radius:14px;margin:6px 0 12px"><p class="note">Reste appuyé sur l'image pour l'enregistrer.</p>`);}
 
+
+/* ======================= v39 : vinyles de rang ======================= */
+const VR_T=[[[236,218,76,362,105],[624,218,73,361,109],[1014,217,55,362,102],[236,596,452,741,102],[623,596,453,741,102],[1013,596,431,741,102],[235,982,835,1128,104],[623,982,833,1128,102],[1013,981,811,1128,101]],[[230,211,70,359,97],[623,211,68,359,96],[1018,211,40,362,96],[230,596,452,746,98],[623,594,451,746,103],[1018,598,425,747,97],[230,983,838,1138,98],[623,984,834,1138,100],[1018,983,807,1139,97]],[[240,196,61,336,94],[625,196,61,333,94],[1005,196,30,336,96],[240,570,434,710,96],[625,570,433,709,95],[1005,570,403,710,97],[240,949,768,1122,85],[625,949,777,1117,90],[1005,949,787,1109,99]]];
+const VR_SPIN=[32,30,29,27,25,24,23,21,19],VR_TONE=['#a1a1bd','#ffad78','#d4e5ff','#ffc763','#6cefff','#b086ff','#45ffd0','#ff4c89','#ffe1a0'],VR_RAD=['#ffe1a0','#d4bdff','#ffeabf'];
+function emblem(tier,div,size=72,anim=true){div=Math.max(0,Math.min(2,div|0));
+  const b=Math.floor(tier/3),[x,y,top,bot,rad]=VR_T[b][(tier%3)*3+div],k=size/400,u=`rangs-${b+1}.webp`,tone=tier===8?VR_RAD[div]:VR_TONE[tier],f=n=>(+n).toFixed(2)+'px';
+  const tile=`background-image:url(${u});background-size:${f(1254*k)} auto;background-position:${f((200-x)*k)} ${f((200-y)*k)}`;
+  const mk=`linear-gradient(to bottom,transparent ${f((200-y+top-8)*k)},#000 ${f((200-y+top)*k)},#000 ${f((200-y+bot)*k)},transparent ${f((200-y+bot+7)*k)}),linear-gradient(to right,transparent,#000 3%,#000 97%,transparent)`;
+  const fx=anim&&size>=90;
+  return`<span class="emb vemb${anim?' anim':''}${fx?' fx':''}" data-r="${tier}" data-v="${tier===8?div:''}" style="width:${size}px;height:${size}px;--ec:${tone};--tone:${tone};--spin:${VR_SPIN[tier]-(tier===8?0:div)}s">${fx?'<i class="vaura"></i>':''}<i class="vt vfr" style="${tile};-webkit-mask-image:${mk};mask-image:${mk}"></i><i class="vt vdisc" style="${tile};clip-path:circle(${f(rad*k)} at 50% 50%)"></i>${fx?`<i class="vsw" style="clip-path:circle(${f(rad*k)} at 50% 50%)"></i><i class="vorb in"></i><i class="vorb out"></i><i class="vst"><b style="--x:13%;--y:24%;--dl:-1s"></b><b style="--x:80%;--y:28%;--dl:-3s"></b><b style="--x:73%;--y:79%;--dl:-2s"></b><b style="--x:20%;--y:66%;--dl:-.5s"></b></i>`:''}</span>`;}
+(()=>{for(let i=1;i<=3;i++){const im=new Image();im.src=`rangs-${i}.webp`;}})();
 let shS=null;
 document.addEventListener('touchstart',e=>{const sh=e.target.closest&&e.target.closest('#v-page.asheet');const t=e.touches[0];shS=(sh&&e.touches.length===1&&sh.scrollTop<=0&&!e.target.closest('input,.plrow,.chips,.bars.scroll,.ycal'))?{y:t.clientY,x:t.clientX,t:Date.now(),el:sh,on:false,dy:0}:null;},{passive:true});
 $('#v-page').addEventListener('touchmove',e=>{if(!shS)return;const t=e.touches[0],dy=t.clientY-shS.y,dx=t.clientX-shS.x;
