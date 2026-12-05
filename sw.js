@@ -1,5 +1,5 @@
-// Ondes service worker v58 : réseau d'abord pour la page (toujours la dernière version), cache en secours hors ligne
-const APP='ondes-app-v58', IMG='ondes-img-v1', RANK='ondes-ranks-v1';
+// Ondes service worker v61 : réseau d'abord pour la page (toujours la dernière version), cache en secours hors ligne
+const APP='ondes-app-v61', IMG='ondes-img-v1', RANK='ondes-ranks-v1';
 const rankArt=new URL('./rank-art/v1/',self.registration.scope);
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{

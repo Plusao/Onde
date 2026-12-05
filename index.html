@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" sizes="512x512" href="./onde-icon.png">
 <link rel="icon" type="image/png" href="./onde-icon.png">
 <meta name="theme-color" content="#120b1c">
-<script>(function(){var p='light';try{p=localStorage.getItem('ondes-theme')||'light'}catch(e){}
+<script>(function(){var p='dark';try{p=localStorage.getItem('ondes-theme')||'dark'}catch(e){}
 var t=p==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;document.documentElement.dataset.theme=t;
 document.querySelector('meta[name=theme-color]').content=t==='light'?'#eef1f8':'#120b1c';})();</script>
 <title>Ondes, mes stats d'écoute</title>
@@ -1465,7 +1465,7 @@ html[data-theme=light] .themeseg{background:rgba(20,30,60,.07)}
 .themeseg button{flex:1;padding:9px 0;border-radius:9px;font:600 14px Inter,system-ui,sans-serif;color:var(--mut);transition:background .25s,color .25s}
 .themeseg button.on{background:rgba(255,255,255,.14);color:var(--tx);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 html[data-theme=light] .themeseg button.on{background:#fff}
-html[data-theme=light] :is(.tier,.ws,.wdeck,.w26,.npv,.rkprev,.cele,.splash,.story,.empty,.wcard,.achpop,.rankpop,.wcta){--tx:#fdf3ff;--mut:#b6a5ca;--sep:rgba(255,255,255,.11);--fill:rgba(255,255,255,.07);color:var(--tx)}
+html[data-theme=light] :is(.ws,.wdeck,.w26,.npv,.rkprev,.cele,.splash,.story,.wcard,.achpop,.rankpop,.wcta){--tx:#fdf3ff;--mut:#b6a5ca;--sep:rgba(255,255,255,.11);--fill:rgba(255,255,255,.07);color:var(--tx)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 
 /* ===== v56 : style démo pour Top, Découvrir, Moi ===== */
@@ -1491,7 +1491,7 @@ html[data-theme=light] .tvsw button.on{background:#fff;box-shadow:0 2px 8px rgba
 .tgr{position:absolute;left:8px;top:8px;min-width:30px;height:30px;padding:0 8px;border-radius:15px;display:grid;place-items:center;font:800 15px var(--serif);color:#fff;
   background:rgba(20,16,28,.42);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:.5px solid rgba(255,255,255,.3)}
 .tgc.rd .tgr{left:2px;top:2px}
-.tgr.top{background:linear-gradient(135deg,#ffd66b,#ff7aa8);color:#2a0d2c;border:0}
+.tgr.tgtop{background:linear-gradient(135deg,#ffd66b,#ff7aa8);color:#2a0d2c;border:0}
 .tgn{font:700 16px/1.2 var(--serif);margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tgs{font:500 13.5px var(--serif);color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tmos{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:dense;gap:8px;margin-top:14px}
@@ -1634,7 +1634,7 @@ html[data-theme=light] .phead .icon{color:var(--tx);background:radial-gradient(1
 .tmi.big::after,.tgi:first-child .tgc::after{content:"";position:absolute;inset:-25% -22%;pointer-events:none;z-index:1;
   background:linear-gradient(112deg,transparent 28%,#626fff19 37%,#a7d6ff4b 44%,#e0e8ff78 48%,#fdf8ffc7 49.6%,#6fe8ff8a 50.8%,#af86ed55 54%,#538cff1d 62%,transparent 71%);
   mix-blend-mode:screen;opacity:.55;transform:translateX(-34%);animation:ondesPrismTravel 3.5s cubic-bezier(.33,.62,.44,1) infinite}
-.tgi:first-child .tgc.rd{overflow:hidden}
+.tgc.rd::after{display:none!important}
 .tmi .tmr,.tmi .tmn{z-index:2}
 @media (prefers-reduced-motion:reduce){.tmi.big::after,.tgi:first-child .tgc::after{animation:none;opacity:.15;transform:none}}
 
@@ -1672,6 +1672,76 @@ html[data-theme=light] .mini .td{color:var(--mut)}
 /* v58 : la police New York passe devant la règle « body * » */
 .view h2,.view .row .nm,.view .row .sb,.view .tnm,.view .rn,.bigstat .n,.tgr,.tgn,.tgs,.tmr,.tmn,.mini .nm,.mini .sb,.hello h1,.ahead h1,.dhead h2,.rankhero h2,.ihero h2{font-family:var(--serif)!important}
 .tmn small{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif!important}
+
+/* ===== v59 : corrections ===== */
+/* recherche : plus de loupe dans les rubriques */
+#bSrch{display:none!important}
+nav.bot.nosel #lens{opacity:0}
+#lens{transition:transform .39s cubic-bezier(.19,.8,.25,1.08),opacity .25s}
+.navsrch.on{color:#ff78ac}
+html[data-theme=light] .navsrch.on{color:#17435a;background:radial-gradient(120% 65% at 29% 0%,rgba(255,255,255,.8),transparent 70%),linear-gradient(185deg,rgba(150,225,210,.6),rgba(140,215,200,.38))}
+#v-search .sbox{margin-top:4px}
+/* flou du haut : fondu progressif au lieu d'une bande nette */
+.top,.phead,html[data-theme=light] .top,html[data-theme=light] .phead{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.top::before,.phead::before{content:"";position:absolute;inset:0 0 -26px 0;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(18,11,28,.9),rgba(18,11,28,.62) 62%,rgba(18,11,28,0));
+  -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  -webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
+html[data-theme=light] .top::before,html[data-theme=light] .phead::before{background:linear-gradient(to bottom,rgba(236,240,248,.92),rgba(236,240,248,.62) 62%,rgba(236,240,248,0))}
+html[data-theme=light] body::before{opacity:.35}
+/* police des sons : plus discrète */
+.mini .nm{font:650 15.5px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif!important}
+.mini .sb{font:500 13px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif!important}
+.view .row .nm{font-weight:600}
+/* podium du Top en mode clair */
+html[data-theme=light] :is(.tier){--tx:#15111d;--mut:#6b7286;color:var(--tx)}
+html[data-theme=light] .t1 .tin2{background:radial-gradient(120% 90% at 20% 0%,rgba(168,236,255,.55),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(227,207,255,.55),transparent 60%),#f6f9ff}
+html[data-theme=light] .t1 .tnm{background:linear-gradient(100deg,#1d2b4a 0%,#3a6fb0 30%,#1d2b4a 45%,#6a4bb5 65%,#1d2b4a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+html[data-theme=light] .t1 .rkb{color:#7aa7d8;text-shadow:0 0 14px rgba(120,190,255,.5)}
+html[data-theme=light] .t2 .tin2{background:radial-gradient(110% 70% at 50% 120%,rgba(255,120,30,.35),transparent 60%),#fff6ee}
+html[data-theme=light] .t2 .tnm{color:#6b2a00}
+html[data-theme=light] .t2 .rkb{color:#f07a1a;text-shadow:none}
+html[data-theme=light] .t3 .tin2{background:radial-gradient(100% 70% at 50% 0%,rgba(0,200,255,.22),transparent 60%),repeating-linear-gradient(0deg,rgba(20,30,80,.03) 0 1px,transparent 1px 4px),#f4f6ff}
+html[data-theme=light] .t3 .tnm{color:#1f2a6b}
+html[data-theme=light] .t3 .rkb{color:#2bb6d6;text-shadow:none}
+html[data-theme=light] .t3 .bolt{color:#2bb6d6}
+html[data-theme=light] .tier .tst{color:#4d5468;opacity:.9}
+html[data-theme=light] .tier .tin2::after{mix-blend-mode:multiply}
+html[data-theme=light] .t1 .tin2::after{mix-blend-mode:normal;opacity:.5}
+
+/* v59 : niveaux de succès lisibles en clair */
+html[data-theme=light] .alv[style*="#e8edf5"]{color:#8a94a8!important}
+html[data-theme=light] .alv[style*="#ffd76b"]{color:#c99a12!important}
+html[data-theme=light] .alv[style*="#e0b6ff"]{color:#9a5fd6!important}
+html[data-theme=light] .alv[style*="#e0a06a"]{color:#c4783a!important}
+html[data-theme=light] .alv[style*="#555"]{color:#8a8f9c!important}
+html[data-theme=light] .ihk{color:var(--mut)!important}html[data-theme=light] .ihk b,html[data-theme=light] .ihk span{color:var(--tx)!important}
+
+/* v60 : numéros de la grille toujours visibles (Safari) */
+.tgr{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(20,16,28,.78);z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.tgr.tgtop{background:linear-gradient(135deg,#ffd66b,#ff7aa8)!important;color:#2a0d2c!important}
+.tgc.rd .tgr{left:0;top:0}
+.tgc .art{z-index:0}
+.tmr{z-index:3}
+html[data-theme=light] .tgr:not(.tgtop){background:rgba(255,255,255,.92);color:#15111d;border-color:rgba(20,30,60,.08)}
+
+/* v61 : lisibilité en mode clair (audit) */
+html[data-theme=light] .wkl b{color:#c2185b}
+html[data-theme=light] .stk .fl{color:#d9790a}
+html[data-theme=light] .stk.wkt .fl,html[data-theme=light] .stk.wkt .fl svg{color:#c4601f}
+html[data-theme=light] .favc .lbl,html[data-theme=light] .now .lbl{color:#a86b12}
+html[data-theme=light] .rankc .lbl{filter:brightness(.6) saturate(1.4)}
+html[data-theme=light] .mv.up{color:#16884a;background:rgba(22,136,74,.12)}
+html[data-theme=light] .mv.dn{color:#c8264f;background:rgba(200,38,79,.1)}
+html[data-theme=light] .tup{color:#2c7d1c;background:rgba(60,160,40,.14)}
+html[data-theme=light] .miss .when{color:#c2185b}
+html[data-theme=light] .btn:not(.ghost){color:#fff!important}
+
+/* v61 : barres de progression dessinées par l'app (Safari et clair/sombre) */
+.bilan-result progress{-webkit-appearance:none;appearance:none;height:7px;border:0;border-radius:4px;overflow:hidden;background:var(--fill2)}
+.bilan-result progress::-webkit-progress-bar{background:var(--fill2);border-radius:4px}
+.bilan-result progress::-webkit-progress-value{background:linear-gradient(90deg,#85eed7,#7fb8ff);border-radius:4px}
+.bilan-result progress::-moz-progress-bar{background:linear-gradient(90deg,#85eed7,#7fb8ff);border-radius:4px}
 </style>
 </head>
 <body class="booting">
@@ -1724,7 +1794,7 @@ html[data-theme=light] .mini .td{color:var(--mut)}
     <li><b>2</b><span>Coche <strong>Historique de streaming étendu</strong> et valide la demande (mail de confirmation).</span></li>
     <li><b>3</b><span>Quand le mail arrive (jusqu'à 30 jours), télécharge le <strong>.zip</strong> et importe-le direct ici, ou les fichiers <strong>Streaming_History_Audio_….json</strong>.</span></li>
   </ul>
-  <p class="priv">Ton historique importé reste sur cet appareil. Spotify et les services de métadonnées sont utilisés pour les fonctions en ligne. · v58</p>
+  <p class="priv">Ton historique importé reste sur cet appareil. Spotify et les services de métadonnées sont utilisés pour les fonctions en ligne. · v61</p>
 </div>
 
 <main id="app" hidden>
@@ -1844,8 +1914,9 @@ function openSrch(){const v=$('#srch');v.hidden=false;const i=$('#srchIn');i.val
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='srchIn')srchRender(e.target.value);if(e.target&&e.target.id==='sIn')srchRender(e.target.value,$('#sRes'));});
 function rSearchTab(){
   const el=$('#v-search');
-  el.innerHTML=`<div class="hello"><div><h1>Recherche</h1></div></div><input id="sIn" class="sin" type="search" placeholder="Titre, artiste, album" autocomplete="off"><div id="sRes"></div>`;
+  el.innerHTML=`<div class="ahead"><h1>Recherche</h1></div><div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sIn" class="sin" type="search" placeholder="Un titre, un artiste, un album" autocomplete="off" enterkeyhint="search"></div><div id="sRes"></div>`;
   srchRender($('#sIn').value||'',$('#sRes'));
+  if(!(SRCH_IDX&&SRCH_IDX.n===ALL.length))setTimeout(()=>{try{srchIndex()}catch(e){}},40);
 }
 
 /* ---------- v25 : sauvegarde ---------- */
@@ -2248,6 +2319,7 @@ function syncNav(){
     if(index===selected)button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
   }
+  navBar.classList.toggle('nosel',selected<0);{const ns=document.getElementById('navSrch');if(ns)ns.classList.toggle('on',(navPending||root)==='search'&&!stack.length);}
   if(navDrag)return;
   navLens.style.setProperty('--lens-x',Math.max(0,selected)*100+'%');
   navLens.style.removeProperty('--lens-sx');
@@ -2572,7 +2644,7 @@ document.addEventListener('click',async e=>{
   if(T.closest('[data-imp]')){openFile();return;}
   if(T.closest('#bCopy')){try{navigator.clipboard.writeText(rWrap.text).then(()=>toast('Résumé copié'),()=>toast('Copie refusée par le navigateur'));}catch(_){toast('Copie refusée par le navigateur');}return;}
   const it=T.closest('[data-kind][data-key]');if(it){$('#srch').hidden=true;go({n:'item',kind:it.dataset.kind,key:it.dataset.key});return;}
-  if(T.closest('#bSrch,#navSrch')){if(root!=='explore'||stack.length)setRoot('explore');setTimeout(()=>{const i=$('#sIn');if(i){scrollTo({top:0,behavior:'smooth'});i.focus();}},80);return;}
+  if(T.closest('#bSrch,#navSrch')){if(root!=='search'||stack.length){stack=[];root='search';renderView();scrollTo(0,0);}const i=$('#sIn');if(i){try{i.focus({preventScroll:true})}catch(e){i.focus()}}return;}
   if(T.closest('[data-srchclose]')){$('#srch').hidden=true;return;}
   if(T.closest('[data-sheetclose],#sheetbg')){back();return;}
   if(T.closest('[data-bkexport]')){exportBackup();return;}
@@ -3077,7 +3149,6 @@ function rExplore(){
   const pls=localPlaylists();
   el.classList.remove('searching');
   el.innerHTML=`<div class="ahead"><h1>Découvrir</h1></div>
-  <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sIn" class="sin" type="search" placeholder="Un titre, un artiste, un album" autocomplete="off" enterkeyhint="search"></div><div id="sRes"></div>
   <h2>Playlists découverte</h2><p class="note" style="margin:-6px 2px 10px">Que des artistes que tu n'écoutes pas encore, underground et connus.</p><div class="plrow" id="plrow">${INFRAME||isDemo?'<p class="mut">Les playlists découverte se créent avec tes vraies données, sur ta version en ligne.</p>':'<div class="plsk"></div><div class="plsk"></div><div class="plsk"></div>'}</div>
   <h2>Tes mix</h2><div class="plrow" id="plrow2">${pls.map(plCard).join('')||'<p class="mut">Pas encore assez d\'écoutes pour créer des mix.</p>'}</div>
   <h2>Tes styles</h2><div class="card" id="exStyles">${INFRAME||isDemo?'<p class="mut">Les styles s\'affichent avec tes vraies données, sur ta version en ligne.</p>':'<div class="loading"><i></i>Analyse de tes styles…</div>'}</div>
@@ -3495,7 +3566,7 @@ function rTopAll(){
   if(topView!=='list'){
     const ss=o=>topSort==='ms'?fmtH(o.ms):nf.format(o.n)+' écoutes';
     if(topView==='grid'){
-      h+=`<div class="tgrid">${A.slice(0,60).map((o,i)=>`<button class="tgi" style="--i:${Math.min(i,14)}" data-kind="${K}" data-key="${esc(o.k)}"><div class="tgc ${round?'rd':''}">${art(NM(o),sh,'lg','',IK(o))}<b class="tgr${i<3?' top':''}">${i+1}</b></div><div class="tgn">${esc(NM(o))}</div><div class="tgs">${SUB(o)?esc(SUB(o))+' · ':''}${ss(o)}</div></button>`).join('')}</div>`;
+      h+=`<div class="tgrid">${A.slice(0,60).map((o,i)=>`<button class="tgi" style="--i:${Math.min(i,14)}" data-kind="${K}" data-key="${esc(o.k)}"><div class="tgc ${round?'rd':''}">${art(NM(o),sh,'lg','',IK(o))}<b class="tgr${i<3?' tgtop':''}">${i+1}</b></div><div class="tgn">${esc(NM(o))}</div><div class="tgs">${SUB(o)?esc(SUB(o))+' · ':''}${ss(o)}</div></button>`).join('')}</div>`;
     }else{
       h+=`<div class="tmos">${A.slice(0,40).map((o,i)=>`<button class="tmi${i===0?' big':''}" style="--i:${Math.min(i,14)}" data-kind="${K}" data-key="${esc(o.k)}">${art(NM(o),'sq','lg','',IK(o))}<i class="tmg"></i><b class="tmr">${i+1}</b><span class="tmn">${esc(NM(o))}${i<7?`<small>${ss(o)}</small>`:''}</span></button>`).join('')}</div>`;
     }
@@ -4310,7 +4381,7 @@ setTimeout(hideSplash,7000);
 (async()=>{await loadAll();await imgLoad();await metaLoad();build();showApp();setTimeout(hideSplash,Math.max(0,SPLASH_MIN-(Date.now()-SPLASH_T0)));await liveInit();emptyState();hydrate();setTimeout(achCheck,Math.max(1500,SPLASH_MIN+1300-(Date.now()-SPLASH_T0)));})();
 
 /* ===== v55 : thème clair / sombre ===== */
-function themePref(){try{return localStorage.getItem('ondes-theme')||'light'}catch(e){return 'light'}}
+function themePref(){try{return localStorage.getItem('ondes-theme')||'dark'}catch(e){return 'dark'}}
 function themeNow(){return document.documentElement.dataset.theme||'dark'}
 function applyTheme(p){const t=p==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;
   const go=()=>{document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#eef1f8':'#120b1c';syncThemeUI();};
@@ -4320,7 +4391,7 @@ function syncThemeUI(){const p=themePref(),mt=document.getElementById('mTheme');
   document.querySelectorAll('.themeseg button').forEach(b=>b.classList.toggle('on',b.dataset.theme===p));}
 function themeCard(){const p=themePref();return `<h2>Apparence</h2><div class="card"><div class="themeseg">${[['light','Clair'],['dark','Sombre'],['auto','Auto']].map(([k,l])=>`<button data-theme="${k}" class="${p===k?'on':''}">${l}</button>`).join('')}</div></div>`;}
 document.addEventListener('click',e=>{const b=e.target.closest('.themeseg button');if(b){setTheme(b.dataset.theme);}});
-{const mt=document.getElementById('mTheme');if(mt)mt.onclick=()=>{const order=['light','dark','auto'];setTheme(order[(order.indexOf(themePref())+1)%3]);};}
+{const mt=document.getElementById('mTheme');if(mt)mt.onclick=()=>{const order=['dark','light','auto'];setTheme(order[(order.indexOf(themePref())+1)%3]);};}
 try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(themePref()==='auto')applyTheme('auto')});}catch(e){}
 syncThemeUI();
 
@@ -4335,6 +4406,10 @@ document.getElementById('pgShare')?.addEventListener('click',async()=>{
 /* ===== v58 : nouvelle interface ===== */
 {const nb=document.getElementById('nav'),ns=document.getElementById('navSrch');
  const sync=()=>{ns.hidden=nb.hidden;};sync();new MutationObserver(sync).observe(nb,{attributes:true,attributeFilter:['hidden']});}
+
+/* v61 : index de recherche préparé en tâche de fond, pour que la première lettre tapée soit instantanée */
+(()=>{let last=-1;const prep=()=>{try{if(ALL.length&&ALL.length!==last&&!(SRCH_IDX&&SRCH_IDX.n===ALL.length)){last=ALL.length;srchIndex();}}catch(e){}};
+ const idle=window.requestIdleCallback||(f=>setTimeout(f,1200));setInterval(()=>idle(prep,{timeout:4000}),5000);})();
 </script>
 </body>
 </html>
