@@ -1742,16 +1742,220 @@ html[data-theme=light] .btn:not(.ghost){color:#fff!important}
 .bilan-result progress::-webkit-progress-bar{background:var(--fill2);border-radius:4px}
 .bilan-result progress::-webkit-progress-value{background:linear-gradient(90deg,#85eed7,#7fb8ff);border-radius:4px}
 .bilan-result progress::-moz-progress-bar{background:linear-gradient(90deg,#85eed7,#7fb8ff);border-radius:4px}
+/* Connexion Ondes */
+body:not(.has) #top{
+  position:absolute;
+  top:calc(env(safe-area-inset-top) + 14px);
+  right:max(16px,env(safe-area-inset-right));
+  left:auto;
+  padding:0;
+}
+body:not(.has) #top::before,
+body:not(.has) #top .logo,
+body:not(.has) #bSrch{display:none}
+.auth-screen{
+  --auth-paper:#191323;
+  --auth-edge:#463550;
+  --auth-ink:#fcf4ff;
+  --auth-muted:#c6b6cf;
+  --auth-soft:#251b33;
+  --auth-primary:#f5e4fb;
+  --auth-primary-ink:#22132b;
+  --auth-link:#f0bce2;
+  --auth-focus:#f7bddd;
+  --auth-warn:#ffcea3;
+  color:var(--auth-ink);
+  text-align:left;
+  width:min(100%,1080px);
+  max-width:none;
+  min-height:100svh;
+  margin:auto;
+  padding:calc(clamp(36px,8vh,78px) + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  display:grid;
+  align-content:center;
+  gap:20px;
+}
+html[data-theme=light] .auth-screen{
+  --auth-paper:#fffaff;
+  --auth-edge:#d6c6df;
+  --auth-ink:#281938;
+  --auth-muted:#634e70;
+  --auth-soft:#eee5f2;
+  --auth-primary:#352344;
+  --auth-primary-ink:#fff5ff;
+  --auth-link:#713a67;
+  --auth-focus:#8f426d;
+  --auth-warn:#813720;
+}
+.auth-hero{
+  position:relative;
+  isolation:isolate;
+  min-height:246px;
+  overflow:hidden;
+  border:1px solid #aa86c735;
+  border-radius:30px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:24px;
+  color:#fff5ff;
+  background:radial-gradient(ellipse at 68% 0%,#86538138,transparent 58%),linear-gradient(146deg,#30233e,#15101d 79%);
+  box-shadow:inset 0 1px 0 #f9dfff19,0 17px 48px #08040e33;
+}
+.auth-hero::before{
+  content:"";
+  position:absolute;
+  top:-63%;right:-31%;
+  width:clamp(295px,70vw,510px);
+  aspect-ratio:1;
+  z-index:0;
+  border-radius:50%;
+  border:1px solid #f1cafa28;
+  background:
+    linear-gradient(130deg,transparent 24%,#f1aac838 45%,#7d57a214 59%,transparent 72%),
+    repeating-radial-gradient(circle,#f9dbff2b 0 1px,transparent 1.5px 13px);
+  opacity:.64;
+  mask-image:radial-gradient(ellipse at 49% 53%,#000 29%,#000b 57%,transparent 74%);
+  -webkit-mask-image:radial-gradient(ellipse at 49% 53%,#000 29%,#000b 57%,transparent 74%);
+  pointer-events:none;
+}
+.auth-hero>*{position:relative;z-index:1}
+.auth-brand{display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:17px;font-weight:800;font-size:14px;letter-spacing:.18em}
+body.booting #empty.auth-screen{transform:none}
+.auth-brand-logo,.auth-logo-flight{
+  background:var(--ondes-logo) center/contain no-repeat;
+  -webkit-mask-image:radial-gradient(circle closest-side,#000 69%,transparent 99%);
+  mask-image:radial-gradient(circle closest-side,#000 69%,transparent 99%);
+}
+.auth-brand-logo.is-landing{visibility:hidden}
+.auth-logo-flight{position:fixed;z-index:1000;pointer-events:none;transform-origin:center}
+@media(min-width:740px){.auth-brand{margin-bottom:29px}}
+.auth-brand-logo{
+  width:clamp(62px,19vw,84px);
+  height:clamp(62px,19vw,84px);
+  flex:none;
+}
+.auth-hero{text-align:center;align-items:center;justify-content:center}
+.auth-screen .auth-hero h1{
+  color:inherit;
+  font-size:clamp(34px,9.5vw,62px);
+  line-height:.97;
+  letter-spacing:-.06em;
+  max-width:13ch;
+  margin:0 0 13px;
+}
+.auth-hero p{margin:0;max-width:31ch;color:#ddc8e8;font-size:15px;line-height:1.55}
+.auth-panel{
+  border:1px solid var(--auth-edge);
+  border-radius:28px;
+  padding:clamp(15px,4vw,25px);
+  background:var(--auth-paper);
+  box-shadow:inset 0 1px 0 #fff1,0 14px 40px #09051033;
+  min-width:0;
+}
+.auth-panel h2{color:inherit;margin:1px 0 13px;font-size:24px;letter-spacing:-.045em;line-height:1.1}
+.auth-spotify{
+  display:grid;
+  grid-template-columns:24px minmax(0,1fr) 18px;
+  align-items:center;
+  gap:12px;
+  min-height:54px;
+  width:100%;
+  padding:11px 14px;
+  border:0;
+  border-radius:14px;
+  background:var(--auth-primary);
+  color:var(--auth-primary-ink);
+  font-size:15px;font-weight:800;line-height:1.25;
+  text-decoration:none;text-align:left;
+  cursor:pointer;
+  transition:transform .16s ease,filter .16s ease;
+}
+.auth-spotify:hover{filter:brightness(.94)}
+.auth-spotify:active{transform:scale(.986)}
+.auth-spotify:disabled{opacity:.68;cursor:progress;transform:none}
+.auth-spotify svg{width:24px;height:24px}
+.auth-spotify .auth-arrow{width:17px;height:17px}
+.auth-spotify .auth-sp-icon{color:#147347}
+html[data-theme=light] .auth-spotify .auth-sp-icon{color:#80efac}
+.auth-help{color:var(--auth-muted);margin:9px 2px 0;font-size:13px;line-height:1.5}
+.auth-alts{display:grid;gap:8px;margin:17px 0 0}
+.auth-method{
+  min-width:0;min-height:60px;width:100%;display:grid;
+  grid-template-columns:32px minmax(0,1fr) 16px;align-items:center;gap:10px;
+  padding:9px 11px;background:var(--auth-soft);color:inherit;
+  border:1px solid transparent;border-radius:14px;text-align:left;
+  transition:border-color .15s,transform .15s;
+}
+.auth-method:active{transform:scale(.987)}
+.auth-method:hover{border-color:var(--auth-edge)}
+.auth-method strong,.auth-method small{display:block}
+.auth-method strong{font-size:14px;line-height:1.23}
+.auth-method small{color:var(--auth-muted);margin-top:3px;font-size:12px;line-height:1.3}
+.auth-method-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--auth-paper);color:var(--auth-link)}
+.auth-method-icon svg{width:17px;height:17px}
+.auth-method>svg{width:15px;height:15px;color:var(--auth-muted)}
+.auth-details{margin-top:14px;border-top:1px solid var(--auth-edge)}
+.auth-details summary{cursor:pointer;min-height:43px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:750;color:var(--auth-link);list-style:none;padding-inline:2px}
+.auth-details summary::-webkit-details-marker{display:none}
+.auth-details summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:5px}
+.auth-details[open] summary::after{transform:rotate(225deg)}
+.auth-details ol{margin:1px 0 4px;padding-left:22px;font-size:13px;color:var(--auth-muted);line-height:1.5}
+.auth-details li+li{margin-top:6px}
+.auth-details a{color:var(--auth-link);text-underline-offset:3px}
+.auth-details strong{color:var(--auth-ink);overflow-wrap:anywhere}
+.auth-screen #eMsg{max-width:none;margin:11px 0 0;padding:9px 11px;border:1px solid var(--auth-edge);border-radius:11px;color:var(--auth-muted);font-size:13px;line-height:1.45}
+.auth-screen #eMsg.warn{color:var(--auth-warn)}
+.auth-privacy{margin:0 4px;color:var(--auth-muted);font-size:12px;line-height:1.4}
+.auth-screen :focus-visible{outline:2px solid var(--auth-focus);outline-offset:3px}
+@media(min-width:740px){
+  .auth-screen{grid-template-columns:1.08fr .92fr;gap:14px 24px;padding-right:28px;padding-left:28px}
+  .auth-hero{min-height:440px;padding:32px}
+  .auth-panel{align-self:center}
+  .auth-privacy{grid-column:2}
+}
+@media(max-width:359px){
+  .auth-screen{padding-left:12px;padding-right:12px;gap:14px}
+  .auth-hero{padding:18px;min-height:226px}
+  .auth-panel{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .auth-screen button,.auth-spotify{transition:none}
+}
+
+/* Sortie du générique dans les lecteurs HTML qui bloquent le script. */
+.sp-preview-help{display:none}
+html:not(.ondes-started) #splash .sp-preview-help{
+  position:absolute;z-index:3;inset:auto 0 max(18px,env(safe-area-inset-bottom));
+  display:grid;gap:10px;width:min(calc(100% - 34px),365px);margin:auto;padding:17px 19px;
+  border-radius:24px;border:1px solid #695076;background:#20162a;color:#fff4ff;
+}
+.sp-preview-help h2,.sp-preview-help p{margin:0}
+.sp-preview-help h2{font-size:23px}
+.sp-preview-help p{font-size:15px;line-height:1.55;color:#d9c6e4}
+.sp-preview-help a{
+  display:block;background:#f1ddf8;color:#25172e;
+  padding:12px 14px;border-radius:12px;text-align:center;text-decoration:none;font-weight:750;
+}
+@media(max-height:500px){
+  html:not(.ondes-started) #splash .sp-stage{transform:translateY(-18vh)}
+  html:not(.ondes-started) #splash .sp-preview-help{bottom:8px;gap:7px;padding:12px 15px}
+}
 </style>
 </head>
 <body class="booting">
-<div id="splash" aria-hidden="true">
-  <div class="sp-ambient"></div>
-  <div class="sp-rays"><i class="sp-ray" style="--ray-angle:-15deg;--ray-x:-52vw;--ray-width:4px;--ray-color:#8e52ff;--ray-alpha:0.37;--ray-delay:0.38s"></i><i class="sp-ray" style="--ray-angle:-10deg;--ray-x:-32vw;--ray-width:7px;--ray-color:#4e8dff;--ray-alpha:0.5;--ray-delay:0.35s"></i><i class="sp-ray" style="--ray-angle:-6deg;--ray-x:-18vw;--ray-width:3px;--ray-color:#e549fa;--ray-alpha:0.63;--ray-delay:0.27s"></i><i class="sp-ray" style="--ray-angle:-3deg;--ray-x:-8vw;--ray-width:2px;--ray-color:#ffa0e1;--ray-alpha:0.79;--ray-delay:0.27s"></i><i class="sp-ray" style="--ray-angle:0deg;--ray-x:0vw;--ray-width:3px;--ray-color:#fc73d5;--ray-alpha:0.92;--ray-delay:0.25s"></i><i class="sp-ray" style="--ray-angle:3deg;--ray-x:7vw;--ray-width:2px;--ray-color:#ffe0f4;--ray-alpha:0.76;--ray-delay:0.29s"></i><i class="sp-ray" style="--ray-angle:5deg;--ray-x:16vw;--ray-width:5px;--ray-color:#ff47a6;--ray-alpha:0.7;--ray-delay:0.31s"></i><i class="sp-ray" style="--ray-angle:8deg;--ray-x:28vw;--ray-width:8px;--ray-color:#b233fa;--ray-alpha:0.55;--ray-delay:0.34s"></i><i class="sp-ray" style="--ray-angle:13deg;--ray-x:42vw;--ray-width:4px;--ray-color:#8b6aff;--ray-alpha:0.44;--ray-delay:0.37s"></i><i class="sp-ray" style="--ray-angle:19deg;--ray-x:63vw;--ray-width:5px;--ray-color:#56bbff;--ray-alpha:0.36;--ray-delay:0.41s"></i><i class="sp-ray" style="--ray-angle:-21deg;--ray-x:-69vw;--ray-width:3px;--ray-color:#7c34dc;--ray-alpha:0.32;--ray-delay:0.44s"></i></div>
-  <div class="sp-stage">
+<div id="splash">
+  <div class="sp-ambient" aria-hidden="true"></div>
+  <div class="sp-rays" aria-hidden="true"><i class="sp-ray" style="--ray-angle:-15deg;--ray-x:-52vw;--ray-width:4px;--ray-color:#8e52ff;--ray-alpha:0.37;--ray-delay:0.38s"></i><i class="sp-ray" style="--ray-angle:-10deg;--ray-x:-32vw;--ray-width:7px;--ray-color:#4e8dff;--ray-alpha:0.5;--ray-delay:0.35s"></i><i class="sp-ray" style="--ray-angle:-6deg;--ray-x:-18vw;--ray-width:3px;--ray-color:#e549fa;--ray-alpha:0.63;--ray-delay:0.27s"></i><i class="sp-ray" style="--ray-angle:-3deg;--ray-x:-8vw;--ray-width:2px;--ray-color:#ffa0e1;--ray-alpha:0.79;--ray-delay:0.27s"></i><i class="sp-ray" style="--ray-angle:0deg;--ray-x:0vw;--ray-width:3px;--ray-color:#fc73d5;--ray-alpha:0.92;--ray-delay:0.25s"></i><i class="sp-ray" style="--ray-angle:3deg;--ray-x:7vw;--ray-width:2px;--ray-color:#ffe0f4;--ray-alpha:0.76;--ray-delay:0.29s"></i><i class="sp-ray" style="--ray-angle:5deg;--ray-x:16vw;--ray-width:5px;--ray-color:#ff47a6;--ray-alpha:0.7;--ray-delay:0.31s"></i><i class="sp-ray" style="--ray-angle:8deg;--ray-x:28vw;--ray-width:8px;--ray-color:#b233fa;--ray-alpha:0.55;--ray-delay:0.34s"></i><i class="sp-ray" style="--ray-angle:13deg;--ray-x:42vw;--ray-width:4px;--ray-color:#8b6aff;--ray-alpha:0.44;--ray-delay:0.37s"></i><i class="sp-ray" style="--ray-angle:19deg;--ray-x:63vw;--ray-width:5px;--ray-color:#56bbff;--ray-alpha:0.36;--ray-delay:0.41s"></i><i class="sp-ray" style="--ray-angle:-21deg;--ray-x:-69vw;--ray-width:3px;--ray-color:#7c34dc;--ray-alpha:0.32;--ray-delay:0.44s"></i></div>
+  <div class="sp-stage" aria-hidden="true">
     <div class="sp-mark"><i class="sp-original"></i><i class="sp-wave"></i></div>
     <div class="sp-type"><span style="--letter-delay:0.740s">O</span><span style="--letter-delay:0.815s">N</span><span style="--letter-delay:0.890s">D</span><span style="--letter-delay:0.965s">E</span><span style="--letter-delay:1.040s">S</span></div><i class="sp-track"></i>
   </div>
+<section class="sp-preview-help" aria-label="Ouvrir Ondes">
+    <h2>Ouvre Ondes dans Safari</h2>
+    <p>Cet aperçu affiche le générique, mais il n’a pas lancé la page de connexion.</p>
+    <a href="https://onde-v48-demo.appealingcatfish128.chatgpt.site/" target="_blank" rel="noopener">Ouvrir la démo Ondes</a>
+  </section>
 </div>
 <div id="palms" aria-hidden="true"><i class="p1"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i><i class="p2"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i><i class="p3"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i></div>
 <header class="top" id="top">
@@ -1778,24 +1982,43 @@ html[data-theme=light] .btn:not(.ghost){color:#fff!important}
 </header>
 <input type="file" id="file" accept=".json,.zip,application/json,application/zip" multiple hidden>
 
-<div class="empty" id="empty">
-  <div class="orb"></div>
-  <h1>Toutes tes écoutes,<br>vraiment toutes.</h1>
-  <p>Importe l'export de ton historique Spotify et vois ce que tu écoutes, quand, combien, et ce que tu zappes.</p>
-  <div class="ebtns">
-    <button class="btn lg shine" id="eSpot">Se connecter à Spotify</button>
-    <button class="btn lg" id="eImp">Importer mes fichiers</button>
-    <button class="btn ghost" id="eDemoPrev">Essayer la démo</button>
-    <p id="eMsg" hidden></p>
+<section class="empty auth-screen" id="empty" aria-labelledby="authTitle">
+  <div class="auth-hero">
+    <div class="auth-brand"><span class="auth-brand-logo" aria-hidden="true"></span><span>ONDES</span></div>
+    <h1 id="authTitle">Tes écoutes Spotify</h1>
+    <p>Ton top par période, tes minutes d’écoute et ton rang mensuel.</p>
   </div>
-  <ul class="steps">
-    <h3>Récupérer tes données</h3>
-    <li><b>1</b><span>Sur spotify.com, va dans <strong>Compte › Confidentialité du compte</strong>.</span></li>
-    <li><b>2</b><span>Coche <strong>Historique de streaming étendu</strong> et valide la demande (mail de confirmation).</span></li>
-    <li><b>3</b><span>Quand le mail arrive (jusqu'à 30 jours), télécharge le <strong>.zip</strong> et importe-le direct ici, ou les fichiers <strong>Streaming_History_Audio_….json</strong>.</span></li>
-  </ul>
-  <p class="priv">Ton historique importé reste sur cet appareil. Spotify et les services de métadonnées sont utilisés pour les fonctions en ligne. · v61</p>
-</div>
+  <div class="auth-panel">
+    <h2>Accéder à Ondes</h2>
+    <button class="auth-spotify" type="button" id="eSpot" aria-describedby="eSpotifyHelp">
+      <svg class="auth-sp-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 9.3c3.4-1.1 7.7-.7 11 1.3M7.4 12.5c2.8-.8 6.2-.5 8.9 1.1M8.2 15.4c2.3-.6 4.7-.4 6.9.9" stroke="#fff" stroke-width="1.45" stroke-linecap="round"/></svg><span id="eSpotLabel">Se connecter à Spotify</span><svg class="auth-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <a class="auth-spotify" id="eSpotifyWeb" href="https://plusao.github.io/Onde/" target="_blank" rel="noopener" aria-describedby="eSpotifyHelp" hidden>
+      <svg class="auth-sp-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 9.3c3.4-1.1 7.7-.7 11 1.3M7.4 12.5c2.8-.8 6.2-.5 8.9 1.1M8.2 15.4c2.3-.6 4.7-.4 6.9.9" stroke="#fff" stroke-width="1.45" stroke-linecap="round"/></svg><span>Ouvrir Ondes pour connecter Spotify</span><svg class="auth-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a>
+    <p class="auth-help" id="eSpotifyHelp">Pour afficher le titre en cours et synchroniser tes dernières écoutes.</p>
+    <p id="eMsg" role="status" hidden></p>
+    <div class="auth-alts">
+      <button class="auth-method" type="button" id="eImp">
+        <span class="auth-method-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg></span>
+        <span><strong>Importer mon historique</strong><small>Export Spotify étendu · ZIP ou JSON</small></span><svg class="auth-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button class="auth-method" type="button" id="eDemoPrev">
+        <span class="auth-method-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.8 15 12l-5 3.2z"/></svg></span>
+        <span><strong>Essayer la démo</strong><small>Avec des données d’exemple</small></span><svg class="auth-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <details class="auth-details">
+      <summary>Comment récupérer mon export Spotify ?</summary>
+      <ol>
+        <li>Ouvre la <a href="https://support.spotify.com/fr/article/data-rights-and-privacy-settings/" target="_blank" rel="noopener">page d’aide Spotify sur le téléchargement des données</a>.</li>
+        <li>Depuis la confidentialité du compte, demande l’<strong>historique de streaming étendu</strong>.</li>
+        <li>Quand Spotify t’envoie le lien, importe le <strong>ZIP</strong> ou les fichiers <strong>Streaming_History_Audio_….json</strong> dans Ondes.</li>
+      </ol>
+    </details>
+  </div>
+  <p class="auth-privacy">L’historique importé est stocké sur cet appareil.</p>
+</section>
 
 <main id="app" hidden>
   <div id="v-home" class="view"></div>
@@ -2699,7 +2922,7 @@ function saveTok(j){L.access=j.access_token;L.exp=Date.now()+(j.expires_in||3600
 async function liveCallback(q0){
   const q=q0||new URLSearchParams(location.search);if(!q.get('code')&&!q.get('error'))return;
   if(!q0){try{history.replaceState(history.state,'',location.pathname);}catch(e){}}
-  if(q.get('error')){toast('Connexion Spotify annulée');return;}
+  if(q.get('error')){liveErr=q.get('error')==='access_denied'?'Connexion Spotify annulée. Tu peux réessayer ou importer ton historique.':'Spotify n’a pas pu ouvrir la session. Réessaie dans Ondes.';toast(liveErr,4000);if(typeof emptyState==='function')emptyState();return;}
   if(q.get('state')!==lsGet('ondes.state')){toast('Erreur de connexion, réessaie');return;}
   try{
     const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:L.cid,grant_type:'authorization_code',code:q.get('code'),redirect_uri:redirectUri(),code_verifier:lsGet('ondes.pkce')||''})});
@@ -3671,19 +3894,96 @@ document.addEventListener('click',e=>{const T=e.target;
 
 const SPOT_CID='31b70844bbad416e96b67832d0b30c40';
 let liveDenied=false;
-function emptyState(){const b=$('#eSpot'),m=$('#eMsg');if(!b||!m)return;
-  $('#eDemoPrev').hidden=false;b.hidden=INFRAME;
-  const on=!!L.refresh;b.textContent=on?'Synchroniser mes écoutes':'Se connecter à Spotify';
-  let t='',w=false;
-  if(INFRAME)t="Aperçu intégré : la connexion Spotify marche sur la version en ligne (plusao.github.io/Onde).";
-  else if(liveDenied){w=true;t="Spotify a refusé ce compte. L'app est en mode développement : son propriétaire doit ajouter l'e-mail de ton compte Spotify dans son tableau de bord (User Management), 5 comptes maximum. En attendant, tu peux importer ton export Spotify.";}
-  else if(on&&liveErr){w=true;t=liveErr;}
-  else if(on)t='Spotify connecté'+(L.name?' : '+L.name:'')+". Aucune écoute récupérée pour l'instant : lance un son sur Spotify puis synchronise, ou importe ton export pour tout ton historique.";
-  m.textContent=t;m.hidden=!t;m.classList.toggle('warn',w);}
-$('#eSpot').onclick=async()=>{if(L.refresh){toast('Synchronisation…');const n=await syncRecent(true);emptyState();if(!n)toast(liveErr?'Spotify a refusé la demande':'Aucune écoute récente trouvée',4000);return;}if(!L.cid){L.cid=SPOT_CID;livePersist();}liveLogin();};
+function emptyState(){
+  const button=$('#eSpot'),message=$('#eMsg'),on=!!L.refresh;
+  button.hidden=INFRAME;
+  $('#eSpotifyWeb').hidden=!INFRAME;
+  $('#eSpotLabel').textContent=on?'Synchroniser mes écoutes':'Se connecter à Spotify';
+  $('#eSpotifyHelp').textContent=INFRAME
+    ? 'La connexion Spotify s’ouvre sur le site Ondes. L’import et la démo sont disponibles ici.'
+    : 'Pour afficher le titre en cours et synchroniser tes dernières écoutes.';
+  let text='',warn=false;
+  if(!INFRAME&&liveDenied){
+    warn=true;
+    text='Spotify refuse l’accès à ce compte. Le propriétaire d’Ondes doit l’autoriser dans les réglages de son application Spotify. Tu peux importer ton historique ici.';
+  }else if(!INFRAME&&liveErr){
+    warn=true;
+    text=liveErr;
+  }else if(!INFRAME&&on){
+    text=(L.name?'Compte connecté · '+L.name+'. ':'Spotify est connecté. ')+'Synchronise pour récupérer tes dernières écoutes pour ce compte.';
+  }
+  message.textContent=text;
+  message.hidden=!text;
+  message.classList.toggle('warn',warn);
+}
+$('#eSpot').onclick=async()=>{
+  if(INFRAME)return;
+  if(!L.refresh){await liveLogin();return;}
+  const button=$('#eSpot'),label=$('#eSpotLabel');
+  button.disabled=true;
+  button.setAttribute('aria-busy','true');
+  label.textContent='Synchronisation…';
+  try{
+    const added=await syncRecent(true);
+    if(!added)toast(liveErr||'Aucune nouvelle écoute récente',4000);
+  }catch{
+    liveErr='La synchronisation a échoué. Vérifie ta connexion puis réessaie.';
+  }finally{
+    button.disabled=false;
+    button.removeAttribute('aria-busy');
+    emptyState();
+  }
+};
 $('#eDemoPrev').onclick=()=>demo();
 const SPLASH_T0=Date.now();
-const hideSplash=()=>{const sp=$('#splash');if(!sp||sp.classList.contains('off'))return;sp.classList.add('off');document.body.classList.remove('booting');setTimeout(()=>{document.body.classList.add('booted');sp.remove();warm();},SP_REDUCED?0:370);};
+function flySplashLogo(splash){
+  const login=$('#empty');
+  if(SP_REDUCED||login.hidden||typeof Element.prototype.animate!=='function')return;
+  const logo=login.querySelector('.auth-brand-logo');
+  const source=splash.querySelector('.sp-original');
+  if(!logo||!source)return;
+  const from=source.getBoundingClientRect(),to=logo.getBoundingClientRect();
+  if(!from.width||!to.width||to.bottom<=0||to.top>=innerHeight)return;
+
+  const flight=document.createElement('span');
+  flight.className='auth-logo-flight';
+  flight.setAttribute('aria-hidden','true');
+  Object.assign(flight.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
+  const dx=from.left+from.width/2-to.left-to.width/2;
+  const dy=from.top+from.height/2-to.top-to.height/2;
+  const scale=from.width/to.width;
+  let motion;
+  const finish=()=>{
+    if(!flight.isConnected)return;
+    motion?.cancel();
+    flight.remove();
+    logo.classList.remove('is-landing');
+  };
+  document.body.appendChild(flight);
+  try{
+    motion=flight.animate(
+      [{transform:`translate(${dx}px,${dy}px) scale(${scale})`},{transform:'none'}],
+      {duration:345,easing:'cubic-bezier(.22,.74,.24,1)',fill:'both'}
+    );
+    logo.classList.add('is-landing');
+    source.style.visibility='hidden';
+    motion.finished.then(finish,finish);
+    return finish;
+  }catch{finish();}
+}
+const hideSplash=()=>{
+  const splash=$('#splash');
+  if(!splash||splash.classList.contains('off'))return;
+  const finishFlight=flySplashLogo(splash);
+  splash.classList.add('off');
+  document.body.classList.remove('booting');
+  setTimeout(()=>{
+    finishFlight?.();
+    document.body.classList.add('booted');
+    splash.remove();
+    warm();
+  },SP_REDUCED?0:370);
+};
 function warm(){const q=[()=>ensureTopCaches(),()=>srchIndex(),()=>achData(),()=>memo('fy',fyBuild),()=>memo('lpl',localPlaylists0),()=>spanOf('ar'),()=>chainStats()];const step=()=>{const f=q.shift();if(!f||!ALL.length)return;try{f();}catch(e){console.error(e);}setTimeout(step,140);};setTimeout(step,500);}
 /* ======================= v38 : écoutes jour par jour ======================= */
 const TODAY=()=>dn(Date.now());
@@ -4378,6 +4678,7 @@ const SP_REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPLASH_MIN=SP_REDUCED?110:1730;
 // L'intro n'interrompt pas la lecture des donnees; sortie de secours si chargement lent.
 setTimeout(hideSplash,7000);
+document.documentElement.classList.add('ondes-started');
 (async()=>{await loadAll();await imgLoad();await metaLoad();build();showApp();setTimeout(hideSplash,Math.max(0,SPLASH_MIN-(Date.now()-SPLASH_T0)));await liveInit();emptyState();hydrate();setTimeout(achCheck,Math.max(1500,SPLASH_MIN+1300-(Date.now()-SPLASH_T0)));})();
 
 /* ===== v55 : thème clair / sombre ===== */
@@ -4391,7 +4692,7 @@ function syncThemeUI(){const p=themePref(),mt=document.getElementById('mTheme');
   document.querySelectorAll('.themeseg button').forEach(b=>b.classList.toggle('on',b.dataset.theme===p));}
 function themeCard(){const p=themePref();return `<h2>Apparence</h2><div class="card"><div class="themeseg">${[['light','Clair'],['dark','Sombre'],['auto','Auto']].map(([k,l])=>`<button data-theme="${k}" class="${p===k?'on':''}">${l}</button>`).join('')}</div></div>`;}
 document.addEventListener('click',e=>{const b=e.target.closest('.themeseg button');if(b){setTheme(b.dataset.theme);}});
-{const mt=document.getElementById('mTheme');if(mt)mt.onclick=()=>{const order=['dark','light','auto'];setTheme(order[(order.indexOf(themePref())+1)%3]);};}
+{const mt=document.getElementById('mTheme');if(mt)mt.onclick=()=>{const order=['dark','light','auto'];setTheme(order[(order.indexOf(themePref())+1)%3]);if(!document.body.classList.contains('has'))$('#menu').hidden=true;};}
 try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(themePref()==='auto')applyTheme('auto')});}catch(e){}
 syncThemeUI();
 
