@@ -1941,6 +1941,15 @@ html:not(.ondes-started) #splash .sp-preview-help{
   html:not(.ondes-started) #splash .sp-stage{transform:translateY(-18vh)}
   html:not(.ondes-started) #splash .sp-preview-help{bottom:8px;gap:7px;padding:12px 15px}
 }
+
+/* v65 : lisibilité en mode clair */
+html[data-theme=light] .delta.up{color:#16884a}
+html[data-theme=light] .delta.dn{color:#c8264f}
+html[data-theme=light] .delta{background:rgba(20,30,60,.06)}
+html[data-theme=light] .dcmp span{color:#4d5468;background:#fff}
+html[data-theme=light] .dcmp .up{color:#2c7d1c}
+html[data-theme=light] .dcmp .dn{color:#c8264f}
+html[data-theme=light] .up:not(.mv):not(.delta){color:#b4610f!important}
 </style>
 </head>
 <body class="booting">
@@ -2202,11 +2211,23 @@ function norm(e){
 
 const MEMO=new Map();const memo=(k,f)=>{if(MEMO.has(k))return MEMO.get(k);const v=f();MEMO.set(k,v);return v;};
 const maxOf=it=>{let m=0;for(const v of it)if(v>m)m=v;return m;};
+/* v65 : un même son avec ou sans « feat. » = un seul titre */
+const FEAT_P=/\s*[\(\[]\s*(?:feat\.?|ft\.?|featuring|with|avec)\s[^\)\]]*[\)\]]/gi,FEAT_T=/\s+[-–]?\s*(?:feat\.?|ft\.?|featuring)\s.+$/i;
+const FEAT_HAS=/[\(\[]\s*(?:feat\.?|ft\.?|featuring|with|avec)\s|\s(?:feat\.?|ft\.?|featuring)\s/i;
+function trBase(t){t=String(t||'');const b=t.replace(FEAT_P,'').replace(FEAT_T,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').trim();return b||t.toLowerCase().trim();}
+let TR_CANON=new Map();
+function trCanon(t,ar){const c=TR_CANON.get(trBase(t)+'\u0001'+ar);return c?c.t:t;}
 function prep(recs){
   recs=recs.filter(r=>Number.isFinite(r.t));
-  if(Object.keys(HIDE).length)recs=recs.filter(r=>!isHiddenRec(r));
   recs.sort((a,b)=>a.t-b.t);
-  for(const r of recs){const d=new Date(r.t);r.h=d.getHours();r.w=(d.getDay()+6)%7;r.y=d.getFullYear();r.mo=r.y*12+d.getMonth();r.d=Math.floor((r.t-d.getTimezoneOffset()*6e4)/D);r.k=r.tr+'\u0001'+r.ar;}
+  /* titre de référence : la version avec feat si elle existe, sinon la plus récente */
+  const canon=new Map();
+  for(const r of recs){if(r.tr0==null)r.tr0=r.tr;const b=trBase(r.tr0)+'\u0001'+r.ar,f=FEAT_HAS.test(r.tr0),c=canon.get(b);
+    if(!c||(f&&!c.feat)||(f===c.feat))canon.set(b,{t:r.tr0,feat:f});}
+  TR_CANON=canon;
+  for(const r of recs){r.tr=canon.get(trBase(r.tr0)+'\u0001'+r.ar).t;r.k=r.tr+'\u0001'+r.ar;}
+  if(Object.keys(HIDE).length)recs=recs.filter(r=>!isHiddenRec(r));
+  for(const r of recs){const d=new Date(r.t);r.h=d.getHours();r.w=(d.getDay()+6)%7;r.y=d.getFullYear();r.mo=r.y*12+d.getMonth();r.d=Math.floor((r.t-d.getTimezoneOffset()*6e4)/D);}
   ALL=recs;MEMO.clear();firstSeen=new Map();lastSeen=new Map();artistPlays=new Map();crush=new Map();cacheA=cacheT=null;
   for(const r of recs){if(r.ms<PLAY)continue;if(!firstSeen.has(r.ar))firstSeen.set(r.ar,r.t);lastSeen.set(r.ar,r.t);artistPlays.set(r.ar,(artistPlays.get(r.ar)||0)+1);
     if(r.t-firstSeen.get(r.ar)<=30*D)crush.set(r.ar,(crush.get(r.ar)||0)+1);}
@@ -2745,7 +2766,7 @@ const get=k=>store('readonly').then(st=>new Promise(r=>{const q=st.get(k);q.onsu
 const put=(k,v)=>store('readwrite').then(st=>new Promise(r=>{const q=st.put(v,k);q.onsuccess=()=>r(true);q.onerror=()=>r(false);})).catch(()=>false);
 const del=k=>store('readwrite').then(st=>new Promise(r=>{const q=st.delete(k);q.onsuccess=q.onerror=()=>r();})).catch(()=>{});
 const strip=l=>l.map(({t,u,ms,tr,ar,al,sk,sh,pf,re,src})=>({t,u:u||'',ms,tr,ar,al,sk,sh,pf,re,src}));
-const listenKey=r=>r.u?'id:'+r.u:nz(r.tr)+'\u0001'+nz(r.ar);
+const listenKey=r=>r.u?'id:'+r.u:nz(r.tr0||r.tr)+'\u0001'+nz(r.ar);
 async function saveProfile(id){await put('profiles',profiles);if(id)await put('recs:'+id,strip(PD[id]||[]));}
 async function loadAll(){
   profiles=(await get('profiles'))||[];
@@ -2971,7 +2992,7 @@ async function syncRecent(silent){
   for(const it of j.items){const tr=it.track;if(!tr)continue;
     const r={t:Date.parse(it.played_at),u:tr.id||'',ms:tr.duration_ms||0,tr:tr.name,ar:((tr.artists&&tr.artists[0])||{}).name||'',al:tr.album?tr.album.name:'',sk:false,sh:null,pf:'',re:'trackdone',src:'live'};
     if(!r.tr||!r.ar||!Number.isFinite(r.t))continue;
-    {const u=spImg(tr.album&&tr.album.images);if(u){imgSet(IKT(r),u);if(r.al)imgSet(IKL(r),u);}}
+    {const u=spImg(tr.album&&tr.album.images);if(u){imgSet(IKT(r),u);const cr={tr:trCanon(r.tr,r.ar),ar:r.ar,al:r.al};if(cr.tr!==r.tr)imgSet(IKT(cr),u);if(r.al)imgSet(IKL(r),u);}}
     const k=listenKey(r),a=idx.get(k)||[];
     if(a.some(t0=>Math.abs(r.t-t0)<90000||Math.abs(Math.abs(r.t-t0)-r.ms)<30000))continue;
     a.push(r.t);idx.set(k,a);base.push(r);added++;}
@@ -3226,7 +3247,7 @@ function renderNP(force){
   v.classList.toggle('playing',!!NP.playing);$('#npVinyl').classList.toggle('spin',!!NP.playing);
   const img=$('#npImg');if(NP.img&&img.dataset.u!==NP.img){img.dataset.u=NP.img;img.src=NP.img;document.querySelector('#npv .deck').style.setProperty('--img',`url("${NP.img}")`);$('#npBg').style.backgroundImage=`url("${NP.img}")`;}
   $('#npTt').textContent=NP.tr;$('#npAa').textContent=NP.arAll||NP.ar;
-  const key=NP.tr+'\u0001'+NP.ar,mine=ALL.filter(r=>r.ms>=PLAY&&(r.k===key||(r.tr===NP.tr&&(NP.arAll||'').includes(r.ar))));
+  const key=trCanon(NP.tr,NP.ar)+'\u0001'+NP.ar,npb=trBase(NP.tr),mine=ALL.filter(r=>r.ms>=PLAY&&(r.k===key||(trBase(r.tr)===npb&&(NP.arAll||'').includes(r.ar))));
   ensureTopCaches();const ri=cacheA.findIndex(o=>o.k===NP.ar);
   $('#npStats').innerHTML=`<div><b>${nf.format(mine.length)}</b><span>fois écouté</span></div><div><b>${mine[0]?fmtDate(mine[0].t).replace(/ \d{4}$/,''):'Nouveau'}</b><span>${mine[0]?'1re écoute':'pour toi'}</span></div><div><b>${ri>=0?'#'+(ri+1):'-'}</b><span>artiste</span></div>`;
   $('#npSp').href=NP.u?`spotify:track:${NP.u}`:`spotify:search:${encodeURIComponent(NP.tr+' '+NP.ar)}`;
@@ -3423,7 +3444,7 @@ function pagePl(id){const p=PLS[id];if(!p)return'<p class="mut">Playlist introuv
   const known=new Set(ALL.map(r=>r.k));
   return`<div class="plhead">${mosaic(p,true)}<div><h2 style="margin:4px 0 2px">${esc(p.name)}</h2><div class="mut">${esc(p.desc)} · ${p.tracks.length} titres</div></div>
    ${liveOn()?`<button class="btn" data-plcreate="${esc(id)}" style="padding:12px 22px">Créer sur Spotify</button>`:`<p class="note">Connecte le live Spotify pour l'ajouter direct à ton compte.</p>`}</div>
-  <div class="card list">${p.tracks.map((r,i)=>`<div class="trk"><b class="rk">${i+1}</b>${art(r.al||r.tr,'sq','sm','',IKT(r))}<div class="mid" ${known.has(r.tr+'\u0001'+r.ar)?`data-kind="tr" data-key="${esc(r.tr+'\u0001'+r.ar)}"`:''}><div class="nm">${esc(r.tr)}</div><div class="sb">${esc(r.ar)}</div></div>${r.pre?`<button class="pvb" data-pv="${esc(r.pre)}" aria-label="Écouter un extrait"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span class="weq"><i></i><i></i><i></i></span></button>`:''}<a class="lk splk" href="${esc(r.u?'https://open.spotify.com/track/'+r.u:'https://open.spotify.com/search/'+encodeURIComponent(r.tr+' '+r.ar))}" target="_blank" rel="noopener" aria-label="Ouvrir dans Spotify">${SP_IC}</a></div>`).join('')}</div>`;}
+  <div class="card list">${p.tracks.map((r,i)=>`<div class="trk"><b class="rk">${i+1}</b>${art(r.al||r.tr,'sq','sm','',IKT(r))}<div class="mid" ${known.has(trCanon(r.tr,r.ar)+'\u0001'+r.ar)?`data-kind="tr" data-key="${esc(trCanon(r.tr,r.ar)+'\u0001'+r.ar)}"`:''}><div class="nm">${esc(r.tr)}</div><div class="sb">${esc(r.ar)}</div></div>${r.pre?`<button class="pvb" data-pv="${esc(r.pre)}" aria-label="Écouter un extrait"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span class="weq"><i></i><i></i><i></i></span></button>`:''}<a class="lk splk" href="${esc(r.u?'https://open.spotify.com/track/'+r.u:'https://open.spotify.com/search/'+encodeURIComponent(r.tr+' '+r.ar))}" target="_blank" rel="noopener" aria-label="Ouvrir dans Spotify">${SP_IC}</a></div>`).join('')}</div>`;}
 async function apiSend(method,path,body){const t=await token();if(!t)return{ok:false,status:0};try{const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});let j=null;try{j=await r.json();}catch(e){}return{ok:r.ok,status:r.status,j};}catch(e){return{ok:false,status:0};}}
 async function createPl(id){const p=PLS[id];if(!p)return;toast('Création de la playlist…',20000);
   const uris=[];for(const r of p.tracks){if(r.u){uris.push('spotify:track:'+r.u);continue;}
