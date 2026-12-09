@@ -3338,6 +3338,8 @@ void main() {
 `;
 function createEngine() {
     const glCanvas = document.createElement('canvas');
+    let directOf = null, directCss = '';
+    const unDirect = ()=>{ directOf = null; directCss = ''; glCanvas.remove(); glCanvas.removeAttribute('style'); };
     const gl = glCanvas.getContext('webgl2', {
         alpha: true,
         premultipliedAlpha: true,
@@ -4135,6 +4137,7 @@ function createEngine() {
         });
         if (!m || m.width < 2 || m.height < 2) {
             v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height);
+            if (directOf === v) unDirect();
             on.sent.length = 0;
             return;
         }
@@ -4147,7 +4150,7 @@ function createEngine() {
             st.width = `${m.width}px`;
             st.height = `${m.height}px`;
         }
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const devW = Math.max(2, Math.round(m.width * dpr));
         const devH = Math.max(2, Math.round(m.height * dpr));
         if (v.canvas.width !== devW || v.canvas.height !== devH) {
@@ -4444,9 +4447,30 @@ function createEngine() {
         }
         if (fresh && on.sent.length === sent.length && sent.every((value, i)=>value === on.sent[i])) return;
         on.sent = sent.slice();
-        if (glCanvas.width < devW || glCanvas.height < devH) {
-            glCanvas.width = Math.max(glCanvas.width, devW);
-            glCanvas.height = Math.max(glCanvas.height, devH);
+        const solo = views.size === 1 && !dead;
+        if (solo) {
+            if (directOf !== v) {
+                unDirect();
+                directOf = v;
+                glCanvas.setAttribute('aria-hidden', 'true');
+                v.canvas.after(glCanvas);
+                v.ctx.clearRect(0, 0, devW, devH);
+            }
+            const css = v.canvas.style.cssText;
+            if (css !== directCss) {
+                directCss = css;
+                glCanvas.style.cssText = css;
+            }
+            if (glCanvas.width !== devW || glCanvas.height !== devH) {
+                glCanvas.width = devW;
+                glCanvas.height = devH;
+            }
+        } else {
+            if (directOf) unDirect();
+            if (glCanvas.width < devW || glCanvas.height < devH) {
+                glCanvas.width = Math.max(glCanvas.width, devW);
+                glCanvas.height = Math.max(glCanvas.height, devH);
+            }
         }
         gl.viewport(0, 0, devW, devH);
         gl.activeTexture(gl.TEXTURE0);
@@ -4488,6 +4512,20 @@ function createEngine() {
         if (only) {
             gl.enable(gl.SCISSOR_TEST);
             gl.scissor(only.x, devH - only.y - only.h, only.w, only.h);
+        }
+        if (solo) {
+            if (only) {
+                gl.disable(gl.SCISSOR_TEST);
+                gl.enable(gl.SCISSOR_TEST);
+                gl.scissor(0, 0, devW, devH);
+                gl.clearColor(0, 0, 0, 0);
+                gl.clear(gl.COLOR_BUFFER_BIT);
+                gl.scissor(only.x, devH - only.y - only.h, only.w, only.h);
+            }
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            if (only) gl.disable(gl.SCISSOR_TEST);
+            v.drawn?.();
+            return;
         }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         v.ctx.clearRect(0, 0, devW, devH);
@@ -4844,6 +4882,7 @@ function createEngine() {
     });
     glCanvas.addEventListener('webglcontextlost', ()=>{
         dead = true;
+        unDirect();
         for (const v of views){
             v.lost();
             v.ctx.clearRect(0, 0, v.canvas.width, v.canvas.height);
@@ -4866,6 +4905,7 @@ function createEngine() {
         },
         remove: (v)=>{
             views.delete(v);
+            if (directOf === v) unDirect();
             lights.delete(v);
             flashes.delete(v);
             if (v.button === true) {
@@ -5781,6 +5821,10 @@ function mountGlassLens(canvas, orientation, disabled) {
     const engine = disabled ? null : getGlassEngine();
     if (!canvas || !root || !ctx || !engine) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let paintedSig = '', boxCache = null, boxW = 0, boxH = 0, boxAt = 0;
+    const boxNow = ()=>{ const t = performance.now(); if (!boxCache || t - boxAt > 500) { boxCache = root.getBoundingClientRect(); boxW = root.offsetWidth; boxH = root.offsetHeight; boxAt = t; } return boxCache; };
+    addEventListener('resize', ()=>{ boxCache = null; paintedSig = ''; });
+    new MutationObserver(()=>{ boxCache = null; paintedSig = ''; try { view.dirty = true; engine.wake(); } catch (e) {} }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-icons', 'data-navlabels'] });
     let target = null;
     let active = false;
     let vertical = false;
@@ -6000,7 +6044,7 @@ function mountGlassLens(canvas, orientation, disabled) {
             const tall = Math.max(target.h, mh.x);
             const padTop = Math.round(tall * 0.3 + 6);
             const padBottom = Math.round(tall * 1.1 + 8);
-            const box = root.getBoundingClientRect();
+            const box = boxNow();
             const unit = mh.x / OPTION_UNITS * s;
             const swell = 1 + TRAVEL_H * p;
             const hx = mw.x / 2 * (1 + TRAVEL_W * p) * s;
@@ -6011,8 +6055,8 @@ function mountGlassLens(canvas, orientation, disabled) {
             return {
                 left: -padX,
                 top: -padTop,
-                width: root.offsetWidth + 2 * padX,
-                height: root.offsetHeight + padTop + padBottom,
+                width: boxW + 2 * padX,
+                height: boxH + padTop + padBottom,
                 unit,
                 cx: padX + mx.x,
                 cy: padTop + my.x,
@@ -6031,9 +6075,14 @@ function mountGlassLens(canvas, orientation, disabled) {
                 edgeClear: 0,
                 refraction: {
                     paint: (back, front)=>{
+                        const de = document.documentElement.dataset;
+                        const sig = [back.canvas.width, back.canvas.height, front.canvas.width, front.canvas.height, selectedColor, de.theme, de.icons, de.navlabels, boxW, boxH, root.querySelector('[data-glass-highlight]')?.parentElement?.dataset.tab].join('|');
+                        if (sig === paintedSig) return false;
+                        paintedSig = sig;
                         back.translate(padX, padTop);
                         front.translate(padX, padTop);
                         paintOptions(back, front, root, selectedColor, through, ()=>{
+                            paintedSig = '';
                             view.dirty = true;
                             engine.wake();
                         });
@@ -6047,23 +6096,6 @@ function mountGlassLens(canvas, orientation, disabled) {
                 },
                 cursorLight: true,
                 pointerLight: true,
-                reflection: {
-                    height: tall,
-                    paint: (around, reach)=>{
-                        drawAround(around, document.body, {
-                            left: box.left - padX,
-                            top: box.top - padTop,
-                            width: root.offsetWidth + 2 * padX,
-                            height: root.offsetHeight + padTop + padBottom
-                        }, reach, {
-                            skip: (el)=>el === canvas || el.hasAttribute('data-glass-skip'),
-                            onStale: ()=>{
-                                view.dirty = true;
-                                engine.wake();
-                            }
-                        });
-                    }
-                },
                 screenX: box.left + mx.x,
                 screenY: box.top + my.x
             };
@@ -6908,6 +6940,7 @@ const navMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let navDrag=null,navFrame=0,navSuppressClick=false,navPending=null;
 function navGo(tab,jump){
   if(tab===root&&!stack.length&&!navPending){setRoot(tab);return;}
+  if(document.documentElement.classList.contains('lg-on')&&!navMotion.matches){navPending=null;setRoot(tab);syncNav();return;}
   const from=navButtons.findIndex(b=>b.dataset.tab===(navPending||root));navPending=tab;syncNav();
   if(jump&&from>=0&&!navMotion.matches){navLens.classList.remove('jump');void navLens.offsetWidth;navLens.classList.add('jump');}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=navPending;navPending=null;if(t)setRoot(t);}));
@@ -7124,13 +7157,19 @@ const store=m=>idb().then(db=>db.transaction('kv',m).objectStore('kv'));
 const get=k=>store('readonly').then(st=>new Promise(r=>{const q=st.get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined);})).catch(()=>undefined);
 const put=(k,v)=>store('readwrite').then(st=>new Promise(r=>{const q=st.put(v,k);q.onsuccess=()=>r(true);q.onerror=()=>r(false);})).catch(()=>false);
 const del=k=>store('readwrite').then(st=>new Promise(r=>{const q=st.delete(k);q.onsuccess=q.onerror=()=>r();})).catch(()=>{});
-const strip=l=>l.map(({t,u,ms,tr,ar,al,sk,sh,pf,re,src})=>({t,u:u||'',ms,tr,ar,al,sk,sh,pf,re,src}));
-const listenKey=r=>r.u?'id:'+r.u:nz(r.tr0||r.tr)+'\u0001'+nz(r.ar);
+const strip=l=>l.map(({t,u,ms,tr,tr0,ar,al,sk,sh,pf,re,src})=>({t,u:u||'',ms,tr:tr0||tr,ar,al,sk,sh,pf,re,src}));
+const listenKey=r=>r.u?'id:'+r.u:nz(trBase(r.tr0||r.tr))+'\u0001'+nz(r.ar);
+const playKey=r=>r.t+'|'+trBase(r.tr0||r.tr)+'\u0001'+r.ar+'|'+r.ms;
 async function saveProfile(id){await put('profiles',profiles);if(id)await put('recs:'+id,strip(PD[id]||[]));}
+let DEDUPED=0;
 async function loadAll(){
   profiles=(await get('profiles'))||[];
   if(!profiles.length){const old=await get('recs');if(old&&old.length){const id='p'+Date.now();profiles=[{id,name:'Compte 1'}];PD[id]=old;await saveProfile(id);await del('recs');}}
   for(const p of profiles)PD[p.id]=(await get('recs:'+p.id))||[];
+  /* v75 : les réimports d'un même fichier avaient dédoublé les sons renommés par la fusion des feats */
+  for(const p of profiles){const L=PD[p.id];if(!L.length)continue;const seen=new Set(),keep=[];
+    for(const r of L){const k=playKey(r);if(seen.has(k))continue;seen.add(k);keep.push(r);}
+    if(keep.length<L.length){PD[p.id]=keep;try{await saveProfile(p.id);}catch(e){}DEDUPED+=L.length-keep.length;}}
   try{const a=localStorage.getItem('ondes.active');if(a)active=a;}catch(e){}
   if(active!=='all'&&!profiles.some(p=>p.id===active))active='all';
 }
@@ -8072,7 +8111,7 @@ async function importFiles(list){
   if(!recs.length){toast(nfiles?'Aucune écoute de musique trouvée dans ces fichiers':'Fichiers non reconnus. Il faut les .json de ton export Spotify',5000);return;}
   if(!pendingTarget){toast('Choisis un compte avant d\'importer');return;}
   const target=pendingTarget,base=PD[target]||[];let added=0;
-  const seen=new Set(base.map(r=>r.t+'|'+r.tr+'\u0001'+r.ar+'|'+r.ms)),near=new Map();
+  const seen=new Set(base.map(playKey)),near=new Map();
   for(const r of base){
     const wasLive=r.src==='live'||(!r.src&&r.u&&!r.pf&&r.sh===null&&r.re==='trackdone');
     if(!wasLive)continue;
@@ -8080,7 +8119,7 @@ async function importFiles(list){
   }
   const merged=base.slice();
   for(const r of recs){
-    const k=r.t+'|'+r.tr+'\u0001'+r.ar+'|'+r.ms;
+    const k=playKey(r);
     if(seen.has(k))continue;
     const times=near.get(listenKey(r));
     if(times?.some(t0=>Math.abs(t0-r.t)<90000))continue;
@@ -9278,7 +9317,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v74</p>`;
+    <p class="sver">Ondes · v76</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;
@@ -9310,6 +9349,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('.segset [data-th
   syncNav=function(){base.apply(this,arguments);placeHL();try{lens.sync(true)}catch(e){}};
   syncNav();
 })();
+
+/* v75 : prévenir si des doublons ont été retirés au démarrage */
+setTimeout(()=>{if(DEDUPED>0)toast(nf.format(DEDUPED)+' écoutes en double retirées (fichier importé plusieurs fois)',5000);},2500);
 </script>
 </body>
 </html>
