@@ -7407,7 +7407,9 @@ const INFRAME=(()=>{try{return window.top!==window;}catch(e){return true;}})();
 let L={cid:'',access:null,refresh:null,exp:0,pid:null,name:''},NP=null,liveErr='',liveTimers=[];
 const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}};
-function liveLoad(){try{Object.assign(L,JSON.parse(lsGet('ondes.live')||'{}'));}catch(e){}}
+function liveLoad(){try{Object.assign(L,JSON.parse(lsGet('ondes.live')||'{}'));}catch(e){}
+  /* v79 : nouvelle app Spotify, l'ancien Client ID et sa session sont remplacés */
+  if(!L.cid||L.cid==='31b70844bbad416e96b67832d0b30c40'){const had=!!L.cid;L.cid='e946bee90a1845ba8bb6c35d73162aab';if(had){L.access=null;L.refresh=null;L.exp=0;}lsSet('ondes.live',JSON.stringify(L));}}
 const livePersist=()=>lsSet('ondes.live',JSON.stringify(L));
 const REDIRECT_URI='https://plusao.github.io/Onde/';
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.ondesAuth);
@@ -8413,7 +8415,7 @@ document.addEventListener('click',e=>{const T=e.target;
   if(T.closest('.rankReplay')){const R=rankOf(seasonXP(monthList(curMo())).xp);celebrateRank(R,'Ton rang actuel','Saison '+moName(curMo()));return;}
 });
 
-const SPOT_CID='31b70844bbad416e96b67832d0b30c40';
+const SPOT_CID='e946bee90a1845ba8bb6c35d73162aab';
 let liveDenied=false;
 function emptyState(){
   const message=$('#eMsg'),on=!!L.refresh;
@@ -9395,7 +9397,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v78</p>`;
+    <p class="sver">Ondes · v79</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Services</h3>${svcSel}${svc==='apple'?`<h3 class="shd">Apple Music</h3>${am}<h3 class="shd">Spotify</h3>${sp}`:`<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Apple Music</h3>${am}`}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;

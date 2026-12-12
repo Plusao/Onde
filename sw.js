@@ -1,6 +1,6 @@
-// Ondes v78. Les réponses OAuth et les données des comptes ne sont jamais mises en cache.
+// Ondes v79. Les réponses OAuth et les données des comptes ne sont jamais mises en cache.
 const base = new URL('./',self.registration.scope);
-const key = 'ondes-78-'+base.pathname;
+const key = 'ondes-79-'+base.pathname;
 const page = new URL('index.html',base).href;
 const art = key+'-art';
 const zip = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
@@ -14,6 +14,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   if(base.pathname==='/Onde/'){
     for(const name of await caches.keys())if(/^ondes-app-v\d+$/.test(name)||name==='ondes-img-v1')await caches.delete(name);
   }
+  for(const name of await caches.keys())if(/^ondes-\d+-/.test(name)&&name!==key&&name!==art&&name.endsWith(base.pathname)||(/^ondes-\d+-/.test(name)&&name.endsWith(base.pathname+'-art')&&name!==art))await caches.delete(name);
   await self.clients.claim();
 })()));
 async function navigate(request){
