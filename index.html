@@ -6451,16 +6451,6 @@ function mountGlassLens(canvas, orientation, disabled) {
 return {getGlassEngine,mountGlassLens};
 })();
 </script>
-<script>
-// Filet de secours indépendant du script principal.
-setTimeout(()=>{
-  const splash=document.getElementById('splash');
-  if(!splash)return;
-  splash.remove();
-  document.body.classList.remove('booting');
-  document.body.classList.add('booted');
-},4300);
-</script>
 <div id="palms" aria-hidden="true"><i class="p1"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i><i class="p2"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i><i class="p3"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i></div>
 <header class="top" id="top">
   <div class="hrow">
@@ -6561,7 +6551,6 @@ const fmtDay=d=>new Date(d*D).toLocaleDateString('fr-FR',{weekday:'short',day:'n
 const pct=x=>Math.round(x*100)+' %';
 const nz=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function hue(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%360;}
-function av(name,round){const h=hue(name);return `<div class="av" style="background:hsl(${h} 50% 20%);color:hsl(${h} 95% 74%);border-radius:${round?'50%':'11px'}">${esc((name.trim()[0]||'?').toUpperCase())}</div>`;}
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms);}
 
 /* ---------- state ---------- */
@@ -6940,37 +6929,6 @@ function pageDisc(){
   <div class="card list"><h3>Perdus de vue</h3><p class="note">Sur tout ton historique : beaucoup écoutés, plus rien depuis 6 mois</p>${rowsCustom(lost.map(([a,n])=>({kind:'ar',key:a,name:a,sub:'dernière écoute le '+fmtDate(lastSeen.get(a)),val:nf.format(n),valSub:'écoutes'})))}</div>
   <div class="card list"><h3>Les fidèles</h3><p class="note">Présents le plus de mois différents</p>${rowsCustom(fid.map(o=>({kind:'ar',key:o.a,name:o.a,sub:`${o.m} mois sur ${totMo}`,val:pct(o.m/totMo)})))}</div>`;
 }
-function pageItem(kind,key){
-  const recs=ALL.filter(kind==='ar'?r=>r.ar===key:kind==='tr'?r=>r.k===key:r=>r.al+'\u0001'+r.ar===key);
-  if(!recs.length)return'<p class="mut">Introuvable.</p>';
-  const r0=recs[0],name=kind==='ar'?r0.ar:kind==='tr'?r0.tr:r0.al,sub=kind==='ar'?'Artiste':(kind==='tr'?'Titre · ':'Album · ')+r0.ar;
-  const tot=sum(recs,r=>r.ms),plays=sum(recs,r=>r.ms>=PLAY?1:0),sk=sum(recs,r=>r.sk?1:0);
-  const pl=recs.filter(r=>r.ms>=PLAY),first=pl[0]||r0,last=pl[pl.length-1]||recs[recs.length-1];
-  const dm=new Map();for(const r of pl)dm.set(r.d,(dm.get(r.d)||0)+1);let bd=null,bv=0;for(const[d,v]of dm)if(v>bv){bv=v;bd=d;}
-  ensureTopCaches();let rank='';
-  if(kind==='ar')rank='#'+(cacheA.findIndex(o=>o.k===key)+1);
-  if(kind==='tr')rank='#'+(cacheT.findIndex(o=>o.k===key)+1);
-  const withRe=recs.filter(r=>r.re),fin=withRe.length?sum(withRe,r=>r.re==='trackdone'?1:0)/withRe.length:null;
-  let extra='';
-  if(kind==='ar'){extra+=`<div class="card list"><h3>Ses titres</h3>${rows(sortBy(agg(recs,'tr'),'ms'),'tr','ms',30)}</div>`;const al=sortBy(agg(recs,'al'),'ms');if(al.length)extra+=`<div class="card list"><h3>Albums</h3>${rows(al,'al','ms',15)}</div>`;}
-  if(kind==='al')extra+=`<div class="card list"><h3>Titres de l'album</h3>${rows(sortBy(agg(recs,'tr'),'ms'),'tr','ms',40)}</div>`;
-  const hr=new Array(24).fill(0);for(const r of recs)hr[r.h]+=r.ms;
-  return`<div class="dhead">${art(name,kind==='ar'?'round':'sq','lg','',ikOf(kind,r0))}<div><div class="mut">${esc(sub)}</div><h2>${esc(name)}</h2></div></div>
-  <div class="tiles">
-    ${tile("Temps d'écoute",fmtH(tot),fmtMin(tot))}
-    ${tile('Écoutes',nf.format(plays))}
-    ${tile('Première écoute',fmtDate(first.t))}
-    ${tile('Dernière écoute',fmtDate(last.t))}
-    ${rank?tile('Classement',rank,'de tous les temps'):''}
-    ${tile('Taux de skip',pct(sk/recs.length))}
-    ${bd!=null?tile('Meilleur jour',bv+' écoutes',fmtDay(bd)):''}
-    ${fin!=null?tile("Jusqu'au bout",pct(fin),'des lectures'):''}
-  </div>
-  <div class="card"><h3>Écoutes par mois</h3>${chart(monthly(recs,r=>r.ms>=PLAY?1:0),{fmt:v=>nf.format(v)+' écoutes'})}</div>
-  <div class="card"><h3>À quelle heure</h3>${chart(hr.map((v,h)=>({v,l:h%3===0?h+'h':'',full:h+'h - '+(h+1)+'h'})),{h:100})}</div>
-  ${extra}`;
-}
-
 /* ---------- chercher / wrapped ---------- */
 function rSearch(){
   ensureTopCaches();
@@ -7141,27 +7099,6 @@ nv.addEventListener('click',event=>{
 const IC_DIA='<svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="currentColor"/><path d="M2 9h20M12 21L8 9l4-6 4 6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/></svg>';
 const IC_FIRE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z"/></svg>';
 const IC_BOLT='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>';
-function rArtists(){
-  const el=$('#v-artists');
-  const opts=[['1d',"Aujourd'hui"],['7d','7 jours'],['4w','4 semaines'],['6m','6 mois'],['12m','12 mois'],...years().map(y=>[String(y),String(y)]),['all','Tout']];
-  let h=`<div class="ahead"><h1>Top artistes</h1></div>
-  <div class="chips" style="padding-top:8px">${opts.map(([k,l])=>`<button class="chip ${period===k?'on':''}" data-p="${k}">${l}</button>`).join('')}</div>
-  <div class="seg" id="segS">${[['ms','Par temps'],['n','Par écoutes']].map(([k,l])=>`<button data-s="${k}" class="${topSort===k?'on':''}">${l}</button>`).join('')}</div>`;
-  const A=sortBy(agg(F,'ar'),topSort);
-  if(!A.length){el.innerHTML=h+'<div class="card"><p class="mut">Aucune écoute sur cette période.</p></div>';return;}
-  const st=o=>topSort==='ms'?`${fmtH(o.ms)} · ${nf.format(o.n)} écoutes`:`${nf.format(o.n)} écoutes · ${fmtH(o.ms)}`;
-  const st2=o=>topSort==='ms'?`${fmtH(o.ms)}<br>${nf.format(o.n)} écoutes`:`${nf.format(o.n)} écoutes<br>${fmtH(o.ms)}`;
-  const a1=A[0];
-  const spk=[[12,8,0,12],[70,22,.8,9],[20,88,1.4,14],[78,70,.3,10],[40,55,1.9,8],[8,45,1.1,10]].map(([t,l,d,s])=>`<i class="spk" style="top:${t}%;left:${l}%;width:${s}px;height:${s}px;animation-delay:${d}s"></i>`).join('');
-  h+=`<button class="tier t1" data-kind="ar" data-key="${esc(a1.k)}"><div class="tin2">${spk}<div class="tart">${art(a1.r.ar,'round','lg','',IKA(a1.r.ar))}<i class="shine"></i></div><div style="min-width:0;flex:1;padding-right:26px"><span class="badge">${IC_DIA}Diamant</span><div class="tnm">${esc(a1.r.ar)}</div><div class="tst">${st(a1)}</div></div><div class="rkb">1</div></div></button>`;
-  const emb=[10,24,38,52,66,80,92].map((l,i)=>`<i class="ember" style="left:${l}%;animation-delay:${(i*0.37)%2.6}s;--dx:${i%2?-10:10}px;width:${6+i%3*3}px;height:${6+i%3*3}px"></i>`).join('');
-  const t2=A[1]?`<button class="tier t2" data-kind="ar" data-key="${esc(A[1].k)}"><div class="tin2">${emb}<div class="rkb">2</div><div class="tart" style="width:84px">${art(A[1].r.ar,'round','lg','',IKA(A[1].r.ar))}</div><span class="badge">${IC_FIRE}En feu</span><div class="tnm">${esc(A[1].r.ar)}</div><div class="tst">${st2(A[1])}</div></div></button>`:'';
-  const t3=A[2]?`<button class="tier t3" data-kind="ar" data-key="${esc(A[2].k)}"><div class="tin2"><div class="bolt">${IC_BOLT}</div><div class="rkb">3</div><div class="tart" style="width:84px">${art(A[2].r.ar,'round','lg','',IKA(A[2].r.ar))}</div><span class="badge">${IC_BOLT}Survolté</span><div class="tnm">${esc(A[2].r.ar)}</div><div class="tst">${st2(A[2])}</div></div></button>`:'';
-  if(t2||t3)h+=`<div class="duo">${t2}${t3}</div>`;
-  if(A.length>3)h+=`<div class="card list rest">${A.slice(3,100).map((o,i)=>`<button class="row" data-kind="ar" data-key="${esc(o.k)}"><b class="rk">${i+4}</b>${art(o.r.ar,'round','sm','',IKA(o.r.ar))}<div class="mid"><div class="nm">${esc(o.r.ar)}</div><div class="sb">${st(o)}</div></div></button>`).join('')}</div>`;
-  el.innerHTML=h;
-}
-
 /* ---------- pour toi : séries + retours ---------- */
 const IC_CROWN='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>';
 const amLink=r=>`https://music.apple.com/search?term=${encodeURIComponent(r.tr+' '+r.ar)}`;
@@ -7252,7 +7189,26 @@ function sheetPeriod(){
 
 /* ---------- storage / comptes ---------- */
 let profiles=[],PD={},active='all',pendingTarget=null,pendingNew=null;
-let db78;function idb(){return db78||=new Promise((res,rej)=>{try{const q=indexedDB.open('ondes',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{const db=q.result;db.onversionchange=()=>{db.close();db78=null};db.onclose=()=>db78=null;res(db)};q.onerror=()=>rej(q.error);}catch(e){rej(e);}}).catch(e=>{db78=null;throw e});}
+let db78;
+function idb(){
+  return db78||=new Promise((resolve,reject)=>{
+    const request=indexedDB.open('ondes',1);
+    let blocked=false;
+    request.onupgradeneeded=()=>request.result.createObjectStore('kv');
+    request.onblocked=()=>{
+      blocked=true;
+      reject(new Error('Le stockage Ondes est bloqué par un autre onglet.'));
+    };
+    request.onerror=()=>reject(request.error);
+    request.onsuccess=()=>{
+      const db=request.result;
+      if(blocked){db.close();return;}
+      db.onversionchange=()=>{db.close();db78=null;};
+      db.onclose=()=>{db78=null;};
+      resolve(db);
+    };
+  }).catch(error=>{db78=null;throw error;});
+}
 const store=m=>idb().then(db=>db.transaction('kv',m).objectStore('kv'));
 const get=k=>store('readonly').then(st=>new Promise(r=>{const q=st.get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined);})).catch(()=>undefined);
 const put=(k,v)=>store('readwrite').then(st=>new Promise(r=>{const q=st.put(v,k);q.onsuccess=()=>r(true);q.onerror=()=>r(false);})).catch(()=>false);
@@ -7267,10 +7223,39 @@ async function saveProfile(id){
  st.put(profiles,'profiles');if(id)st.put(strip(PD[id]||[]),'recs:'+id);
  })}catch{return false}
 }
+async function migrateLegacy(){
+  const db=await idb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('kv','readwrite');
+    const kv=tx.objectStore('kv');
+    const saved=kv.get('profiles');
+    let result=[];
+    tx.oncomplete=()=>resolve(result);
+    tx.onabort=()=>reject(tx.error||new Error('Migration de l’historique interrompue.'));
+    saved.onsuccess=()=>{
+      result=saved.result||[];
+      if(result.length)return;
+      const legacy=kv.get('recs');
+      legacy.onsuccess=()=>{
+        if(!legacy.result?.length)return;
+        try{
+          const id='p'+Date.now();
+          result=[{id,name:'Compte 1'}];
+          kv.put(strip(legacy.result),'recs:'+id);
+          kv.put(result,'profiles');
+          kv.delete('recs');
+        }catch(error){
+          try{tx.abort();}catch{}
+          reject(error);
+        }
+      };
+    };
+  });
+}
 let DEDUPED=0;
 async function loadAll(){
   profiles=(await get('profiles'))||[];
-  if(!profiles.length){const old=await get('recs');if(old&&old.length){const id='p'+Date.now();profiles=[{id,name:'Compte 1'}];PD[id]=old;await saveProfile(id);await del('recs');}}
+  if(!profiles.length&&(await get('recs'))?.length)profiles=await migrateLegacy();
   await Promise.all(profiles.map(async p=>{PD[p.id]=(await get('recs:'+p.id))||[]}));
   /* v75 : les réimports d'un même fichier avaient dédoublé les sons renommés par la fusion des feats */
   for(const p of profiles){const L=PD[p.id];if(!L.length)continue;const seen=new Set(),keep=[];
@@ -7402,6 +7387,7 @@ addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').hidden=true;if(!profiles.length){pendingNew={id:'p'+Date.now(),name:'Mon compte'};pendingTarget=pendingNew.id;}else if(active!=='all'||profiles.length===1){pendingNew=null;pendingTarget=active==='all'?profiles[0].id:active;}else{sheetImport();return}importFiles([...e.dataTransfer.files]);});
 
 /* ---------- LIVE Spotify (PKCE, sans serveur) ---------- */
+const SPOT_CID='e946bee90a1845ba8bb6c35d73162aab';
 const SCOPES='user-read-currently-playing user-read-playback-state user-modify-playback-state user-read-recently-played user-top-read playlist-modify-private playlist-modify-public';
 const INFRAME=(()=>{try{return window.top!==window;}catch(e){return true;}})();
 let L={cid:'',access:null,refresh:null,exp:0,pid:null,name:''},NP=null,liveErr='',liveTimers=[];
@@ -7409,7 +7395,7 @@ const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}};
 function liveLoad(){try{Object.assign(L,JSON.parse(lsGet('ondes.live')||'{}'));}catch(e){}
   /* v79 : nouvelle app Spotify, l'ancien Client ID et sa session sont remplacés */
-  if(!L.cid||L.cid==='31b70844bbad416e96b67832d0b30c40'){const had=!!L.cid;L.cid='e946bee90a1845ba8bb6c35d73162aab';if(had){L.access=null;L.refresh=null;L.exp=0;}lsSet('ondes.live',JSON.stringify(L));}}
+  if(!L.cid||L.cid==='31b70844bbad416e96b67832d0b30c40'){const had=!!L.cid;L.cid=SPOT_CID;if(had){L.access=null;L.refresh=null;L.exp=0;}lsSet('ondes.live',JSON.stringify(L));}}
 const livePersist=()=>lsSet('ondes.live',JSON.stringify(L));
 const REDIRECT_URI='https://plusao.github.io/Onde/';
 const NATIVE=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.ondesAuth);
@@ -7437,24 +7423,89 @@ async function liveLogin(){
   }catch(err){console.error(err);toast('Connexion : '+(err&&err.message||'erreur'));}
 }
 function saveTok(j){L.access=j.access_token;L.exp=Date.now()+(j.expires_in||3600)*1000-60000;if(j.refresh_token)L.refresh=j.refresh_token;liveErr='';livePersist();}
-async function liveCallback(q0){
-  const q=q0||new URLSearchParams(location.search);if(!q.get('code')&&!q.get('error'))return;
-  if(!q0){try{history.replaceState(history.state,'',location.pathname);}catch(e){}}
-  if(q.get('error')){lsSet('ondes.pkce',null);lsSet('ondes.state',null);liveErr=q.get('error')==='access_denied'?'Connexion Spotify annulée. Tu peux réessayer ou importer ton historique.':'Spotify n’a pas pu ouvrir la session. Réessaie dans Ondes.';toast(liveErr,4000);if(typeof emptyState==='function')emptyState();return;}
-  if(!q.get('state')||!lsGet('ondes.pkce')||q.get('state')!==lsGet('ondes.state')){liveErr='La session Spotify ne correspond pas. Relance la connexion dans le même navigateur.';toast(liveErr,5000);return;}
+function clearSpotifyAttempt(){
+  lsSet('ondes.pkce',null);
+  lsSet('ondes.state',null);
+}
+function showSpotifyError(message){
+  liveErr=message;
+  emptyState();
+  toast(message,5000);
+}
+async function liveCallback(callback){
+  const q=callback||new URLSearchParams(location.search);
+  const code=q.get('code'),error=q.get('error');
+  if(!code&&!error)return;
+  if(!callback){
+    const url=new URL(location.href);
+    ['code','state','error','error_description'].forEach(key=>url.searchParams.delete(key));
+    try{history.replaceState(history.state,'',url);}catch{}
+  }
+
+  const state=q.get('state'),verifier=lsGet('ondes.pkce');
+  if(!state||!verifier||state!==lsGet('ondes.state')){
+    showSpotifyError('La session Spotify ne correspond pas. Relance la connexion dans le même navigateur.');
+    return;
+  }
+  clearSpotifyAttempt();
+  if(error){
+    showSpotifyError(error==='access_denied'
+      ?'Connexion Spotify annulée. Tu peux réessayer ou importer ton historique.'
+      :'Spotify n’a pas pu ouvrir la session. Réessaie dans Ondes.');
+    return;
+  }
+
+  const cid=L.cid, controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
   try{
-    const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:L.cid,grant_type:'authorization_code',code:q.get('code'),redirect_uri:redirectUri(),code_verifier:lsGet('ondes.pkce')||''})});
-    const j=await r.json();if(!r.ok){liveErr='La connexion Spotify a expiré ou a été refusée. Relance-la depuis Ondes.';toast(liveErr,5000);return;}
-    saveTok(j);L.needScope=false;L.needCtl=false;lsSet('ondes.pkce',null);lsSet('ondes.state',null);
-    liveErr='';const me=await api('/me');if(me&&me.display_name){L.name=me.display_name;}
-    if(!me&&liveErr.startsWith('Spotify refuse')){liveDenied=true;L.access=null;L.refresh=null;livePersist();toast("Spotify refuse ce compte : il n'est pas autorisé dans l'app",6000);if(typeof emptyState==='function')emptyState();return;}
+    const r=await fetch('https://accounts.spotify.com/api/token',{
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({client_id:cid,grant_type:'authorization_code',code,
+        redirect_uri:redirectUri(),code_verifier:verifier}),
+      signal:controller.signal
+    });
+    const j=r.ok?await r.json():null;
+    if(L.cid!==cid||lsGet('ondes.state'))return;
+    if(!j?.access_token){
+      showSpotifyError('La connexion Spotify a expiré ou a été refusée. Relance-la depuis Ondes.');
+      return;
+    }
+    liveDenied=false;
+    saveTok(j);
+    L.needScope=false;
+    L.needCtl=false;
+    const me=await api('/me');
+    if(me?.display_name)L.name=me.display_name;
+    if(!me&&liveErr.startsWith('Spotify refuse')){
+      liveDenied=true;
+      L.access=null;
+      L.refresh=null;
+      livePersist();
+      emptyState();
+      toast("Spotify refuse ce compte : il n'est pas autorisé dans l'app",6000);
+      return;
+    }
     if(!L.pid||!profiles.some(p=>p.id===L.pid)){
       if(active!=='all'&&profiles.some(p=>p.id===active))L.pid=active;
-      else{const id='p'+Date.now();profiles.push({id,name:L.name?'Live · '+L.name:'Compte live'});PD[id]=[];await saveProfile(id);L.pid=id;}
+      else{
+        const id='p'+Date.now();
+        profiles.push({id,name:L.name?'Live · '+L.name:'Compte live'});
+        PD[id]=[];
+        await saveProfile(id);
+        L.pid=id;
+      }
     }
-    if(!lsGet('ondes-svc'))setSvc('spotify');livePersist();toast('Spotify connecté'+(L.name?' : '+L.name:''));
-    if(typeof emptyState==='function')emptyState();
-  }catch(e){toast('Impossible de joindre Spotify',4000);}
+    if(!lsGet('ondes-svc'))setSvc('spotify');
+    livePersist();
+    emptyState();
+    toast('Spotify connecté'+(L.name?' : '+L.name:''));
+  }catch{
+    if(L.cid===cid&&!lsGet('ondes.state'))
+      showSpotifyError('Impossible de joindre Spotify. Réessaie la connexion depuis Ondes.');
+  }finally{
+    clearTimeout(timeout);
+  }
 }
 let renewing78;async function token(){if(renewing78)return renewing78;renewing78=obtain78().finally(()=>renewing78=null);return renewing78}
 async function obtain78(){
@@ -7505,24 +7556,13 @@ async function recent78(silent){
 }
 function todayMs(){const d=dn(Date.now());let s=0;for(let i=ALL.length-1;i>=0;i--){const r=ALL[i];if(r.d<d)break;if(r.d===d)s+=r.ms;}return s;}
 const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
-function renderNow(){
-  const el=document.getElementById('nowSlot');if(!el)return;
-  if(isDemo||INFRAME){el.innerHTML='';return;}
-  if(!L.refresh){el.innerHTML=`<button class="now dim" data-livesheet><div class="mid"><div class="lbl">Live</div><div class="nm">Connecte Spotify</div><div class="sb">${esc(liveErr||'Pour voir ton son en cours et synchroniser tes écoutes')}</div></div>${CHEV.replace('<svg','<svg style="width:18px;height:18px;flex:none"')}</button>`;return;}
-  const tday=`<div class="tday">Aujourd'hui<b id="tdayMin">${Math.floor((todayMs()+liveTodayExtra())/6e4)} min</b></div>`;
-  if(liveErr){el.innerHTML=`<button class="now dim" data-livesheet><div class="mid"><div class="lbl" style="color:var(--hot)">Live en pause</div><div class="sb" style="white-space:normal">${esc(liveErr)}</div></div></button>`;return;}
-  if(!NP||NP.idle){el.innerHTML=`<div class="now dim"><div class="mid"><div class="lbl"><span class="eq paused"><i></i><i></i><i></i></span>Live</div><div class="nm">Rien en lecture</div></div>${tday}</div>`;return;}
-  const prog=Math.min(NP.dur,NP.prog+(NP.playing?Date.now()-NP.at:0));
-  el.innerHTML=`<button class="now" data-npopen>${NP.img?`<img src="${esc(NP.img)}" alt="">`:art(NP.al||NP.tr,'sq','md')}<div class="mid"><div class="lbl"><span class="eq ${NP.playing?'':'paused'}"><i></i><i></i><i></i></span>${NP.playing?'En cours':'En pause'}</div><div class="nm">${esc(NP.tr)}</div><div class="sb">${esc(NP.arAll||NP.ar)}</div><div class="pb"><i id="npBar" style="width:${prog/NP.dur*100}%"></i></div><div class="sb" id="npTime" style="font-size:11px;margin-top:3px">${mmss(prog)} / ${mmss(NP.dur)}</div></div>${tday}</button>`;
-}
 setInterval(()=>{if(!NP||NP.idle||!NP.playing)return;const b=document.getElementById('npBar'),t=document.getElementById('npTime');if(!b)return;const p=Math.min(NP.dur,NP.prog+Date.now()-NP.at);b.style.width=(p/NP.dur*100)+'%';t.textContent=mmss(p)+' / '+mmss(NP.dur);if(p>=NP.dur)pollNow();},1000);
-async function liveTick(){await pollNow();}
 function liveStart(){liveTimers.forEach(clearInterval);liveTimers=[];if(!liveOn())return;
   pollNow();syncRecent(true).then(refresh78).catch(()=>toast("La synchronisation Spotify a été interrompue."));
   liveTimers.push(setInterval(pollNow,10000),setInterval(()=>{if(!document.hidden)syncRecent(true);},180000));}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&liveOn()){pollNow();syncRecent(false);}});
 window.ondesAuthDone=u=>{try{liveCallback(new URL(u).searchParams).then(()=>{liveStart();refresh78()});}catch(e){toast('Connexion : réponse invalide');}};
-window.ondesAuthCancel=()=>{lsSet('ondes.pkce',null);lsSet('ondes.state',null);toast('Connexion annulée')};
+window.ondesAuthCancel=()=>{clearSpotifyAttempt();toast('Connexion annulée');};
 async function liveInit(){liveLoad();if(!INFRAME)await liveCallback();renderNow();liveStart();}
 document.addEventListener('click',async e=>{
   const T=e.target;
@@ -7576,7 +7616,6 @@ async function lookup(k){
   let x=(d.data||[])[0];if(!x){d=await jsonp('https://api.deezer.com/search?limit=5&q='+encodeURIComponent(n+' '+ar));x=d&&(d.data||[]).find(y=>y.artist&&sameName(y.artist.name,ar));}
   return x&&x.album?okDz(x.album.cover_big||x.album.cover_medium):'';
 }
-function imgApply(el,u){if(!u||el.querySelector('img.aimg'))return;const im=new Image();im.className='aimg';im.alt='';im.referrerPolicy='no-referrer';im.decoding='async';im.onload=()=>el.classList.add('has');im.src=u;el.appendChild(im);}
 function imgPump(){while(imgRun<3&&IMGQ.length){const k=IMGQ.shift();imgRun++;
   lookup(k).then(u=>{if(u!=null){IMG.set(k,u||'');imgSave();}IMGP.delete(k);if(u)document.querySelectorAll(`[data-ik="${CSS.escape(k)}"]`).forEach(el=>imgApply2(el,u));})
   .catch(()=>IMGP.delete(k)).finally(()=>{imgRun--;setTimeout(imgPump,120);});}}
@@ -7753,51 +7792,12 @@ function stBars(){$('#stbars').innerHTML=Array.from({length:ST.n},()=>'<i><b></b
 function stSet(p){document.querySelectorAll('#stbars i b').forEach((b,j)=>b.style.width=(j<ST.i?100:j===ST.i?p*100:0)+'%');}
 function stGo(i){const s=$('#strack'),c=s.children[i];if(!c)return;ST.i=i;ST.t0=performance.now();ST.paused=false;ST.prog=true;clearTimeout(ST.pt);ST.pt=setTimeout(()=>ST.prog=false,600);
   s.scrollTo({left:c.offsetLeft-(s.clientWidth-c.offsetWidth)/2,behavior:'smooth'});stSet(0);}
-function stTick(now){if($('#story').hidden){cancelAnimationFrame(ST.raf);return;}if(!ST.paused){const p=(now-ST.t0)/ST.dur;if(p>=1){if(ST.i<ST.n-1)stGo(ST.i+1);else{ST.paused=true;stSet(1);}}else stSet(p);}ST.raf=requestAnimationFrame(stTick);}
 function stStart(){ST.n=$('#strack').children.length;ST.i=0;stBars();ST.t0=performance.now();ST.paused=false;cancelAnimationFrame(ST.raf);ST.raf=requestAnimationFrame(stTick);}
 (()=>{const s=$('#strack');
   s.addEventListener('pointerdown',e=>{ST.down=performance.now();ST.dx=e.clientX;ST.wasPaused=ST.paused;ST.paused=true;ST.pauseAt=performance.now();});
   s.addEventListener('pointerup',e=>{const held=performance.now()-ST.down,moved=Math.abs(e.clientX-ST.dx);ST.t0+=performance.now()-ST.pauseAt;ST.paused=ST.wasPaused&&ST.i===ST.n-1;
     if(held<260&&moved<10){const left=e.clientX<innerWidth*.33;if(left&&ST.i>0)stGo(ST.i-1);else if(!left&&ST.i<ST.n-1)stGo(ST.i+1);else if(!left&&ST.i===ST.n-1)closeStory();}});
   let se;s.addEventListener('scroll',()=>{if(ST.prog)return;clearTimeout(se);se=setTimeout(()=>{const c=s.firstElementChild;if(!c)return;const i=Math.round(s.scrollLeft/s.clientWidth);if(i!==ST.i){ST.i=i;ST.t0=performance.now();ST.paused=false;}},120);},{passive:true});})();
-
-/* ================= Succès ================= */
-function achData(){
-  const L=ALL,plays=L.filter(r=>r.ms>=PLAY),tot=sum(L,r=>r.ms);
-  const night=plays.filter(r=>r.h<5).length,early=plays.filter(r=>r.h>=5&&r.h<8).length;
-  const dms=new Map(),rep=new Map(),am=new Map(),mo=new Map(),tk=new Map();
-  for(const r of L){dms.set(r.d,(dms.get(r.d)||0)+r.ms);}
-  for(const r of plays){const k=r.d+'|'+r.k;rep.set(k,(rep.get(k)||0)+1);am.set(r.ar,(am.get(r.ar)||0)+1);}
-  for(const[a,t]of firstSeen){const d=new Date(t),k=d.getFullYear()*12+d.getMonth();mo.set(k,(mo.get(k)||0)+1);}
-  for(const r of L){let o=tk.get(r.k);if(!o)tk.set(r.k,o={n:0,sk:0});if(r.ms>=PLAY)o.n++;if(r.sk)o.sk++;}
-  const mxDay=maxOf(dms.values()),mxRep=maxOf(rep.values()),mxArt=maxOf(am.values()),mxMo=maxOf(mo.values());
-  const nozap=maxOf([...tk.values()].filter(o=>o.sk===0).map(o=>o.n));
-  const we=sum(L,r=>r.w>=5?r.ms:0)/Math.max(1,tot),skip=L.length?sum(L,r=>r.sk?1:0)/L.length:0,best=streak(L).best;
-  const A=[
-    ['k1','🎧','Premier mille','1 000 écoutes',plays.length,1000],
-    ['k10','💯','Dix mille','10 000 écoutes',plays.length,10000],
-    ['h100','⏳','Cent heures','100 h d\'écoute',tot/36e5,100],
-    ['h1000','👑','Mille heures','1 000 h d\'écoute',tot/36e5,1000],
-    ['night','🌙','Noctambule','100 écoutes entre minuit et 5h',night,100],
-    ['early','🌅','Lève-tôt','100 écoutes entre 5h et 8h',early,100],
-    ['marathon','🏃','Marathon','5 h d\'écoute en un jour',mxDay/36e5,5],
-    ['loop','🔁','Boucle infinie','Le même son 10 fois en un jour',mxRep,10],
-    ['loyal','🔥','Inarrêtable','30 jours d\'écoute d\'affilée',best,30],
-    ['explorer','🧭','Explorateur','50 nouveaux artistes en un mois',mxMo,50],
-    ['fan','💎','Fan ultime','500 écoutes d\'un même artiste',mxArt,500],
-    ['eclectic','🎨','Éclectique','300 artistes différents',am.size,300],
-    ['nozap','🧊','Zéro zap','Un son écouté 50 fois sans le zapper',nozap,50],
-    ['weekend','🎉','Week-end warrior','Plus de 35 % de ton temps le week-end',plays.length>=500?we*100:0,35],
-    ['zapper','⚡','Zappeur fou','Taux de skip de 30 % (500 écoutes mini)',plays.length>=500?skip*100:0,30]];
-  return A.map(([id,ic,name,desc,cur,goal])=>({id,ic,name,desc,cur,goal,on:cur>=goal}));
-}
-function achHtml(){const A=achData(),n=A.filter(a=>a.on).length;
-  return`<h2>Succès <span style="font-size:15px;color:var(--mut);font-weight:600">${n}/${A.length}</span></h2><div class="achs">${A.sort((a,b)=>b.on-a.on||(b.cur/b.goal)-(a.cur/a.goal)).map(a=>`<div class="ach ${a.on?'on':''}"><div class="md"><em>${a.ic}</em></div><div class="an">${a.name}</div><div class="ad">${a.desc}</div>${a.on?'':`<div class="ap"><i style="width:${Math.min(100,a.cur/a.goal*100)}%"></i></div>`}</div>`).join('')}</div>`;}
-function achCheck(){if(isDemo||!ALL.length)return;const key='ondes.ach.'+active;let seen;try{seen=JSON.parse(lsGet(key)||'null');}catch(e){seen=null;}
-  const on=achData().filter(a=>a.on);if(!seen){lsSet(key,JSON.stringify(on.map(a=>a.id)));return;}
-  const fresh=on.filter(a=>!seen.includes(a.id));if(!fresh.length)return;lsSet(key,JSON.stringify(on.map(a=>a.id)));
-  const a=fresh[0],p=document.createElement('div');p.className='achpop';p.innerHTML=`<div class="md"><em>${a.ic}</em></div><div class="k">Succès débloqué${fresh.length>1?` (+${fresh.length-1})`:''}</div><h3>${a.name}</h3><div class="mut">${a.desc}</div>`;
-  document.body.appendChild(p);confetti();p.onclick=()=>p.remove();setTimeout(()=>p.remove(),4200);}
 
 /* ================= Calendrier de l'année + horloge ================= */
 function yearCal(list){
@@ -7993,9 +7993,6 @@ function pageRank(){const mo=curMo(),S=seasonXP(monthList(mo)),R=rankOf(S.xp);
     <div class="h"><span>Meilleure série (10 pts / jour)</span><b>${S.streak} j · ${nf.format(S.streak*10)}</b></div></div>
   <div class="card list"><h3>Les rangs</h3>${[...TIERS.slice(0,8).map((t,k)=>[k,2,t[0],'Dès '+nf.format(RTH[k*3])+' pts',k===R.tier]),...[0,1,2].map(v=>[8,v,RAD_N[v],'Dès '+nf.format(RAD_V[v])+' pts',R.tier===8&&R.div===v])].map(([k,d,nm,sb,on])=>`<button class="ladder ${on?'on':''}" data-rkp="${k},${on&&k<8?R.div:d}">${emblem(k,d,46,false)}<div class="mid"><div class="nm">${nm}</div><div class="sb">${sb}</div></div>${on?'<span class="you">TOI</span>':'<span class="lgo">›</span>'}</button>`).join('')}<p class="note" style="margin:8px 6px 2px">Touche un rang pour le voir en grand.</p></div>
   ${hist.length>1?`<div class="card list"><h3>Tes saisons</h3><div class="seasons">${hist.map(h=>`<div class="ss" data-rkp="${h.R.tier},${h.R.div}">${emblem(h.R.tier,h.R.div,54,false)}<b>${MS[h.m%12]} ${String(Math.floor(h.m/12)).slice(2)}</b><span>${h.R.name}</span></div>`).join('')}</div></div>`:''}`;}
-function rankCheck(){if(isDemo||!ALL.length)return;const mo=curMo(),R=rankOf(seasonXP(monthList(mo)).xp),key='ondes.rank.'+active+'.'+mo,prev=lsGet(key);lsSet(key,String(R.i));
-  if(prev==null||+prev>=R.i)return;const p=document.createElement('div');p.className='achpop rankpop';p.innerHTML=`${emblem(R.tier,R.div,120)}<div class="k">Promotion !</div><h3>${R.name}</h3><div class="mut">Continue comme ça pour la suite</div>`;document.body.appendChild(p);confetti(170);p.onclick=()=>p.remove();setTimeout(()=>p.remove(),4500);}
-
 /* ---------- Succès à niveaux ---------- */
 const LVL=['','Bronze','Argent','Or','Diamant'],LVC=['#555','#e0a06a','#e8edf5','#ffd76b','#e0b6ff'];
 function achData(){return memo('ach',achData0).map(a=>({...a}));}
@@ -8025,12 +8022,6 @@ function achData0(){
 }
 function achHtml(){const A=achData(),tl=sum(A,a=>a.lv);
   return`<h2>Succès <span style="font-size:15px;color:var(--mut);font-weight:600">${tl}/${A.length*4} niveaux</span></h2><div class="achs">${A.sort((a,b)=>b.lv-a.lv||(b.cur/(b.next||1))-(a.cur/(a.next||1))).map(a=>`<div class="ach ${a.on?'on':''} l${a.lv}" data-ach="${a.id}"><div class="md" style="--lc:${LVC[a.lv]}"><em>${a.ic}</em></div><div class="an">${a.name}</div><div class="alv" style="color:${LVC[a.lv]}">${a.lv?LVL[a.lv]:'À débloquer'}</div><div class="ad">${a.next!=null?`${nf.format(Math.floor(a.cur))} / ${nf.format(a.next)} ${a.unit}`:`Max · ${nf.format(Math.floor(a.cur))} ${a.unit}`}</div>${a.next!=null?`<div class="ap"><i style="width:${Math.min(100,a.cur/a.next*100)}%"></i></div>`:''}</div>`).join('')}</div>`;}
-function achCheck(){rankCheck();if(isDemo||!ALL.length)return;const key='ondes.ach2.'+active;let seen;try{seen=JSON.parse(lsGet(key)||'null');}catch(e){seen=null;}
-  const A=achData(),cur={};A.forEach(a=>cur[a.id]=a.lv);lsSet(key,JSON.stringify(cur));if(!seen)return;
-  const up=A.filter(a=>a.lv>(seen[a.id]||0));if(!up.length)return;const a=up[0];
-  const p=document.createElement('div');p.className='achpop';p.innerHTML=`<div class="md" style="background:conic-gradient(from 210deg,${LVC[a.lv]},#fff,${LVC[a.lv]})"><em>${a.ic}</em></div><div class="k">${a.name} · ${LVL[a.lv]}${up.length>1?` (+${up.length-1})`:''}</div><h3>Niveau débloqué</h3><div class="mut">${nf.format(a.g[a.lv-1])} ${a.unit}</div>`;
-  document.body.appendChild(p);confetti();p.onclick=()=>p.remove();setTimeout(()=>p.remove(),4200);}
-
 /* ---------- Top artistes : mouvements + podium révélé ---------- */
 function moves(kind){const P=prevList();if(!P)return null;const m=new Map();sortBy(agg(P,kind),topSort).forEach((o,i)=>m.set(o.k,i+1));return m;}
 let PS_CUR=Infinity;
@@ -8095,21 +8086,6 @@ function imgApply(el,u){if(!u)return;
 
 /* ---------- Wrapped en story plein écran ---------- */
 function openCards(title,cards){$('#stTitle').textContent=title;$('#strack').innerHTML=cards.join('');$('#strack').scrollLeft=0;$('#story').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(stStart);}
-function openWrapped(y){const L=ALL.filter(r=>r.y===y);if(!L.length)return;
-  const tot=sum(L,r=>r.ms),A=sortBy(agg(L,'ar'),'ms'),T=sortBy(agg(L,'tr'),'n'),nd=[...firstSeen].filter(([a,t])=>new Date(t).getFullYear()===y).length;
-  const hr=new Array(24).fill(0),wd=new Array(7).fill(0);for(const r of L){hr[r.h]+=r.ms;wd[r.w]+=r.ms;}
-  const mos=[...new Set(L.map(r=>r.mo))],best=mos.map(m=>rankOf(seasonXP(monthList(m)).xp)).sort((a,b)=>b.i-a.i)[0];
-  const gw=new Map();A.slice(0,25).forEach(o=>{const g=META.gen[o.r.ar];if(g&&g[0])gw.set(gname(g[0]),(gw.get(gname(g[0]))||0)+o.ms);});const G=[...gw].sort((a,b)=>b[1]-a[1]).slice(0,3);
-  const c=(th,inner)=>`<div class="scard" style="background:${th.bg};color:${th.fg}">${inner}</div>`;
-  const cards=[c(TH[3],`<div class="t">Ondes Wrapped</div><div class="grow"></div><div class="xl" style="font-size:clamp(90px,30vw,150px)">${y}</div><div class="k">Ton année en musique</div><div class="grow"></div><div class="t">Touche pour avancer →</div>`),
-    c(TH[0],`<div class="k">Cette année t'as écouté</div><div class="grow"></div><div class="xl">${cnt(tot/6e4)}</div><div class="k">minutes</div><div class="grow"></div><div class="t">Soit ${Math.round(tot/864e5*10)/10} jours de musique non-stop</div>`)];
-  if(A[0])cards.push(c(TH[2],`<div class="k">Ton artiste de l'année</div><div class="grow"></div>${art(A[0].r.ar,'round','lg','width:72%;margin:18px auto',IKA(A[0].r.ar))}<div class="grow"></div><div class="k">${esc(A[0].r.ar)}</div><div class="t" style="margin-top:6px">${fmtH(A[0].ms)} ensemble · ${nf.format(A[0].n)} écoutes</div>`));
-  if(A.length>1)cards.push(c(TH[1],`<div class="k">Ton top 5</div><div class="grow"></div>${A.slice(0,5).map((o,j)=>`<div class="sband" style="${j===0?`background:${TH[1].fg};color:${TH[1].bg}`:''};padding:10px 22px"><div class="m">${art(o.r.ar,'round','sm','',IKA(o.r.ar))}<b style="font-size:30px">${j+1}</b><div class="tt">${esc(o.r.ar)}</div></div></div>`).join('')}`));
-  if(T[0])cards.push(c(TH[4],`<div class="k">Ton son de l'année</div><div class="grow"></div>${art(T[0].r.tr,'sq','lg','width:72%;margin:18px auto;border-radius:14px',IKT(T[0].r))}<div class="grow"></div><div class="k">${esc(T[0].r.tr)}</div><div class="t" style="margin-top:6px">${esc(T[0].r.ar)} · ${nf.format(T[0].n)} fois</div>`));
-  cards.push(c(TH[0],G.length?`<div class="k">Tes styles</div><div class="grow"></div>${G.map(([n],j)=>`<div class="xl" style="font-size:clamp(34px,11vw,56px);opacity:${1-j*.25}">${esc(n)}</div>`).join('')}<div class="grow"></div><div class="t">Ce qui a rythmé ton année</div>`:`<div class="k">Ton moment</div><div class="grow"></div><div class="xl">${hr.indexOf(Math.max(...hr))}h</div><div class="k">le ${DAYSL[wd.indexOf(Math.max(...wd))]}</div><div class="grow"></div><div class="t">C'est là que t'écoutes le plus</div>`));
-  if(best)cards.push(c(TH[3],`<div class="k">Ton meilleur rang</div><div class="grow"></div><div style="text-align:center">${emblem(best.tier,best.div,190)}</div><div class="grow"></div><div class="k">${best.name}</div><div class="t" style="margin-top:6px">Ton plus haut rang mensuel en ${y}</div>`));
-  cards.push(c(TH[2],`<div class="k">Merci pour ${y}</div><div class="grow"></div><div class="xl" style="font-size:clamp(60px,20vw,100px)">${nf.format(nd)}</div><div class="k">nouveaux artistes découverts</div><div class="grow"></div><button class="btn" data-share="wrap:${y}" style="align-self:flex-start">Partager mon Wrapped</button>`));
-  openCards('Wrapped '+y,cards);setTimeout(()=>confetti(120),400);}
 const _rWrapOld=rWrap;
 function rWrapNew(){_rWrapOld();const el=$('#v-wrap');const y=wrapYear;if(!y)return;const b=document.createElement('div');b.className='wbtns';b.innerHTML=`<button class="btn lg" data-wstory="${y}">▶ Lancer mon Wrapped ${y}</button>${isDemo?'':`<button class="btn ghost" data-share="wrap:${y}">Partager en image</button>`}`;const h=el.querySelector('h2');h.after(b.cloneNode(true));}
 
@@ -8373,7 +8349,11 @@ function imgApply2(el,u){_imgApplyBase(el,u);if(!u)return;const w=el.closest('.a
   addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd);},{passive:true});setInterval(()=>{if(!raf)raf=requestAnimationFrame(upd);},1500);})();
 
 /* ---------- hors-ligne ---------- */
-if('serviceWorker' in navigator&&isSecureContext&&/^https?:$/.test(location.protocol)&&!INFRAME){addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+if(!INFRAME&&isSecureContext&&/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator){
+  addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>{
+    console.warn('Mode hors ligne Ondes indisponible',error);
+  }),{once:true});
+}
 addEventListener('offline',()=>toast('Hors-ligne : tes stats restent dispo, le live reprendra avec le réseau',4000));
 
 /* ======== v13 : liens app Spotify, célébrations, peak, Wrapped plein écran ======== */
@@ -8415,7 +8395,6 @@ document.addEventListener('click',e=>{const T=e.target;
   if(T.closest('.rankReplay')){const R=rankOf(seasonXP(monthList(curMo())).xp);celebrateRank(R,'Ton rang actuel','Saison '+moName(curMo()));return;}
 });
 
-const SPOT_CID='e946bee90a1845ba8bb6c35d73162aab';
 let liveDenied=false;
 function emptyState(){
   const message=$('#eMsg'),on=!!L.refresh;
@@ -8489,7 +8468,9 @@ function flySplashLogo(splash){
 const hideSplash=()=>{
   const splash=$('#splash');
   if(!splash||splash.classList.contains('off'))return;
-  const finishFlight=flySplashLogo(splash);
+  let finishFlight;
+  try{finishFlight=flySplashLogo(splash);}
+  catch(error){console.warn('Transition du logo Ondes',error);}
   lsSet('ondes-welcomed','1');splash.classList.add('off');
   document.body.classList.remove('booting');
   setTimeout(()=>{
@@ -9222,26 +9203,6 @@ document.addEventListener('submit',event=>{
   }
 });
 
-const SP_REDUCED=navMotion.matches;
-const SPLASH_MIN=SP_REDUCED?0:lsGet("ondes-welcomed")?350:1550;
-// Le générique attend les données locales au plus 3,2 s, jamais Spotify.
-setTimeout(hideSplash,3200);
-document.documentElement.classList.add('ondes-started');
-(async()=>{
-  try{
-    await Promise.all([loadAll(),imgLoad(),metaLoad()]);
-    build();showApp();splashReady=true;
-  }catch(error){
-    console.error('Chargement local Ondes',error);
-    loadLoginArt();
-  }finally{
-    emptyState();
-    setTimeout(hideSplash,Math.max(0,SPLASH_MIN-(Date.now()-SPLASH_T0)));
-  }
-  setTimeout(initApple78,450);await liveInit();emptyState();hydrate();
-  setTimeout(achCheck,Math.max(1500,SPLASH_MIN+1300-(Date.now()-SPLASH_T0)));
-})().catch(error=>console.error('Initialisation Ondes',error));
-
 /* ===== v55 : thème clair / sombre ===== */
 function themePref(){try{return localStorage.getItem('ondes-theme')||'dark'}catch(e){return 'dark'}}
 function themeNow(){return document.documentElement.dataset.theme||'dark'}
@@ -9397,7 +9358,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v79</p>`;
+    <p class="sver">Ondes · v80</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Services</h3>${svcSel}${svc==='apple'?`<h3 class="shd">Apple Music</h3>${am}<h3 class="shd">Spotify</h3>${sp}`:`<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Apple Music</h3>${am}`}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;
@@ -9760,6 +9721,27 @@ $('#eAm').onclick=sheetAM;
 $('#mLogin').onclick=sheetLive;
 $('#mTheme').onclick=$('.quickTheme').onclick=appearanceSheet;
 update78();
+
+const SP_REDUCED=navMotion.matches;
+const SPLASH_MIN=SP_REDUCED?0:lsGet("ondes-welcomed")?350:1550;
+// Le générique attend les données locales au plus 3,2 s, jamais Spotify.
+setTimeout(hideSplash,3200);
+document.documentElement.classList.add('ondes-started');
+(async()=>{
+  try{
+    await Promise.all([loadAll(),imgLoad(),metaLoad()]);
+    build();showApp();splashReady=true;
+  }catch(error){
+    console.error('Chargement local Ondes',error);
+    loadLoginArt();
+    toast("Impossible de charger l’historique local. Recharge Ondes pour réessayer.",6000);
+  }finally{
+    emptyState();
+    setTimeout(hideSplash,Math.max(0,SPLASH_MIN-(Date.now()-SPLASH_T0)));
+  }
+  setTimeout(initApple78,450);await liveInit();emptyState();hydrate();
+  setTimeout(achCheck,Math.max(1500,SPLASH_MIN+1300-(Date.now()-SPLASH_T0)));
+})().catch(error=>console.error('Initialisation Ondes',error));
 </script>
 </body>
 </html>
