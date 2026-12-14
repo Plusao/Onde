@@ -103,6 +103,7 @@ html,body{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 
 .view{animation:fade .22s ease}
+.view.navout,#v-page.navout{opacity:.35;transition:opacity .14s ease;pointer-events:none}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* home */
@@ -6997,7 +6998,13 @@ const motionSystem=matchMedia('(prefers-reduced-motion: reduce)'),navMotion={get
 let navDrag=null,navFrame=0,navSuppressClick=false,navPending=null;
 function navGo(tab,jump){
   if(tab===root&&!stack.length&&!navPending){setRoot(tab);return;}
-  if(document.documentElement.classList.contains('lg-on')&&!navMotion.matches){navPending=null;setRoot(tab);syncNav();return;}
+  if(document.documentElement.classList.contains('lg-on')&&!navMotion.matches){
+    clearTimeout(navGo.t);
+    if(tabCached(tab)){navPending=null;setRoot(tab);syncNav();return;}
+    navPending=tab;syncNav();
+    const cur=stack.length?$('#v-page'):$('#v-'+root);if(cur)cur.classList.add('navout');
+    navGo.t=setTimeout(()=>{const t=navPending;navPending=null;document.querySelectorAll('.navout').forEach(x=>x.classList.remove('navout'));if(t)setRoot(t);},230);
+    return;}
   const from=navButtons.findIndex(b=>b.dataset.tab===(navPending||root));navPending=tab;syncNav();
   if(jump&&from>=0&&!navMotion.matches){navLens.classList.remove('jump');void navLens.offsetWidth;navLens.classList.add('jump');}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=navPending;navPending=null;if(t)setRoot(t);}));
@@ -7161,7 +7168,10 @@ function renderView(keep){
     const html=pg.n==='settings'?pageSettings():Object.hasOwn(bilanPages,pg.n)?pageBilan(pg):pg.n==='bday'?pageBday(pg):pg.n==='day'?pageDay(pg):pg.n==='time'?pageTime():pg.n==='habits'?pageHabits():pg.n==='disc'?pageDisc():pg.n==='item'?pageItem(pg.kind,pg.key):pg.n==='pl'?pagePl(pg.id):pg.n==='rank'?pageRank2():pg.n==='ach'?achHtml().replace(/<h2>.*?<\/h2>/,''):pg.n==='rec'?(rForYou(),fyPart('fyR').replace(/<h2>.*?<\/h2>/,'')||'<p class="mut">Pas encore de record.</p>'):pg.n==='wrap'?pageWrap():pageTop(pg.n.slice(4));
     const v=$('#v-page');v.innerHTML=html;v.style.animation='none';v.offsetWidth;v.style.animation='';addHideBar(pg);
   }
-  const vEl=$('#v-'+root),vKeep=TAB_SWITCH&&!pg&&(root==='explore'||root==='me')&&vEl&&vEl.firstChild&&vEl.__sig===viewSig();
+  const vEl=$('#v-'+root),vKeep=TAB_SWITCH&&!pg&&KEEP_TABS.has(root)&&vEl&&vEl.firstChild&&vEl.__sig===viewSig();
+  if(!TAB_SWITCH)['home','artists','explore','foryou','me'].forEach(t=>{if(t!==root||pg){const e=$('#v-'+t);if(e)e.__sig='';}});
+  if(vKeep&&root==='home'&&typeof renderNow==='function')renderNow();
+  if(!TAB_SWITCH||!vKeep)prerenderTabs();
   if(!vKeep&&!pg&&vEl)vEl.__sig=viewSig();
   if((!pg||sheetI)&&!vKeep&&!(keep===true&&$('#v-'+root).firstChild)){({home:rHome,artists:rTopAll,explore:rExplore,foryou:rForYou,wrap:rWrapNew,me:rMe,search:rSearchTab})[root]();if(root==='wrap'&&!rWrap.cf){rWrap.cf=1;setTimeout(()=>confetti(),350);}if(root==='home'&&typeof renderNow==='function')renderNow();}
   if(sheetI){const v=$('#v-page');v.style.transform='';v.style.transition='';v.style.animation='';$('#sheetbg').style.cssText='';v.classList.add('asheet');v.scrollTop=0;v.innerHTML='<div class="grab" data-sheetclose></div>'+pageItem(pg.kind,pg.key);addHideBar(pg);}else{$('#v-page').classList.remove('asheet');}
@@ -7171,6 +7181,18 @@ const SCR={};
 function go(pg){const sh=pg.n==='item';if(!stack.length)SCR[root]=scrollY;stack.push(pg);renderView(sh);if(!sh)scrollTo(0,0);}
 function back(){const p=stack.pop(),sh=!!p&&p.n==='item';renderView(sh&&!stack.length);if(!sh&&!stack.length)scrollTo(0,SCR[root]||0);}
 let TAB_SWITCH=false;
+/* v81 : les onglets sont préparés en avance, quand tu ne touches pas l'écran */
+var PRE_T=0,LAST_IN=0;
+['pointerdown','touchstart','wheel','keydown'].forEach(n=>addEventListener(n,()=>{LAST_IN=performance.now();},{passive:true,capture:true}));
+addEventListener('scroll',()=>{LAST_IN=performance.now();},{passive:true});
+function prerenderTabs(){clearTimeout(PRE_T);PRE_T=setTimeout(function step(){
+  if($('#app').hidden||!ALL.length)return;
+  if(document.hidden||performance.now()-LAST_IN<1200||navPending){PRE_T=setTimeout(step,700);return;}
+  const t=['home','artists','explore','foryou','me'].find(x=>x!==root&&!tabCached(x));if(!t)return;
+  try{({home:rHome,artists:rTopAll,explore:rExplore,foryou:rForYou,me:rMe})[t]();const e=$('#v-'+t);if(e)e.__sig=viewSig();}catch(e){}
+  PRE_T=setTimeout(step,350);},1500);}
+var KEEP_TABS=new Set(['home','artists','explore','foryou','me']);
+var tabCached=t=>{const e=$('#v-'+t);return KEEP_TABS.has(t)&&!!e&&!!e.firstChild&&e.__sig===viewSig();};
 const viewSig=()=>[period,ALL.length,maxT,Object.keys(HIDE).length,active,isDemo,PLAY,dn(Date.now()),typeof wrapYear!=='undefined'?wrapYear:''].join('|');
 function setRoot(r){const same=r===root&&!stack.length;if(!stack.length)SCR[root]=scrollY;if(same){scrollTo({top:0,behavior:navMotion.matches?'instant':'smooth'});return;}root=r;stack=[];TAB_SWITCH=true;try{renderView();}finally{TAB_SWITCH=false;}scrollTo(0,SCR[r]||0);}
 function refresh(){F=filt();renderView();}
@@ -9358,7 +9380,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v80</p>`;
+    <p class="sver">Ondes · v81</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Services</h3>${svcSel}${svc==='apple'?`<h3 class="shd">Apple Music</h3>${am}<h3 class="shd">Spotify</h3>${sp}`:`<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Apple Music</h3>${am}`}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;
