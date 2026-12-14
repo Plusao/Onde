@@ -1,7 +1,7 @@
-// Ondes v82
+// Ondes v83
 const scope = new URL(self.registration.scope);
 const page = new URL('index.html', scope).href;
-const shellCache = 'ondes-82-' + scope.pathname;
+const shellCache = 'ondes-83-' + scope.pathname;
 const assetCache = shellCache + '-art';
 const zipScript = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 const imageHosts = /(^|\.)(dzcdn\.net|scdn\.co|mzstatic\.com)$/;

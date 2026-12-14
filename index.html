@@ -2465,6 +2465,114 @@ html:is([data-theme=ocean],[data-theme=contrast]) nav.bot{background:var(--card)
 #sheet .guide summary{min-height:48px}
 body:not(.has) #top #bMenu{width:44px;height:44px}
 html[data-theme=contrast] #empty .auth-method:focus-visible{outline-color:#ffef66!important}
+/* Barre principale Ondes */
+body.has #top {
+  --bar-edge: rgba(224, 204, 255, .18);
+  --bar-surface: rgba(40, 29, 55, .88);
+  --bar-control: rgba(25, 19, 38, .82);
+  --bar-hover: rgba(196, 158, 255, .14);
+  --bar-accent: #d8c0ff;
+  --bar-quiet: #c4b8d2;
+  padding-top: calc(7px + env(safe-area-inset-top));
+  padding-bottom: 8px;
+}
+html[data-theme=light] body.has #top {
+  --bar-edge: rgba(73, 52, 110, .18);
+  --bar-surface: rgba(255, 255, 255, .89);
+  --bar-control: rgba(250, 246, 255, .87);
+  --bar-hover: rgba(105, 66, 164, .10);
+  --bar-accent: #6b459a;
+  --bar-quiet: #655975;
+}
+body.has #top > .hrow { justify-content: space-between; gap: clamp(8px, 3vw, 14px); }
+body.has #top #bProf {
+  width: fit-content;
+  max-width: 290px;
+  min-height: 52px;
+  padding: 5px 10px 5px 5px;
+  gap: 9px;
+  border: 1px solid var(--bar-edge);
+  border-radius: 17px;
+  background: var(--bar-surface);
+  color: var(--tx);
+  box-shadow: none;
+  transition: background .18s ease, border-color .18s ease;
+}
+body.has #top #bProf .logo i {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--bar-edge);
+  box-shadow: none;
+}
+#top .bar-account { display: grid; min-width: 0; gap: 2px; }
+#top .bar-account small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: .03em;
+  color: var(--bar-quiet);
+}
+#bProf[data-live=true] #profKind::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--bar-accent);
+}
+#top #profName {
+  display: block;
+  line-height: 1.15;
+  font-size: 15px;
+  font-weight: 730;
+  letter-spacing: -.025em;
+}
+#top #bProf > svg {
+  width: 13px;
+  height: 13px;
+  margin-left: 1px;
+  color: var(--bar-quiet);
+}
+#top .bar-actions { display: flex; align-items: center; flex: none; }
+body.has #top .bar-actions {
+  padding: 3px;
+  gap: 1px;
+  border: 1px solid var(--bar-edge);
+  border-radius: 17px;
+  background: var(--bar-control);
+}
+body.has #top .bar-actions .icon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tx);
+  transition: background .18s ease, transform .18s ease;
+}
+body.has #top .bar-actions #bImp { color: var(--bar-accent); background: var(--bar-hover); }
+body.has #top .bar-actions svg { width: 19px; height: 19px; }
+#top button:focus-visible { outline: 2px solid var(--bar-accent, var(--acc2)); outline-offset: 2px; }
+@media (hover: hover) {
+  body.has #top .bar-actions .icon:hover { background: var(--bar-hover); }
+  body.has #top #bProf:hover { border-color: var(--bar-accent); }
+}
+body.has #top .bar-actions .icon:active { transform: scale(.92); background: var(--bar-hover); }
+body.has #top #bProf:active { border-color: var(--bar-accent); }
+@media (max-width: 350px) {
+  body.has #top #bProf { gap: 6px; padding-right: 7px; }
+  body.has #top #bProf .logo i { width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.has #top #bProf, body.has #top .bar-actions .icon { transition: none; }
+  #top #bRef.spin svg { animation: none; opacity: .48; }
+}
 </style></head>
 <body class="booting">
 <div id="splash">
@@ -6548,12 +6656,17 @@ return {getGlassEngine,mountGlassLens};
 <div id="palms" aria-hidden="true"><i class="p1"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i><i class="p2"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i><i class="p3"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i></div>
 <header class="top" id="top">
   <div class="hrow">
-    <div class="logo"><i></i><span>Ondes</span></div>
-    <button class="pill" id="bProf" hidden><span id="profName"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
-    <button class="icon" id="bSrch" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
-    <button class="icon" id="bRef" aria-label="Actualiser" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
-    <button class="icon" id="bImp" aria-label="Importer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button class="icon" id="bMenu" aria-label="Paramètres"><svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.6a1.7 1.7 0 0 1 3.4 0l.1.6a1.7 1.7 0 0 0 2.5 1l.5-.3a1.7 1.7 0 0 1 2.4 2.4l-.3.5a1.7 1.7 0 0 0 1 2.5l.6.1a1.7 1.7 0 0 1 0 3.4l-.6.1a1.7 1.7 0 0 0-1 2.5l.3.5a1.7 1.7 0 0 1-2.4 2.4l-.5-.3a1.7 1.7 0 0 0-2.5 1l-.1.6a1.7 1.7 0 0 1-3.4 0l-.1-.6a1.7 1.7 0 0 0-2.5-1l-.5.3a1.7 1.7 0 0 1-2.4-2.4l.3-.5a1.7 1.7 0 0 0-1-2.5l-.6-.1a1.7 1.7 0 0 1 0-3.4l.6-.1a1.7 1.7 0 0 0 1-2.5l-.3-.5a1.7 1.7 0 0 1 2.4-2.4l.5.3a1.7 1.7 0 0 0 2.5-1Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="pill" id="bProf" type="button" aria-haspopup="dialog" aria-labelledby="profKind profName" hidden>
+      <span class="logo" aria-hidden="true"><i></i></span>
+      <span class="bar-account"><small id="profKind"></small><strong id="profName"></strong></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="bar-actions">
+      <button class="icon" id="bSrch" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button class="icon" id="bRef" aria-label="Actualiser" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+      <button class="icon" id="bImp" aria-label="Importer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="icon" id="bMenu" aria-label="Paramètres"><svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.6a1.7 1.7 0 0 1 3.4 0l.1.6a1.7 1.7 0 0 0 2.5 1l.5-.3a1.7 1.7 0 0 1 2.4 2.4l-.3.5a1.7 1.7 0 0 0 1 2.5l.6.1a1.7 1.7 0 0 1 0 3.4l-.6.1a1.7 1.7 0 0 0-1 2.5l.3.5a1.7 1.7 0 0 1-2.4 2.4l-.5-.3a1.7 1.7 0 0 0-2.5 1l-.1.6a1.7 1.7 0 0 1-3.4 0l-.1-.6a1.7 1.7 0 0 0-2.5-1l-.5.3a1.7 1.7 0 0 1-2.4-2.4l.3-.5a1.7 1.7 0 0 0-1-2.5l-.6-.1a1.7 1.7 0 0 1 0-3.4l.6-.1a1.7 1.7 0 0 0 1-2.5l-.3-.5a1.7 1.7 0 0 1 2.4-2.4l.5.3a1.7 1.7 0 0 0 2.5-1Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
     <div class="menu" id="menu" hidden>
       <button id="mLogin">Se connecter à Spotify</button>
       <button id="mAdd">Importer des fichiers</button>
@@ -7295,7 +7408,12 @@ function showApp(){
   if(!has)loadLoginArt();
   $('#empty').hidden=has;$('#app').hidden=!has;if(!has){$('#mini').hidden=true;document.body.classList.remove('hasmini');}$('#nav').hidden=!has;document.body.classList.toggle('has',has);
   $('#bImp').hidden=!has;$('#bProf').hidden=!has;$('#bRef').hidden=!has;
-  $('#profName').textContent=isDemo?'Démo':active==='all'?(profiles.length>1?'Tous les comptes':(profiles[0]||{name:''}).name):profName(active);
+  const allAccounts=active==='all'&&profiles.length>1;
+  const name=active==='all'?profiles[0]?.name:profName(active);
+  const liveName=!isDemo&&!allAccounts&&/^Live\s*·\s*\S/.test(name||'');
+  $('#bProf').dataset.live=String(liveName);
+  $('#profKind').textContent=isDemo||allAccounts?'Bibliothèque':liveName?'Spotify Live':'Compte';
+  $('#profName').textContent=isDemo?'Démo':allAccounts?'Tous les comptes':liveName?name.replace(/^Live\s*·\s*/,''):name||'Mon compte';
   if(has){stack=[];F=filt();renderView();}else{$('#phead').hidden=true;$('#top').hidden=false;}
 }
 function sheetPeriod(){
@@ -9500,7 +9618,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v82</p>`;
+    <p class="sver">Ondes · v83</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Services</h3>${svcSel}${svc==='apple'?`<h3 class="shd">Apple Music</h3>${am}<h3 class="shd">Spotify</h3>${sp}`:`<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Apple Music</h3>${am}`}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;
