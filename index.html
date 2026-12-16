@@ -7116,7 +7116,6 @@ function homeQuick(A,T){
   const pos=(p,z)=>`left:${p[0]};top:${p[1]};width:${p[2]};z-index:${z}`;
   const gw=new Map();A.slice(0,25).forEach(o=>{const g=META.gen[o.r.ar];if(g&&g[0])gw.set(gname(g[0]),(gw.get(gname(g[0]))||0)+o.ms);});
   let G=[...gw].sort((x,y)=>y[1]-x[1]).map(x=>x[0]);const gk=G.length>=2;if(!gk)G=A.slice(0,6).map(o=>o.r.ar);
-  while(G.length&&G.length<6)G=G.concat(G);
   return`<div class="hq" role="list">
   <button class="hqc" style="--hc:#ff5fa8" data-tk="ar" data-root="artists" role="listitem"><span class="hqv">${a.map((o,i)=>`<span class="hqa" style="${pos(AP[i],4-i)}">${art(o.r.ar,'round','lg','',IKA(o.r.ar))}</span>`).join('')}</span><b>Artistes</b></button>
   <button class="hqc" style="--hc:#ffb14a" data-tk="tr" data-root="artists" role="listitem"><span class="hqv">${t.map((o,i)=>`<span class="hqa" style="${pos(TP[i],4-i)}">${art(o.r.tr,'sq','lg','',IKT(o.r))}</span>`).join('')}</span><b>Titres</b></button>
@@ -7159,7 +7158,7 @@ function rHome(){
   const ys=years(),wy=ys[0];
   const dser=(span<=62?daily(F):monthly(F)).slice(-14),dmx=Math.max(1,...dser.map(x=>x.v));
   const minW=`<button class="bc minw" data-open="time"><div><div class="bl" style="margin-bottom:2px">Minutes d'écoute</div><div class="bn" style="${ms.length>6?'font-size:40px':''}">${cnt(mins)}</div><div class="bs">${P?deltaHtml(tot,sum(P,r=>r.ms),prevLab()):`≈ <b>${Math.round(tot/span/6e4)} min</b> par jour`}</div></div><div class="mspark">${dser.map(x=>`<i style="height:${Math.max(5,x.v/dmx*100)}%"></i>`).join('')}</div></button>`;
-  el.innerHTML=head+demo+homeQuick(A,T)+homeRecent()+todayCard()+`${minW}<div class="card bilan-home">${bilanAction('week','Ta semaine','Ton récap en trois cartes')}</div>${deltaPill()}${devCard}<div class="bento"><div class="col">${artCard}</div><div class="col">${trCard}</div></div>
+  el.innerHTML=head+demo+todayCard()+`${minW}<div class="card bilan-home">${bilanAction('week','Ta semaine','Ton récap en trois cartes')}</div>${deltaPill()}<h2>Ton aperçu</h2>${homeQuick(A,T)}${homeRecent()}${devCard}<div class="bento"><div class="col">${artCard}</div><div class="col">${trCard}</div></div>
   ${trendHtml(F,P)}${onThisDay()}${weekLine()}${WK.length?`<h2>Tes dernières semaines</h2><div class="weeks">${weeks}</div>`:''}`;
 }
 
@@ -9748,7 +9747,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v85</p>`;
+    <p class="sver">Ondes · v86</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Services</h3>${svcSel}${svc==='apple'?`<h3 class="shd">Apple Music</h3>${am}<h3 class="shd">Spotify</h3>${sp}`:`<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Apple Music</h3>${am}`}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;
