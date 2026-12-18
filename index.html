@@ -9275,8 +9275,10 @@ w26Pill=function(){const el=$('#w26now');if(el)el.innerHTML=`<b>ONDES WRAPPED ·
 function trendHtml(F,P){if(!P||!P.length||!F.length)return'';
   /* v90 : on compare les places au classement (feats compris), plus de pourcentages géants */
   const pr=new Map();sortBy(agg(P,'ar'),'ms').forEach((o,i)=>pr.set(o.k,{rk:i+1,ms:o.ms}));const pN=pr.size;
-  const L=sortBy(agg(F,'ar'),'ms').slice(0,60).map((o,i)=>{const p=pr.get(o.k),cur=i+1;return{o,cur,prk:p?p.rk:0,pv:p?p.ms:0,up:p?p.rk-cur:pN+1-cur};})
-    .filter(x=>x.o.ms>=20*6e4&&x.up>0).sort((a,b)=>b.up-a.up||a.cur-b.cur).slice(0,5);
+  const C=sortBy(agg(F,'ar'),'ms').slice(0,60).map((o,i)=>{const p=pr.get(o.k),cur=i+1;return{o,cur,prk:p?p.rk:0,pv:p?p.ms:0,up:p?p.rk-cur:0};}).filter(x=>x.o.ms>=20*6e4);
+  /* d'abord ceux qui grimpent vraiment, puis au plus un nouveau venu (le mieux classé) */
+  const up=C.filter(x=>x.prk&&x.up>0).sort((a,b)=>b.up-a.up||a.cur-b.cur),nw=C.filter(x=>!x.prk).sort((a,b)=>a.cur-b.cur);
+  const L=up.slice(0,nw.length?4:5).concat(nw.slice(0,up.length?Math.max(1,5-up.length):3)).slice(0,5);
   if(!L.length)return'';
   return`<h2>Ça monte</h2><div class="card list trend">${L.map(x=>`<button class="row" data-kind="ar" data-key="${esc(x.o.k)}"><b class="rk trk">#${x.cur}</b>${art(x.o.r.ar,'round','sm','',IKA(x.o.r.ar))}<div class="mid"><div class="nm">${esc(x.o.r.ar)}</div><div class="sb">${fmtH(x.o.ms)} · avant : ${x.prk?'#'+x.prk:'–'}</div></div><span class="tup">${x.prk?'▲ '+nf.format(x.up)+(x.up>1?' places':' place'):'NOUVEAU'}</span></button>`).join('')}</div>`;}
 // Ce jour-là : la même date les années d'avant
@@ -9789,7 +9791,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v90</p>`;
+    <p class="sver">Ondes · v91</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Services</h3>${svcSel}${svc==='apple'?`<h3 class="shd">Apple Music</h3>${am}<h3 class="shd">Spotify</h3>${sp}`:`<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Apple Music</h3>${am}`}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;
