@@ -2474,6 +2474,10 @@ html.sp-quiet #splash>*{display:none!important}
 html.sp-quiet #splash{transition:opacity .22s ease,visibility 0s linear .22s}
 
 .trend .rk.trk{font-size:13px;min-width:30px;letter-spacing:-.02em}
+
+/* v92 */
+.seglens{margin:0!important}
+.tli:is(.p1,.p2,.p3) .tlk b small{-webkit-text-fill-color:var(--pc);color:var(--pc)}
 </style>
 <style>html[data-theme=ocean]{--bg:#061722;--card:#102937;--card2:#193847;--line:#386073;--tx:#f3fcff;--mut:#b5d4e4;--acc:#73eadc;--acc2:#94bdff;--hot:#ff98b3}
 html[data-theme=contrast]{--bg:#000;--card:#080808;--card2:#171717;--line:#aaa;--tx:#fff;--mut:#eee;--acc:#ffef66;--acc2:#8bfaff;--hot:#ff9dbc}
@@ -9791,7 +9795,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v91</p>`;
+    <p class="sver">Ondes · v92</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Services</h3>${svcSel}${svc==='apple'?`<h3 class="shd">Apple Music</h3>${am}<h3 class="shd">Spotify</h3>${sp}`:`<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Apple Music</h3>${am}`}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;
@@ -9840,7 +9844,8 @@ function segLensAll(){if(!/^(dark|light)?$/.test(document.documentElement.datase
     if(!l){l=document.createElement('i');l.className='seglens';l.setAttribute('aria-hidden','true');c.appendChild(l);}
     c.classList.add('has-lens');
     const key=c.id||c.className.split(' ')[0]+':'+[...c.querySelectorAll(':scope>button,:scope>.chip')].map(b=>b.textContent.trim()).join('|');
-    const p={x:on.offsetLeft,y:on.offsetTop,w:on.offsetWidth,h:on.offsetHeight},q=SEGPOS.get(key);SEGPOS.set(key,p);
+    const cr=c.getBoundingClientRect(),or=on.getBoundingClientRect(),ow=on.offsetWidth,oh=on.offsetHeight;
+    const p={x:Math.round(or.left+or.width/2-cr.left-c.clientLeft+c.scrollLeft-ow/2),y:Math.round(or.top+or.height/2-cr.top-c.clientTop+c.scrollTop-oh/2),w:ow,h:oh},q=SEGPOS.get(key);SEGPOS.set(key,p);
     l.style.borderRadius=getComputedStyle(on).borderRadius;
     const put=o=>{l.style.transform=`translate(${o.x}px,${o.y}px)`;l.style.width=o.w+'px';l.style.height=o.h+'px';};
     if(q&&!still&&(q.x!==p.x||q.w!==p.w)&&l.dataset.at!==p.x+'/'+p.w){l.style.transition='none';put({...p,x:q.x,w:q.w});void l.offsetWidth;l.style.transition='';put(p);l.classList.remove('mv');void l.offsetWidth;l.classList.add('mv');}
@@ -9851,6 +9856,18 @@ function segLensAll(){if(!/^(dark|light)?$/.test(document.documentElement.datase
   const mo=new MutationObserver(later);const tgt=[document.querySelector('main'),document.getElementById('sheet'),document.getElementById('v-page')].filter(Boolean);
   tgt.forEach(t=>mo.observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']}));
   setTimeout(later,500);}
+/* v92 : la rangée de périodes garde sa position quand on change de période (avant elle revenait au début et la période choisie sortait de l'écran) */
+{const CHS=new Map(),done=new WeakSet();
+  const ckey=c=>{const v=c.closest('[id]');return(v?v.id:'')+':'+[...c.querySelectorAll(':scope>.chip')].length;};
+  document.addEventListener('scroll',e=>{const c=e.target;if(c&&c.classList&&c.classList.contains('chips'))CHS.set(ckey(c),c.scrollLeft);},true);
+  document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.chips');if(c)CHS.set(ckey(c),c.scrollLeft);},true);
+  const fix=()=>{document.querySelectorAll('.chips').forEach(c=>{if(done.has(c)||!c.isConnected||!c.offsetWidth)return;done.add(c);
+    const k=ckey(c);if(CHS.has(k))c.scrollLeft=CHS.get(k);
+    const on=c.querySelector(':scope>.chip.on');if(!on)return;const cr=c.getBoundingClientRect(),or=on.getBoundingClientRect();
+    if(or.left<cr.left+4||or.right>cr.right-4){c.scrollLeft+=or.left+or.width/2-(cr.left+cr.width/2);}
+    CHS.set(k,c.scrollLeft);});};
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  setTimeout(fix,300);}
 setTimeout(()=>{if(DEDUPED>0)toast(nf.format(DEDUPED)+' écoutes en double retirées (fichier importé plusieurs fois)',5000);},2500);
 
 /* ===== v77 : Apple Music (import de l'export Apple, live MusicKit, live app iPhone) ===== */
