@@ -2727,6 +2727,16 @@ html.lg-on[data-theme=light] #navin{background:linear-gradient(172deg,rgba(255,2
 #navin .glhl{box-shadow:inset 0 .5px 0 rgba(255,255,255,.28),0 3px 8px rgba(23,14,35,.35)!important}
 .navsrch{border:0!important;box-shadow:0 8px 26px rgba(8,4,16,.45)!important}
 html[data-theme=light] .navsrch{box-shadow:0 10px 30px rgba(40,60,110,.14)!important}
+
+/* ===== v95 : verre seulement sur ce qui flotte, cartes mates, chiffres fixes ===== */
+main .view *:not(.seglens):not(.ipbar):not(.grab){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+main .view[hidden] *,main .view[hidden] *::before,main .view[hidden] *::after{animation-play-state:paused!important}
+body,body *{font-variant-numeric:tabular-nums}
+.mspark,.wk7{position:relative}
+.avgl{position:absolute;left:-2px;right:-2px;height:0;border-top:1.5px dashed rgba(255,255,255,.38);pointer-events:none;z-index:2}
+html[data-theme=light] .avgl{border-top-color:rgba(30,20,60,.32)}
+#palms{display:none!important}
+html[data-theme=light] .wk7 i.on{background:linear-gradient(to top,#3f9b1f,#6cc33a);box-shadow:0 0 12px rgba(80,170,40,.3)}
 </style></head>
 <body class="booting">
 <div id="splash">
@@ -6807,7 +6817,7 @@ function mountGlassLens(canvas, orientation, disabled) {
 return {getGlassEngine,mountGlassLens};
 })();
 </script>
-<div id="palms" aria-hidden="true"><i class="p1"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i><i class="p2"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i><i class="p3"><svg viewBox="0 0 200 400" preserveAspectRatio="xMidYMax meet"><path d="M94 400C100 300 88 200 104 112L112 114C98 200 110 300 108 400Z"/><path d="M108 110C70 78 28 86 2 138C36 104 74 100 108 118Z"/><path d="M108 110C84 70 52 52 20 58C52 66 82 86 106 116Z"/><path d="M108 110C146 80 186 92 198 146C170 108 140 102 108 118Z"/><path d="M108 110C132 66 166 50 196 62C164 66 136 88 110 116Z"/><path d="M108 110C104 74 112 40 128 18C120 50 116 80 112 114Z"/><path d="M108 112C80 110 50 140 40 190C62 150 84 128 108 120Z"/><path d="M108 112C140 112 168 146 170 196C152 154 132 130 108 120Z"/></svg></i></div>
+
 <header class="top" id="top">
   <div class="hrow">
     <button class="pill" id="bProf" type="button" aria-haspopup="dialog" aria-labelledby="profKind profName" hidden>
@@ -7221,7 +7231,7 @@ function rHome(){
   const weeks=WK.map(([w,L],i)=>{const th=TH[i%TH.length],top=sortBy(agg(L,'ar'),'ms')[0];return`<button class="wkc" data-story="${i}" style="background:${th.bg};color:${th.fg}"><div class="wa">${i===0?'Cette semaine':'Semaine'}</div><div class="wd">${weekLabel(w)}</div><div><div class="wm">${fmtMin(sum(L,r=>r.ms))}</div><div class="wa">${top?esc(top.r.ar):''}</div></div></button>`;}).join('');
   const ys=years(),wy=ys[0];
   const dser=(span<=62?daily(F):monthly(F)).slice(-14),dmx=Math.max(1,...dser.map(x=>x.v));
-  const minW=`<button class="bc minw" data-open="time"><div><div class="bl" style="margin-bottom:2px">Minutes d'écoute</div><div class="bn" style="${ms.length>6?'font-size:40px':''}">${cnt(mins)}</div><div class="bs">${P?deltaHtml(tot,sum(P,r=>r.ms),prevLab()):`≈ <b>${Math.round(tot/span/6e4)} min</b> par jour`}</div></div><div class="mspark">${dser.map(x=>`<i style="height:${Math.max(5,x.v/dmx*100)}%"></i>`).join('')}</div></button>`;
+  const minW=`<button class="bc minw" data-open="time"><div><div class="bl" style="margin-bottom:2px">Minutes d'écoute</div><div class="bn" style="${ms.length>6?'font-size:40px':''}">${cnt(mins)}</div><div class="bs">${P?deltaHtml(tot,sum(P,r=>r.ms),prevLab()):`≈ <b>${Math.round(tot/span/6e4)} min</b> par jour`}</div></div><div class="mspark">${dser.map(x=>`<i style="height:${Math.max(5,x.v/dmx*100)}%"></i>`).join('')}${avgLine(dser.map(x=>x.v),dmx)}</div></button>`;
   /* v94 : d'abord tes chiffres, puis ton top, ce que tu viens d'écouter, ce qui bouge, et enfin les souvenirs */
   el.innerHTML=head+demo+todayCard()+`${minW}<h2>Ton top</h2><div class="bento"><div class="col">${artCard}</div><div class="col">${trCard}</div></div>${homeQuick(A,T)}${homeRecent()}
   ${trendHtml(F,P)}<div class="card bilan-home">${bilanAction('week','Ta semaine','Ton récap en trois cartes')}</div>${onThisDay()}${weekLine()}${WK.length?`<h2>Tes dernières semaines</h2><div class="weeks">${weeks}</div>`:''}${devCard}`;
@@ -8591,15 +8601,15 @@ async function shareImage(kind){
     x.fillStyle='#ffc46b';x.font='800 40px Sora, sans-serif';x.fillText('ONDES',80,140);
     const tg=x.createLinearGradient(80,0,W-80,0);tg.addColorStop(0,'#ffc46b');tg.addColorStop(.55,'#ff8fb8');tg.addColorStop(1,'#c9a6ff');x.fillStyle=tg;x.font='800 92px Sora, sans-serif';x.fillText(title,80,300,W-160);
     let y0=360;if(big){x.fillStyle='#fff';x.font='800 170px Sora, sans-serif';x.fillText(big,80,560,W-160);y0=560;}
-    x.fillStyle='rgba(255,255,255,.7)';x.font='600 44px Inter, sans-serif';x.fillText(sub,80,y0+70);
+    x.fillStyle='rgba(255,255,255,.7)';x.font='600 44px Figtree, sans-serif';x.fillText(sub,80,y0+70);
     let y=y0+170;for(let k=0;k<items.length;k++){const it=items[k],S=170;
       x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.roundRect?x.roundRect(60,y-20,W-120,S+40,36):x.rect(60,y-20,W-120,S+40);x.fill();
       x.fillStyle=k===0?'#ffc46b':'rgba(255,255,255,.55)';x.font='800 64px Sora, sans-serif';x.fillText(String(k+1),100,y+S/2+22);
       const ix=190;let im=withImg?await loadI(it.u):null;x.save();x.beginPath();x.arc(ix+S/2,y+S/2,S/2,0,6.29);x.clip();
       if(im)x.drawImage(im,ix,y,S,S);else{const h=hue(it.n);const gg=x.createLinearGradient(ix,y,ix+S,y+S);gg.addColorStop(0,`hsl(${h} 65% 45%)`);gg.addColorStop(1,`hsl(${(h+60)%360} 55% 20%)`);x.fillStyle=gg;x.fillRect(ix,y,S,S);x.fillStyle='#fff';x.font='800 64px Sora';x.textAlign='center';x.fillText(initials(it.n),ix+S/2,y+S/2+22);x.textAlign='left';}
-      x.restore();x.fillStyle='#fff';x.font='700 54px Inter, sans-serif';x.fillText(it.n,ix+S+40,y+S/2,W-ix-S-120);x.fillStyle='rgba(255,255,255,.65)';x.font='500 40px Inter, sans-serif';x.fillText(it.s,ix+S+40,y+S/2+56);
+      x.restore();x.fillStyle='#fff';x.font='700 54px Figtree, sans-serif';x.fillText(it.n,ix+S+40,y+S/2,W-ix-S-120);x.fillStyle='rgba(255,255,255,.65)';x.font='500 40px Figtree, sans-serif';x.fillText(it.s,ix+S+40,y+S/2+56);
       y+=S+60;}
-    x.fillStyle='rgba(255,255,255,.45)';x.font='600 34px Inter, sans-serif';x.fillText('Fait avec Ondes',80,H-90);return c;};
+    x.fillStyle='rgba(255,255,255,.45)';x.font='600 34px Figtree, sans-serif';x.fillText('Fait avec Ondes',80,H-90);return c;};
   let c=await draw(true),blob=null;try{blob=await new Promise((res,rej)=>{try{c.toBlob(b=>b?res(b):rej(),'image/png');}catch(e){rej(e);}});}catch(e){c=await draw(false);blob=await new Promise(res=>c.toBlob(res,'image/png'));}
   const url=URL.createObjectURL(blob);SHARE_BLOB=blob;
   sheet(`<h3>Ton image est prête</h3><img src="${url}" style="width:100%;border-radius:16px;margin:6px 0 12px"><div style="display:flex;gap:8px"><button class="btn" data-sharego style="flex:1">Partager</button></div><p class="note" style="margin-top:8px">Sinon, reste appuyé sur l'image pour l'enregistrer.</p>`);toast('Image prête',1500);}
@@ -8981,9 +8991,11 @@ function polar(hr,size=300){const S=size,c=S/2,ri=S*.27,ro=S/2-16,mx=Math.max(1,
 function d30Html(end,sel){const from=end-29,W=dayTotals(from,end),mx=Math.max(1,maxOf(W.a)),t=TODAY();
   return`<div class="d30">${W.a.map((v,i)=>{const d=from+i,w=(new Date(d*D).getUTCDay()+6)%7;return`<button data-dayg="${d}" class="${d===sel?'on':''} ${w>=5?'we':''}" aria-label="${esc(dayFull(d))}"${d>t?' disabled':''}><i style="--h:${v?Math.max(4,v/mx*100):2}%;--k:${i}"></i></button>`;}).join('')}</div><div class="d30l"><span>${esc(new Date(from*D).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'}))}</span><span>${end>=t?"aujourd'hui":esc(new Date(end*D).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'}))}</span></div>`;}
 function dayRecord(){return memo('dayrec',()=>{const m=new Map();for(const r of ALL)m.set(r.d,(m.get(r.d)||0)+r.ms);let bd=null,bv=0;for(const[d,v]of m)if(v>bv){bv=v;bd=d;}return{d:bd,v:bv};});}
+/* v95 : ligne de moyenne en pointillés (jours écoutés seulement) */
+function avgLine(vals,mx){const a=vals.filter(v=>v>0);if(a.length<2||!mx)return'';const p=Math.min(96,sum(a,v=>v)/a.length/mx*100);return`<b class="avgl" style="bottom:${p.toFixed(1)}%" aria-hidden="true"></b>`;}
 function todayCard(){if(!ALL.length)return'';const t=TODAY(),L=dayRecs(t),base=sum(L,r=>r.ms),tot=base+liveTodayExtra(),y=sum(dayRecs(t-1),r=>r.ms);
   const W=dayTotals(t-6,t),mx=Math.max(1,maxOf(W.a)),plays=L.filter(r=>r.ms>=PLAY).length,last=L[L.length-1];
-  return`<button class="bc tdc" data-dayopen="${t}"><div class="bl">Aujourd'hui${CHEV}</div><div class="tdrow"><div style="min-width:0"><div class="bn"><span class="tdlive" data-base="${base}">${nf.format(Math.floor(tot/6e4))}</span><small> min</small></div><div class="bs">${plays} écoute${plays>1?'s':''}${y&&tot>0?' · '+deltaHtml(tot,y,'vs hier'):''}</div></div><div class="wk7">${W.a.map((v,i)=>`<i class="${i===6?'on':''}" style="--h:${Math.max(6,v/mx*100)}%;--k:${i}"><span>${wdLetter(t-6+i)}</span></i>`).join('')}</div></div><div class="bs">${last?`Dernier son : <b>${esc(last.tr)}</b> · ${hhmm(last.t)}`:"Pas encore d'écoute aujourd'hui"}</div></button>`;}
+  return`<button class="bc tdc" data-dayopen="${t}"><div class="bl">Aujourd'hui${CHEV}</div><div class="tdrow"><div style="min-width:0"><div class="bn"><span class="tdlive" data-base="${base}">${nf.format(Math.floor(tot/6e4))}</span><small> min</small></div><div class="bs">${plays} écoute${plays>1?'s':''}${y&&tot>0?' · '+deltaHtml(tot,y,'vs hier'):''}</div></div><div class="wk7">${W.a.map((v,i)=>`<i class="${i===6?'on':''}" style="--h:${Math.max(6,v/mx*100)}%;--k:${i}"><span>${wdLetter(t-6+i)}</span></i>`).join('')}${avgLine(W.a,mx)}</div></div><div class="bs">${last?`Dernier son : <b>${esc(last.tr)}</b> · ${hhmm(last.t)}`:"Pas encore d'écoute aujourd'hui"}</div></button>`;}
 setInterval(()=>{document.querySelectorAll('.tdlive').forEach(el=>{el.textContent=nf.format(Math.floor((+el.dataset.base+liveTodayExtra())/6e4));});},1000);
 function pageDay(pg){
   const t=TODAY(),d=pg.d!=null?pg.d:t,first0=ALL.length?ALL[0].d:t;
@@ -9240,19 +9252,19 @@ document.addEventListener('click',e=>{const T=e.target;if(!T.closest||!T.closest
 },true);
 addEventListener('keydown',e=>{const o=$('#w26');if(!o||o.hidden)return;if(e.key==='ArrowDown'||e.key===' '||e.key==='PageDown'){e.preventDefault();w26Go(1);}else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();w26Go(-1);}else if(e.key==='Escape')closeW26();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&W26.au)W26.au.pause();else{const o=$('#w26');if(o&&!o.hidden&&W26.snd&&W26.tr)w26Play(W26.tr.tr,W26.tr.ar);}});
-async function shareW26(y){const W=w26Data(y);toast('Création de l\'image…',8000);try{await Promise.all(['800 60px Unbounded','700 40px Inter'].map(f=>document.fonts.load(f)));}catch(e){}
+async function shareW26(y){const W=w26Data(y);toast('Création de l\'image…',8000);try{await Promise.all(['800 60px Figtree','700 40px Figtree'].map(f=>document.fonts.load(f)));}catch(e){}
   const Wd=1080,H=1920;const draw=async img=>{const c=document.createElement('canvas');c.width=Wd;c.height=H;const x=c.getContext('2d');x.fillStyle='#121214';x.fillRect(0,0,Wd,H);
     const ring=(cx,cy,r)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);[[0,'#fbf7ff'],[.1,'#fbf7ff'],[.18,'#bcd3ff'],[.3,'#3d7bff'],[.44,'#1fc46a'],[.6,'#ff3b30'],[.7,'rgba(255,59,48,.35)'],[.8,'rgba(255,59,48,0)']].forEach(([o,cl])=>g.addColorStop(o,cl));x.globalCompositeOperation='screen';x.fillStyle=g;x.fillRect(0,0,Wd,H);x.globalCompositeOperation='source-over';};
     x.save();x.beginPath();x.rect(90,300,Wd-180,560);x.clip();ring(300,420,520);ring(900,780,440);x.restore();
-    x.fillStyle='#f4978e';x.textAlign='center';x.font='800 64px Unbounded, Sora, sans-serif';x.fillText('Mon '+y+' en musique',Wd/2,200,Wd-120);
+    x.fillStyle='#f4978e';x.textAlign='center';x.font='800 64px Figtree, sans-serif';x.fillText('Mon '+y+' en musique',Wd/2,200,Wd-120);
     const a0=W.A[0];const im=img&&a0?await loadI(IMG.get(IKA(a0.r.ar))):null;const S=420,ix=(Wd-S)/2,iy=370;
-    if(im)x.drawImage(im,ix,iy,S,S);else{x.fillStyle='#2a2238';x.fillRect(ix,iy,S,S);x.fillStyle='#f4978e';x.font='800 120px Unbounded, Sora';x.fillText(a0?initials(a0.r.ar):'♪',Wd/2,iy+S/2+44);}
+    if(im)x.drawImage(im,ix,iy,S,S);else{x.fillStyle='#2a2238';x.fillRect(ix,iy,S,S);x.fillStyle='#f4978e';x.font='800 120px Figtree';x.fillText(a0?initials(a0.r.ar):'♪',Wd/2,iy+S/2+44);}
     x.textAlign='left';const L0=130,L1=Wd/2+20;let yy=1000;
-    x.fillStyle='#f4978e';x.font='700 38px Inter, sans-serif';x.fillText('Top Artistes',L0,yy);x.fillText('Top Titres',L1,yy);
-    x.font='700 46px Inter, sans-serif';for(let i=0;i<5;i++){const a=W.A[i],t=W.T[i];if(a)x.fillText(`${i+1} ${a.r.ar}`,L0,yy+70+i*64,Wd/2-160);if(t)x.fillText(`${i+1} ${t.r.tr}`,L1,yy+70+i*64,Wd/2-150);}
-    yy=1520;x.font='700 38px Inter, sans-serif';x.fillText("Minutes d'écoute",L0,yy);x.fillText(W.G[0]?'Style préféré':'Personnalité',L1,yy);
-    x.font='800 84px Unbounded, Sora, sans-serif';x.fillText(nf.format(Math.round(W.tot/6e4)),L0,yy+100,Wd/2-160);x.font='800 58px Unbounded, Sora, sans-serif';x.fillText(W.G[0]?W.G[0][0]:W.P.name,L1,yy+90,Wd/2-150);
-    x.font='800 30px Unbounded, Sora, sans-serif';x.fillStyle='#f4978e';x.textAlign='right';x.fillText('ONDES · WRAPPED '+y,Wd-130,1810);x.textAlign='left';x.beginPath();x.arc(165,1798,34,0,7);x.fill();x.fillStyle='#121214';x.font='800 38px sans-serif';x.fillText('♪',151,1812);return c;};
+    x.fillStyle='#f4978e';x.font='700 38px Figtree, sans-serif';x.fillText('Top Artistes',L0,yy);x.fillText('Top Titres',L1,yy);
+    x.font='700 46px Figtree, sans-serif';for(let i=0;i<5;i++){const a=W.A[i],t=W.T[i];if(a)x.fillText(`${i+1} ${a.r.ar}`,L0,yy+70+i*64,Wd/2-160);if(t)x.fillText(`${i+1} ${t.r.tr}`,L1,yy+70+i*64,Wd/2-150);}
+    yy=1520;x.font='700 38px Figtree, sans-serif';x.fillText("Minutes d'écoute",L0,yy);x.fillText(W.G[0]?'Style préféré':'Personnalité',L1,yy);
+    x.font='800 84px Figtree, sans-serif';x.fillText(nf.format(Math.round(W.tot/6e4)),L0,yy+100,Wd/2-160);x.font='800 58px Figtree, sans-serif';x.fillText(W.G[0]?W.G[0][0]:W.P.name,L1,yy+90,Wd/2-150);
+    x.font='800 30px Figtree, sans-serif';x.fillStyle='#f4978e';x.textAlign='right';x.fillText('ONDES · WRAPPED '+y,Wd-130,1810);x.textAlign='left';x.beginPath();x.arc(165,1798,34,0,7);x.fill();x.fillStyle='#121214';x.font='800 38px sans-serif';x.fillText('♪',151,1812);return c;};
   let c=await draw(true),blob=null;try{blob=await new Promise((res,rej)=>{try{c.toBlob(b=>b?res(b):rej(),'image/png');}catch(e){rej(e);}});}catch(e){c=await draw(false);blob=await new Promise(res=>c.toBlob(res,'image/png'));}
   SHARE_BLOB=blob;const f=new File([blob],'ondes-wrapped-'+y+'.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mon Wrapped '+y});return;}}catch(e){if(e&&e.name==='AbortError')return;}
@@ -9937,7 +9949,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v94</p>`;
+    <p class="sver">Ondes · v95</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Services</h3>${svcSel}${svc==='apple'?`<h3 class="shd">Apple Music</h3>${am}<h3 class="shd">Spotify</h3>${sp}`:`<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Apple Music</h3>${am}`}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;
