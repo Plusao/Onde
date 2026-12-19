@@ -2752,16 +2752,20 @@ html[data-theme=light] [data-pd]{--card:#1d1726}
 .pd-trace{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;overflow:visible}
 .pd-trace rect{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .pd-trace .pr0{stroke:var(--pc);stroke-width:1;opacity:.34}
-.pd-trace .pr1{stroke:var(--pd-strong);stroke-width:5;opacity:.2;stroke-dasharray:var(--pd-tail);filter:blur(1.4px);--o:0}
-.pd-trace .pr2{stroke:var(--pd-accent);stroke-width:2.2;opacity:var(--pd-str);stroke-dasharray:var(--pd-tail);--o:0}
-.pd-trace .pr3{stroke:var(--pd-white);stroke-width:2;stroke-dasharray:var(--pd-hot);--o:-14;filter:drop-shadow(0 0 2px var(--pd-white))}
-.pd-trace .pr4{stroke:var(--pd-strong);stroke-width:1.5;opacity:.75;stroke-dasharray:var(--pd-second);--o:-35}
-.pd-trace :is(.pr1,.pr2,.pr3,.pr4){stroke-dashoffset:var(--o);animation:pdRim var(--pd-cycle) linear infinite;animation-play-state:paused}
-[data-pd="3"] .pd-trace :is(.pr1,.pr2,.pr3,.pr4){animation-direction:reverse}
-@keyframes pdRim{from{stroke-dashoffset:var(--o)}to{stroke-dashoffset:calc(var(--o) - 100)}}
+/* v97 : néon du contour : il s'allume en grésillant, reste allumé quelques secondes, s'éteint, puis recommence */
+.pd-trace .pr1{stroke:var(--pd-strong);stroke-width:6;filter:blur(2.4px);opacity:0}
+.pd-trace .pr2{stroke:var(--pd-accent);stroke-width:2.2;opacity:0}
+.pd-trace .pr3{stroke:var(--pd-white);stroke-width:1.2;filter:drop-shadow(0 0 3px var(--pd-white));opacity:0}
+.pd-trace .pr4{display:none}
+.pd-trace :is(.pr1,.pr2,.pr3){animation:pdNeon 14s ease-in-out infinite;animation-play-state:paused}
+.pd-trace .pr1{animation-name:pdNeonGlow}
+[data-pd="2"] .pd-trace :is(.pr1,.pr2,.pr3){animation-delay:-4.7s}
+[data-pd="3"] .pd-trace :is(.pr1,.pr2,.pr3){animation-delay:-9.3s}
+@keyframes pdNeon{0%,100%{opacity:0}6%{opacity:.6}9%{opacity:.4}14%{opacity:1}46%{opacity:1}56%{opacity:0}}
+@keyframes pdNeonGlow{0%,100%{opacity:0}6%{opacity:.25}9%{opacity:.15}14%{opacity:.45}46%{opacity:.45}56%{opacity:0}}
 @keyframes pdSpin{to{transform:rotate(360deg)}}
 @keyframes pdBreathe{from{opacity:.5}to{opacity:1}}
-[data-pd-live] :is(.pd-disc i,.pd-disc::after),[data-pd-live] .pd-disc::after,[data-pd-live] .pd-trace :is(.pr1,.pr2,.pr3,.pr4){animation-play-state:running}
+[data-pd-live] :is(.pd-disc i,.pd-disc::after),[data-pd-live] .pd-disc::after,[data-pd-live] .pd-trace :is(.pr1,.pr2,.pr3){animation-play-state:running}
 [data-pd-live] .pd-halo{animation:pdBreathe 3s ease-in-out infinite alternate}
 /* liste */
 .tli[data-pd] .tlk b{background:none!important;-webkit-text-fill-color:var(--pc)!important;color:var(--pc)!important;font-size:22px}
@@ -2812,7 +2816,12 @@ html[data-theme=light] [data-pd]{--card:#1d1726}
 @keyframes pdSleeve{from{transform:translateX(0)}to{transform:translateX(38%)}}
 html[data-still] [data-pd] *{animation-play-state:paused!important}
 html[data-theme=light] .tli[data-pd="1"] .tlk b{-webkit-text-fill-color:#7a4fc4!important;color:#7a4fc4!important}html[data-theme=light] .tli[data-pd="2"] .tlk b{-webkit-text-fill-color:#9e6a12!important;color:#9e6a12!important}html[data-theme=light] .tli[data-pd="3"] .tlk b{-webkit-text-fill-color:#5b6f8a!important;color:#5b6f8a!important}
-@media(prefers-reduced-motion:reduce){[data-pd] .pd-disc,[data-pd] .pd-disc i,[data-pd] .pd-disc::after,[data-pd] .pd-trace rect,[data-pd] .pd-halo{animation:none!important}}
+@media(prefers-reduced-motion:reduce){[data-pd] .pd-disc,[data-pd] .pd-disc i,[data-pd] .pd-disc::after,[data-pd] .pd-trace rect,[data-pd] .pd-halo{animation:none!important}[data-pd] .pd-trace :is(.pr2,.pr3){opacity:.8}}
+html[data-still] [data-pd] .pd-trace :is(.pr2,.pr3){animation:none!important;opacity:.8}
+
+/* v97 : néon aussi autour de la pochette des titres et albums du top 3 */
+.ihero.pdsleeve .ihart.pdnl{display:inline-block;position:relative;border-radius:8px;line-height:0}
+.ihero.pdsleeve .ihart.pdnl .pd-trace{z-index:3}
 </style></head>
 <body class="booting">
 <div id="splash">
@@ -8632,7 +8641,7 @@ function pageItem(kind,key){
   const PDR=podiumRank(kind,key);
   const hero=kind==='ar'
     ?`<div class="ihero ip ipar${PDR?' pdc pdhero':''}"${PDR?pdA(PDR):''} data-ik="${esc(ik)}" style="--g1:hsl(${h} 60% 34%);--g2:hsl(${h2} 50% 14%)">${PDR?PD_SCENE:''}<div class="ihbg"></div><span class="ipini">${esc(initials(name))}</span><div class="ipshade"></div><div class="iptt"><div class="ipk">Artiste</div><h1>${esc(name)}</h1></div></div>`
-    :`<div class="ihero ip ipcv${PDR?' pdc pdsleeve':''}"${PDR?pdA(PDR):''} data-ik="${esc(ik)}" style="--g1:hsl(${h} 60% 34%);--g2:hsl(${h2} 50% 14%)"><div class="ihbg"></div><div class="ihart">${PDR?'<span class="pd-disc" aria-hidden="true"><i></i></span>':''}${art(name,'sq','lg','',ik)}</div></div><div class="iptt2"><div class="ipk">${kind==='tr'?'Titre':'Album'}</div><h1>${esc(name)}</h1>${arLine}</div>`;
+    :`<div class="ihero ip ipcv${PDR?' pdc pdsleeve':''}"${PDR?pdA(PDR):''} data-ik="${esc(ik)}" style="--g1:hsl(${h} 60% 34%);--g2:hsl(${h2} 50% 14%)"><div class="ihbg"></div><div class="ihart${PDR?' pdnl':''}">${PDR?'<span class="pd-disc" aria-hidden="true"><i></i></span>':''}${art(name,'sq','lg','',ik)}${PDR?PD_SCENE.slice(PD_SCENE.indexOf('<svg')):''}</div></div><div class="iptt2"><div class="ipk">${kind==='tr'?'Titre':'Album'}</div><h1>${esc(name)}</h1>${arLine}</div>`;
   return`<div class="ipbar"><b>${esc(name)}</b></div>${hero}
   <div class="ipmeta"><b>${cnt(plays)}</b> écoute${plays>1?'s':''} · <b>${fmtH(tot)}</b>${metaRank}</div>
   <div class="ipact"><a class="ipsp" href="${esc(SVC()==='apple'?`https://music.apple.com/search?term=${encodeURIComponent(kind==='ar'?name:name+' '+r0.ar)}`:spHref(kind,recs))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" fill="currentColor"/></svg><span>Écouter sur ${svcName()}</span></a></div>
@@ -8849,7 +8858,7 @@ const pdMotion=(()=>{const vis=new Set(),obs=new Set(),still=matchMedia('(prefer
   const off=()=>document.hidden||still.matches||document.documentElement.hasAttribute('data-still')||$('#app').hidden||['story','srch','w26'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden;});
   const sync=()=>{const o=off();vis.forEach(c=>c.toggleAttribute('data-pd-live',!o));};
   const io='IntersectionObserver' in window?new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.target.isConnected)vis.add(e.target);else{vis.delete(e.target);e.target.removeAttribute('data-pd-live');}});sync();},{threshold:.05}):null;
-  function watch(){const cs=[...document.querySelectorAll('#v-artists .pdc,#v-page .pdc')];
+  function watch(){const cs=[...document.querySelectorAll('#v-artists .pdc,#v-page .pdc,#v-page .pdnl')];
     if(cs.length===obs.size&&cs.every(c=>obs.has(c))){sync();return;}
     if(io)io.disconnect();if(ro)ro.disconnect();vis.forEach(c=>c.removeAttribute('data-pd-live'));vis.clear();obs.clear();
     cs.forEach(c=>{obs.add(c);shape(c);if(ro)ro.observe(c);if(io)io.observe(c);else vis.add(c);});sync();}
@@ -10049,7 +10058,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v96</p>`;
+    <p class="sver">Ondes · v97</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Services</h3>${svcSel}${svc==='apple'?`<h3 class="shd">Apple Music</h3>${am}<h3 class="shd">Spotify</h3>${sp}`:`<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Apple Music</h3>${am}`}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;
