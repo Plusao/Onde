@@ -15,7 +15,7 @@
 <script>(function(){var p='dark';try{p=localStorage.getItem('ondes-theme')||'dark'}catch(e){}
 var ic='trait',nl='1';try{ic=localStorage.getItem('ondes-icons')||'trait';nl=localStorage.getItem('ondes-navlabels')||'1'}catch(e){}document.documentElement.dataset.icons=ic;document.documentElement.dataset.navlabels=nl;
 var t=p==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;var SK={dark:'dark',light:'light',ocean:'dark',contrast:'dark',neon:'dark',couchant:'dark',jungle:'dark',minuit:'dark',peche:'light',menthe:'light'};var b=SK[t]||'dark';document.documentElement.dataset.theme=b;if(t!==b)document.documentElement.dataset.skin=t;
-document.querySelector('meta[name=theme-color]').content=b==='light'?'#eef1f8':'#120b1c';})();</script>
+document.querySelector('meta[name=theme-color]').content=b==='light'?'#e7edf8':'#120b1c';})();</script>
 <title>Ondes, mes stats d'écoute</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -277,6 +277,8 @@ input[type=search]:focus{border-color:var(--acc2)}
 .optrow{display:flex;gap:6px;align-items:stretch}
 .optrow .opt{flex:1}
 .mini{background:var(--card2);border-radius:12px;padding:0 10px;font-size:12px;font-weight:600;margin-bottom:8px;white-space:nowrap}
+.mbtn{background:var(--card2);border-radius:12px;padding:0 10px;min-height:34px;font-size:12px;font-weight:600;margin-bottom:8px;white-space:nowrap;color:var(--tx)}
+.mbtn.danger{color:var(--hot)}
 .mini.danger{color:var(--hot)}
 .tin{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--tx);font:inherit;font-size:16px;outline:none}
 .newp{display:flex;gap:8px;margin-top:4px}
@@ -2968,6 +2970,19 @@ html[data-theme=light] .s2 .sst.on{color:#0f7a3a;background:rgba(30,185,84,.14)}
 
 /* v102 */
 .dqgap{margin:0 0 8px!important;color:var(--hot)!important}
+
+/* v103 : correctifs repérés par l'audit Gemini */
+/* icônes « Plein » : les découpes prennent la couleur exacte de la pastille et de la barre */
+:root{--ic-cut-on:#4b3159}
+html[data-theme=light]:not([data-skin]){--ic-cut-on:#f5d3e3}
+html[data-skin=neon]{--ic-cut:#0c1124;--ic-cut-on:#1b2550}html[data-skin=couchant]{--ic-cut:#26110d;--ic-cut-on:#4a2219}
+html[data-skin=jungle]{--ic-cut:#0e2117;--ic-cut-on:#1d4430}html[data-skin=minuit]{--ic-cut:#10173a;--ic-cut-on:#253170}
+html[data-skin=ocean]{--ic-cut:#102937;--ic-cut-on:#193847}html[data-skin=contrast]{--ic-cut:#080808;--ic-cut-on:#171717}
+html[data-skin=peche]{--ic-cut-on:#ffd9c7}html[data-skin=menthe]{--ic-cut-on:#c3ecd8}
+.icprev[data-icons=plein] .ic-nv .d{stroke:color-mix(in srgb,var(--card) 76%,rgb(118,118,128))!important}
+html[data-theme=light] .icprev[data-icons=plein] .ic-nv .d{stroke:color-mix(in srgb,var(--card) 86%,rgb(118,118,128))!important}
+/* bouton fermer de la recherche : le même rond en sombre et en clair */
+.srch .srch-x{width:40px;height:40px;border-radius:50%;background:var(--fill2);color:var(--tx);font-size:22px;font-weight:500;padding:0;display:flex;align-items:center;justify-content:center;flex:none;border:0}
 </style></head>
 <body class="booting">
 <div id="splash">
@@ -8121,7 +8136,7 @@ function sheetSwitch(){
   const tot=sum(profiles,p=>(PD[p.id]||[]).length),one=profiles.length===1;
   sheet(`<h3>Tes comptes</h3>${dqHtml()}
   ${!one?`<button class="opt ${active==='all'&&!isDemo?'on':''}" data-sw="all"><b>Tous les comptes</b><span>${nf.format(tot)} écoutes combinées</span></button>`:''}
-  ${profiles.map(p=>`<div class="optrow" data-row="${p.id}"><button class="opt ${!isDemo&&(active===p.id||(one&&active==='all'))?'on':''}" data-sw="${p.id}"><b>${esc(p.name)}</b><span>${profMeta(p.id)}</span></button><button class="mini" data-ren="${p.id}">Renommer</button><button class="mini danger" data-delp="${p.id}">Suppr.</button></div>`).join('')}
+  ${profiles.map(p=>`<div class="optrow" data-row="${p.id}"><button class="opt ${!isDemo&&(active===p.id||(one&&active==='all'))?'on':''}" data-sw="${p.id}"><b>${esc(p.name)}</b><span>${profMeta(p.id)}</span></button><button class="mbtn" data-ren="${p.id}">Renommer</button><button class="mbtn danger" data-delp="${p.id}">Suppr.</button></div>`).join('')}
   <button class="btn" style="width:100%;margin-top:8px;padding:13px" data-impsheet>+ Importer des fichiers</button>`);
 }
 function sheetImport(){
@@ -8214,7 +8229,7 @@ document.addEventListener('click',async e=>{
     if(into.dataset.into==='new'){const nm=($('#newName').value||'').trim()||'Compte '+(profiles.length+1);pendingNew={id:'p'+Date.now(),name:nm.slice(0,40)};pendingTarget=pendingNew.id;}
     else{pendingNew=null;pendingTarget=into.dataset.into;}
     closeSheet();$('#file').click();return;}
-  const ren=T.closest('[data-ren]');if(ren){const id=ren.dataset.ren,row=document.querySelector(`[data-row="${id}"]`);row.innerHTML=`<input class="tin" id="renIn" value="${esc(profName(id))}" style="margin-bottom:8px"><button class="mini" data-renok="${id}" style="color:var(--acc)">OK</button>`;$('#renIn').focus();return;}
+  const ren=T.closest('[data-ren]');if(ren){const id=ren.dataset.ren,row=document.querySelector(`[data-row="${id}"]`);row.innerHTML=`<input class="tin" id="renIn" value="${esc(profName(id))}" style="margin-bottom:8px"><button class="mbtn" data-renok="${id}" style="color:var(--acc)">OK</button>`;$('#renIn').focus();return;}
   const rok=T.closest('[data-renok]');if(rok){const pr=profiles.find(x=>x.id===rok.dataset.renok),v=$('#renIn').value.trim();if(pr&&v){pr.name=v.slice(0,40);await saveProfile();}showApp();sheetSwitch();return;}
   const dp=T.closest('[data-delp]');if(dp){if(!dp.dataset.c){dp.dataset.c='1';dp.textContent='Sûr ?';return;}
     const id=dp.dataset.delp;profiles=profiles.filter(x=>x.id!==id);delete PD[id];await del('recs:'+id);await saveProfile();if(active===id)setActive('all');if(!isDemo)build();showApp();if(profiles.length)sheetSwitch();else closeSheet();toast('Compte supprimé');return;}
@@ -10494,7 +10509,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,tone:'k-gray',t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic k-gray">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils, réglages et connexions',attr:'data-setact="clear"',danger:true,tone:'red',chev:false})}</div>
-    <p class="sver">Ondes · v102</p>`;
+    <p class="sver">Ondes · v103</p>`;
   return `<div class="settings s2">${head}<h3 class="shd">Écoute</h3>${listen}<h3 class="shd">Apparence</h3>${look}<h3 class="shd">Tes données</h3>${data}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('change',e=>{if(e.target.id!=='liveUiSw')return;const on=e.target.checked;lsSet('ondes-nolive',on?'0':'1');if(!on){NP=null;try{renderNP();}catch(err){}}else{try{pollNow();}catch(err){}}renderNow();toast(on?'Lecteur en direct affiché':'Lecteur en direct masqué');});
@@ -10847,7 +10862,7 @@ function update78(){
  rootEl.toggleAttribute('data-still',navMotion.matches);
  document.querySelectorAll('[data-tone]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.tone===themePref())));
  document.querySelectorAll('[data-still-pref]').forEach(x=>{x.checked=navMotion.matches;x.disabled=motionSystem.matches});
- document.querySelector('meta[name=theme-color]').content=getComputedStyle(rootEl).getPropertyValue('--bg').trim();
+ {const bb=getComputedStyle(document.body).backgroundColor;document.querySelector('meta[name=theme-color]').content=bb&&!/rgba\(0, 0, 0, 0\)|transparent/.test(bb)?bb:getComputedStyle(rootEl).getPropertyValue('--bg').trim();}
  $('#mTheme').textContent='Apparence';
 }
 function appearanceSheet(){sheet('<h3>Apparence</h3>'+appearance78())}
