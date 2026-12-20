@@ -1,7 +1,7 @@
-// Ondes v100
+// Ondes v101
 const scope = new URL(self.registration.scope);
 const page = new URL('index.html', scope).href;
-const shellCache = 'ondes-100-' + scope.pathname;
+const shellCache = 'ondes-101-' + scope.pathname;
 const assetCache = shellCache + '-art';
 const zipScript = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 const imageHosts = /(^|\.)(dzcdn\.net|scdn\.co|mzstatic\.com)$/;
