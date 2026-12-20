@@ -2480,6 +2480,52 @@ html[data-theme=light] .rhcap .up{color:#1e8a4c}html[data-theme=light] .rhcap .d
 
 /* v99 : anneau de focus visible au clavier sur les champs */
 input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--am)!important;outline-offset:2px}
+
+/* v100 : niveau de fan, collection, fiabilité, fil du jour, arrivée */
+.fanc{padding:16px}
+.fanh{display:flex;align-items:center;gap:14px}
+.fant{min-width:0;display:flex;flex-direction:column;gap:2px}
+.fant b{font-size:21px;letter-spacing:-.02em;line-height:1.15}
+.fant span{font-size:13.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.fanlock{display:inline-flex;opacity:.32;filter:grayscale(1)}
+.fanbar{height:8px;border-radius:4px;background:var(--fill2);margin:14px 0 8px;overflow:hidden}
+.fanbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--fc2),var(--fc))}
+html[data-theme=light] .fanbar i{background:linear-gradient(90deg,var(--fc),var(--fc2))}
+.fann{margin:0;font-size:13.5px;color:var(--mut)}.fann b{color:var(--tx)}
+.fangrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--sep)}
+.fans{display:flex;flex-direction:column;min-width:0}
+.fans span{font-size:12px;color:var(--mut)}
+.fans b{font-size:16px;font-variant-numeric:tabular-nums;margin-top:1px}
+.fans small{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fandisc{margin:12px 0 0;font-size:13px;color:var(--mut)}.fandisc b{color:var(--tx)}
+.ipal{position:relative}
+.ipalc{position:absolute;top:6px;right:6px;display:flex;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+.collc{display:block;width:100%;text-align:left;padding:14px 16px;margin-top:12px}
+.collh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.collh b{display:block;font-size:17px}.collh span{font-size:13px;color:var(--mut)}
+.collh svg{width:16px;height:16px;color:var(--mut);flex:none}
+.collt{display:flex;gap:16px;margin-top:12px}
+.collt span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px}
+.collt i{font-style:normal;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;margin-top:2px}
+.collt small{font-size:10.5px;color:var(--mut);white-space:nowrap}
+.colltabs{display:flex;gap:8px;margin:4px 0 10px;overflow-x:auto;scrollbar-width:none}
+.collin{font-size:13px;margin:0 2px 4px;line-height:1.4}
+.collc2{font-size:15px;color:var(--mut);font-weight:600;margin-left:4px}
+.collr .ru-app-emblem{margin-right:2px}
+.dq{background:var(--fill);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.dqr{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:2px 0}
+.dqr span{color:var(--mut)}.dqr b{text-align:right;font-weight:650}
+.dqbar{height:6px;border-radius:3px;background:var(--fill2);margin:10px 0 8px;overflow:hidden}
+.dqbar i{display:block;height:100%;background:#3ddc84;border-radius:3px}
+html[data-theme=light] .dqbar i{background:#1e9e57}
+.dqn{margin:0;font-size:12.5px;line-height:1.45;color:var(--mut)}.dqn b{color:var(--tx)}
+.dfr .dft{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;width:40px;flex:none}
+.dfr .val{font-variant-numeric:tabular-nums}
+.dfr.dsk .nm{opacity:.6}
+.est{color:var(--mut);font-weight:600;margin-right:3px}
+.dfleg{font-size:12px;color:var(--mut);margin:-4px 0 6px}
+#empty .auth-step{margin:6px 4px -2px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--auth-muted,var(--mut))}
+#empty .auth-step:first-child{margin-top:0}
 </style>
 <style>html[data-theme=ocean]{--bg:#061722;--card:#102937;--card2:#193847;--line:#386073;--tx:#f3fcff;--mut:#b5d4e4;--acc:#73eadc;--acc2:#94bdff;--hot:#ff98b3}
 html[data-theme=contrast]{--bg:#000;--card:#080808;--card2:#171717;--line:#aaa;--tx:#fff;--mut:#eee;--acc:#ffef66;--acc2:#8bfaff;--hot:#ff9dbc}
@@ -6941,6 +6987,7 @@ return {getGlassEngine,mountGlassLens};
     <h1 id="authTitle">Ta musique en chiffres</h1><p class="intro">Découvre tes artistes préférés, ton temps d’écoute et ton bilan de l’année.</p>
   </div>
   <div class="auth-panel" role="group" aria-label="Accéder à Ondes">
+    <p class="auth-step">Suivre tes écoutes dès maintenant</p>
     <button class="auth-method" type="button" id="eSpot">
       <span class="auth-method-icon"><svg class="auth-sp-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 9.3c3.4-1.1 7.7-.7 11 1.3M7.4 12.5c2.8-.8 6.2-.5 8.9 1.1M8.2 15.4c2.3-.6 4.7-.4 6.9.9" stroke="#fff" stroke-width="1.45" stroke-linecap="round"/></svg></span><span><strong>Spotify</strong><small id="eSpotLabel">Connexion et écoutes récentes</small></span><svg class="auth-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
     </button>
@@ -6948,16 +6995,17 @@ return {getGlassEngine,mountGlassLens};
         <span class="auth-method-icon am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M14.6 7.2v7.1a2 2 0 1 1-1.4-1.9V8.4l-3.6.8v6.3a2 2 0 1 1-1.4-1.9V8.1z"/></svg></span>
         <span><strong>Apple Music</strong><small>Historique et synchronisation</small></span><svg class="auth-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
+      <p class="auth-step">Récupérer tout ton passé</p>
       <button class="auth-method" type="button" id="eImp" data-how78>
         <span class="auth-method-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21H5V3h9l5 5v3m-5-8v5h5m-4 5v8m-3-3 3 3 3-3"/></svg></span>
-        <span><strong>Importer mon historique</strong><small>ZIP, JSON ou CSV · Guide d’import</small></span><svg class="auth-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        <span><strong>Importer mon historique</strong><small>Le fichier que Spotify ou Apple t’envoie</small></span><svg class="auth-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button class="auth-method" type="button" id="eDemoPrev">
         <span class="auth-method-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.8 15 12l-5 3.2z"/></svg></span>
         <span><strong>Essayer sans compte</strong><small>Avec des données d’exemple</small></span><svg class="auth-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
 <p id="eMsg" role="status" hidden></p></div>
-  <p class="auth-privacy">L’historique importé est stocké sur cet appareil.</p>
+  <p class="auth-privacy">Le mieux : connecte ton compte maintenant, puis importe ton historique quand tu le reçois (jusqu’à 30 jours chez Spotify). Tout reste sur cet appareil.</p>
 </section>
 
 <main id="app" hidden>
@@ -7781,7 +7829,7 @@ function fyBuild(){
   </section><section id="fyR">${recs.length?`<h2>Records de séries</h2><div class="card list">${rowsCustom(recs.map(([a,b])=>({kind:'ar',key:a,name:a,sub:'jusqu\'à la semaine du '+wl(b.end),val:b.n+' sem.',valSub:'dans le top 5'})))}</div>`:''}
   </section><p class="note" style="margin:14px 4px 0">Calculé jusqu'à ta dernière écoute importée, le ${fmtDate(maxT)}.</p>`;
 }
-const PTITLE={settings:'Paramètres',week:'Ta semaine',compare:'Comparer deux périodes',challenge:'Défi de la semaine',match:'Match musical',bday:'Ta naissance en musique',day:'Jour par jour',time:"Temps d'écoute",habits:'Habitudes',disc:'Découvertes','top:ar':'Top artistes','top:tr':'Top titres','top:al':'Top albums',item:'',pl:'Playlist',rank:'Ta certification',ach:'Succès',rec:'Records de séries',wrap:'Wrapped'};
+const PTITLE={coll:'Ta collection',settings:'Paramètres',week:'Ta semaine',compare:'Comparer deux périodes',challenge:'Défi de la semaine',match:'Match musical',bday:'Ta naissance en musique',day:'Jour par jour',time:"Temps d'écoute",habits:'Habitudes',disc:'Découvertes','top:ar':'Top artistes','top:tr':'Top titres','top:al':'Top albums',item:'',pl:'Playlist',rank:'Ta certification',ach:'Succès',rec:'Records de séries',wrap:'Wrapped'};
 /* v94 : les menus (Artistes/Titres/Albums, périodes, tri, affichage) restent les mêmes éléments d'un rendu à l'autre :
    rien ne bouge quand on change de catégorie, seule la bulle glisse vers le nouveau choix */
 const CTL_SEL='.seg,.chips,.tvsw';
@@ -7799,9 +7847,9 @@ function renderView(keep){
   syncNav();
   if(pg&&!sheetI){
     $('#pgTitle').textContent=pg.n==='item'?'':PTITLE[pg.n];{const sh=$('#pgShare');if(sh)sh.style.visibility=pg.n==='settings'?'hidden':'';}
-    const chips=!Object.hasOwn(bilanPages,pg.n)&&!['item','pl','rank','ach','rec','wrap','day','bday','settings'].includes(pg.n);$('#pgChips').hidden=!chips;
+    const chips=!Object.hasOwn(bilanPages,pg.n)&&!['item','pl','rank','ach','rec','wrap','day','bday','settings','coll'].includes(pg.n);$('#pgChips').hidden=!chips;
     if(chips){const opts=[['1d',"Aujourd'hui"],['7d','7 jours'],['4w','4 semaines'],['6m','6 mois'],['12m','12 mois'],...years().map(y=>[String(y),String(y)]),['all','Tout']];{const pc=$('#pgChips'),cur=ctlBtns(pc).map(b=>b.dataset.p).join();if(cur===opts.map(x=>x[0]).join())ctlBtns(pc).forEach(b=>b.classList.toggle('on',b.dataset.p===period));else pc.innerHTML=opts.map(([k,l])=>`<button class="chip ${period===k?'on':''}" data-p="${k}">${l}</button>`).join('');}}
-    const html=pg.n==='settings'?pageSettings():Object.hasOwn(bilanPages,pg.n)?pageBilan(pg):pg.n==='bday'?pageBday(pg):pg.n==='day'?pageDay(pg):pg.n==='time'?pageTime():pg.n==='habits'?pageHabits():pg.n==='disc'?pageDisc():pg.n==='item'?pageItem(pg.kind,pg.key):pg.n==='pl'?pagePl(pg.id):pg.n==='rank'?pageRank2():pg.n==='ach'?achHtml().replace(/<h2>.*?<\/h2>/,''):pg.n==='rec'?(rForYou(),fyPart('fyR').replace(/<h2>.*?<\/h2>/,'')||'<p class="mut">Pas encore de record.</p>'):pg.n==='wrap'?pageWrap():pageTop(pg.n.slice(4));
+    const html=pg.n==='settings'?pageSettings():Object.hasOwn(bilanPages,pg.n)?pageBilan(pg):pg.n==='bday'?pageBday(pg):pg.n==='day'?pageDay(pg):pg.n==='time'?pageTime():pg.n==='habits'?pageHabits():pg.n==='disc'?pageDisc():pg.n==='item'?pageItem(pg.kind,pg.key):pg.n==='pl'?pagePl(pg.id):pg.n==='rank'?pageRank2():pg.n==='ach'?achHtml().replace(/<h2>.*?<\/h2>/,''):pg.n==='rec'?(rForYou(),fyPart('fyR').replace(/<h2>.*?<\/h2>/,'')||'<p class="mut">Pas encore de record.</p>'):pg.n==='wrap'?pageWrap():pg.n==='coll'?pageColl(pg):pageTop(pg.n.slice(4));
     const v=$('#v-page');const olds78=ctlSnap(v);v.innerHTML=html;ctlKeep(v,olds78);v.style.animation='none';v.offsetWidth;v.style.animation='';addHideBar(pg);
   }
   const vEl=$('#v-'+root),vKeep=TAB_SWITCH&&!pg&&KEEP_TABS.has(root)&&vEl&&vEl.firstChild&&vEl.__sig===viewSig();
@@ -7946,11 +7994,20 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Tab'){const a=[...d.querySelectorAll('button:not(:disabled),input,a[href],summary')].filter(b=>b.getClientRects().length);
  if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a.at(-1)?.focus()}else if(!e.shiftKey&&document.activeElement===a.at(-1)){e.preventDefault();a[0]?.focus()}}
 },true);
+/* v100 : fiabilité des données, visible par l'utilisateur */
+function dataQuality(){return memo('dq',()=>{let est=0;for(const r of ALL)if(isEst(r))est++;return{est,ver:ALL.length-est,n:ALL.length};});}
+function syncInfo(){const sp=+(lsGet('ondes.sync.sp')||0),am=+(lsGet('ondes.sync.am')||0);let on=false;try{on=liveOn()||amLiveOn();}catch(e){}
+  const t=Math.max(sp,am);if(t)return{t,txt:'il y a '+agoTxt(t).replace('à l’instant','quelques secondes')+' · '+(sp>=am?'Spotify':'Apple Music'),on};
+  return{t:0,txt:on?'en attente de la première':'aucun compte connecté',on};}
+function dqHtml(){if(!ALL.length||isDemo)return'';const Q=dataQuality(),S=syncInfo(),vp=Q.n?Math.round(Q.ver/Q.n*100):0,ep=100-vp;
+  return`<div class="dq"><div class="dqr"><span>Dernière synchro</span><b>${esc(S.txt)}</b></div><div class="dqr"><span>Dernière écoute</span><b>il y a ${esc(agoTxt(maxT).replace('à l’instant','quelques secondes'))}</b></div>
+  <div class="dqbar" aria-hidden="true"><i style="width:${vp}%"></i></div>
+  <p class="dqn"><b>${vp} %</b> vérifiées : durée exacte, venues de ton fichier d’historique.<br><b>${ep} %</b> estimées : venues de la synchro, on compte le titre entier. Importe ton fichier pour les rendre exactes.</p></div>`;}
 function sheetSwitch(){
   if(isDemo&&!profiles.length){sheet('<h3>Mode démo</h3><div class="guide"><p>Les écoutes affichées sont fictives.</p><button class="action" data-exitdemo>Quitter la démo</button><button class="action minor" data-how78>Importer mon historique</button></div>');return;}
   if(!profiles.length){sheetImport();return;}
   const tot=sum(profiles,p=>(PD[p.id]||[]).length),one=profiles.length===1;
-  sheet(`<h3>Tes comptes</h3>
+  sheet(`<h3>Tes comptes</h3>${dqHtml()}
   ${!one?`<button class="opt ${active==='all'&&!isDemo?'on':''}" data-sw="all"><b>Tous les comptes</b><span>${nf.format(tot)} écoutes combinées</span></button>`:''}
   ${profiles.map(p=>`<div class="optrow" data-row="${p.id}"><button class="opt ${!isDemo&&(active===p.id||(one&&active==='all'))?'on':''}" data-sw="${p.id}"><b>${esc(p.name)}</b><span>${profMeta(p.id)}</span></button><button class="mini" data-ren="${p.id}">Renommer</button><button class="mini danger" data-delp="${p.id}">Suppr.</button></div>`).join('')}
   <button class="btn" style="width:100%;margin-top:8px;padding:13px" data-impsheet>+ Importer des fichiers</button>`);
@@ -8208,7 +8265,7 @@ let pendingRecent78;
 async function syncRecent(silent){if(pendingRecent78)return pendingRecent78;pendingRecent78=recent78(silent).finally(()=>pendingRecent78=null);return pendingRecent78}
 async function recent78(silent){
   if(!liveOn()||!L.pid||!PD[L.pid])return 0;const profile78=L.pid;
-  const j=await api('/me/player/recently-played?limit=50');if(!j||!j.items){liveErr=liveErr||'Synchronisation Spotify interrompue. Réessaie en ligne.';return 0;}
+  const j=await api('/me/player/recently-played?limit=50');if(!j||!j.items){liveErr=liveErr||'Synchronisation Spotify interrompue. Réessaie en ligne.';return 0;}lsSet('ondes.sync.sp',String(Date.now()));
   if(!liveOn()||profile78!==L.pid||!PD[L.pid])return 0;const base=PD[L.pid],idx=new Map(),cut=Math.min(Date.now()-3*D,...j.items.map(x=>Date.parse(x.played_at)).filter(Number.isFinite))-D;
   for(const r of base)if(r.t>cut){const k=listenKey(r);let a=idx.get(k);if(!a)idx.set(k,a=[]);a.push(r.src==='live'?-r.t:r.t);}
   let added=0;
@@ -8736,6 +8793,50 @@ function rArtists(){
   el.innerHTML=h;
 }
 
+/* v100 : certification personnelle par artiste, titre et album (au nombre d'écoutes, comme les vrais disques) */
+const FAN_TH={ar:[25,75,150,300,500,800,1200,1800,2500],tr:[10,25,50,100,175,275,400,600,850],al:[15,40,80,150,250,400,600,900,1300]};
+function fanLv(kind,n){const th=FAN_TH[kind]||FAN_TH.ar;let t=-1;for(let i=0;i<th.length;i++)if(n>=th[i])t=i;
+  const next=t<th.length-1?th[t+1]:null,base=t<0?0:th[t];return{t,n,next,need:next?next-n:0,p:next?Math.max(0,Math.min(1,(n-base)/(next-base))):1,name:t<0?'Pas encore certifié':TIERS[t][0],nextName:next?TIERS[t+1][0]:''};}
+const isEst=r=>r.src==='live'||(!r.src&&!!r.u&&!r.pf&&r.sh===null&&r.re==='trackdone');
+function fanCard(kind,key,recs,pl,tot,first){
+  const F=fanLv(kind,pl.length),col=F.t<0?TIERS[0]:TIERS[F.t];
+  const head={ar:'Ton niveau de fan',tr:'Certification du titre',al:'Certification de l’album'}[kind];
+  const mos=new Map();for(const r of pl)mos.set(r.mo,(mos.get(r.mo)||0)+1);
+  let bm=null,bv=0;for(const[m,v]of mos)if(v>bv){bv=v;bm=m;}
+  const m0=pl.length?pl[0].mo:curMo(),span=Math.max(1,curMo()-m0+1),act=mos.size;
+  const allMs=sum(ALL,r=>r.ms)||1,sk=streak(pl).best;
+  const em=F.t<0?`<span class="fanlock">${emblem(0,0,64)}</span>`:emblem(F.t,0,64);
+  const st=(l,v,sub)=>`<div class="fans"><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  const disc=kind==='ar'&&first&&first.tr?`<p class="fandisc">Découvert avec <b>${esc(first.tr)}</b> · ${fmtDate(first.t)}</p>`:'';
+  return`<section class="ipsec"><h3>${head}</h3><div class="card fanc" style="--fc:${col[1]};--fc2:${col[2]}">
+    <div class="fanh">${em}<div class="fant"><b>${esc(F.name)}</b><span>${nf.format(F.n)} écoute${F.n>1?'s':''} · ${fmtH(tot)}</span></div></div>
+    <div class="fanbar" role="progressbar" aria-label="Progression vers ${esc(F.nextName||'le maximum')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(F.p*100)}"><i style="width:${Math.max(2,F.p*100).toFixed(1)}%"></i></div>
+    <p class="fann">${F.next?`Encore <b>${nf.format(F.need)}</b> écoute${F.need>1?'s':''} pour <b>${esc(F.nextName)}</b>`:'Certification maximale. Respect.'}</p>
+    <div class="fangrid">${st('Fidélité',`${act} mois`,`sur ${span} depuis ta 1re écoute`)}${bm!=null?st('Meilleur mois',`${nf.format(bv)} écoutes`,moName(bm)):''}${st('Plus longue série',`${sk} jour${sk>1?'s':''}`,'d’affilée')}${st('Part de ton écoute',pct(tot/allMs),'depuis le début')}</div>
+    ${disc}</div></section>`;
+}
+/* ta collection : tous tes disques débloqués */
+function collList(kind){return memo('coll-'+kind,()=>agg(ALL,kind).filter(o=>kind!=='al'||o.r.al).map(o=>Object.assign(o,{F:fanLv(kind,o.n)})).filter(o=>o.F.t>=0).sort((a,b)=>b.F.t-a.F.t||b.n-a.n));}
+function collCard(){
+  if(!ALL.length)return'';const L=collList('ar'),T=collList('tr'),A=collList('al'),n=L.length+T.length+A.length;
+  const c=new Array(9).fill(0);for(const o of [...L,...T,...A])c[o.F.t]++;
+  const best=c.map((v,i)=>[i,v]).filter(x=>x[1]).reverse().slice(0,4);
+  return`<button class="card collc" data-open="coll"><div class="collh"><div><b>Ta collection</b><span>${n?`${nf.format(n)} disque${n>1?'s':''} débloqué${n>1?'s':''}`:'Écoute un artiste 25 fois pour ton 1er disque'}</span></div>${CHEV}</div>
+    ${best.length?`<div class="collt">${best.map(([t,v])=>`<span>${emblem(t,0,40)}<i>${v}</i><small>${esc((x=>x[0].toUpperCase()+x.slice(1))(TIERS[t][0].replace('Disque d’','').replace('Disque de ','')))}</small></span>`).join('')}</div>`:''}</button>`;
+}
+function pageColl(pg){
+  const k=pg.k||'ar',L=collList(k),lab={ar:'Artistes',tr:'Titres',al:'Albums'};
+  const tabs=`<div class="colltabs">${['ar','tr','al'].map(x=>`<button class="chip ${x===k?'on':''}" data-collk="${x}">${lab[x]} · ${collList(x).length}</button>`).join('')}</div>`;
+  const th=FAN_TH[k];
+  const intro=`<p class="mut collin">Un disque par ${k==='ar'?'artiste':k==='tr'?'titre':'album'} selon tes écoutes : argent à ${th[0]}, or à ${th[1]}, platine à ${th[2]}, diamant à ${nf.format(th[5])}.</p>`;
+  if(!L.length)return tabs+intro+'<div class="card"><p class="mut">Pas encore de disque ici. Continue d’écouter, ça vient vite.</p></div>';
+  const row=o=>{const nm=k==='ar'?o.r.ar:k==='tr'?o.r.tr:o.r.al;return`<button class="row collr" data-kind="${k}" data-key="${esc(o.k)}">${emblem(o.F.t,0,40)}<div class="mid"><div class="nm">${esc(nm)}</div><div class="sb">${k==='ar'?'':esc(o.r.ar)+' · '}${nf.format(o.n)} écoutes${o.F.next?` · encore ${nf.format(o.F.need)}`:''}</div></div></button>`;};
+  let h=tabs+intro,shown=0;
+  for(let t=8;t>=0&&shown<120;t--){const g=L.filter(o=>o.F.t===t);if(!g.length)continue;const part=g.slice(0,120-shown);shown+=part.length;
+    h+=`<section class="ipsec"><h3>${esc(TIERS[t][0])} <span class="collc2">${g.length}</span></h3><div class="card list">${part.map(row).join('')}</div></section>`;}
+  return h;
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-collk]');if(!b)return;const pg=stack[stack.length-1];if(!pg||pg.n!=='coll')return;pg.k=b.dataset.collk;renderView();e.stopPropagation();},true);
 /* v99 : ta place dans ton top, mois par mois (classement par minutes) */
 let RH_ST='',RH_BY=null,RH_RK=new Map();
 function rhRanks(kind,mo){const st=active+'|'+ALL.length+'|'+maxT;if(st!==RH_ST){RH_ST=st;RH_BY=new Map();for(const r of ALL){let a=RH_BY.get(r.mo);if(!a)RH_BY.set(r.mo,a=[]);a.push(r);}RH_RK=new Map();}
@@ -8779,13 +8880,14 @@ function pageItem(kind,key){
   const trow=(o,i,showAr)=>`<button class="row iprow" data-kind="tr" data-key="${esc(o.k)}"><b class="rk">${i+1}</b>${art(o.r.tr,'sq','sm','',IKT(o.r))}<div class="mid"><div class="nm">${esc(o.r.tr)}</div><div class="sb">${showAr?esc(o.r.ar)+' · ':''}${nf.format(o.n)} écoute${o.n>1?'s':''}</div></div><div class="val">${fmtH(o.ms)}</div></button>`;
   const more=(list,n,fn)=>list.length>n?`<div class="ipmore">${list.slice(0,n).map(fn).join('')}<div class="ipx">${list.slice(n).map((o,i)=>fn(o,i+n)).join('')}</div><button class="ipmbtn" data-ipmore>Voir plus</button></div>`:list.map(fn).join('');
   const sec=(t,body)=>`<section class="ipsec"><h3>${t}</h3>${body}</section>`;
-  const albCard=o=>`<button class="ipal" data-kind="al" data-key="${esc(o.k)}">${art(o.r.al,'sq','lg','',IKL(o.r))}<b>${esc(o.r.al)}</b><span>${nf.format(o.n)} écoute${o.n>1?'s':''}</span></button>`;
+  const albT=new Map();if(kind==='ar')for(const r of pl){const k=r.al+'\u0001'+r.ar;let q=albT.get(k);if(!q)albT.set(k,q=new Set());q.add(r.k);}
+  const albCard=o=>{const nt=albT.get(o.k)?albT.get(o.k).size:0,af=fanLv('al',o.n);return`<button class="ipal" data-kind="al" data-key="${esc(o.k)}">${art(o.r.al,'sq','lg','',IKL(o.r))}${af.t>=0?`<i class="ipalc" title="${esc(af.name)}">${emblem(af.t,0,34)}</i>`:''}<b>${esc(o.r.al)}</b><span>${nt?`${nt} titre${nt>1?'s':''} · `:''}${nf.format(o.n)} écoute${o.n>1?'s':''}</span></button>`;};
   let body='';
   if(kind==='ar'){
     const T=sortBy(agg(recs.filter(r=>r.ms>=PLAY),'tr'),'n');
     if(T.length)body+=sec('Tes titres les plus écoutés',more(T.slice(0,30),5,(o,i)=>trow(o,i,false)));
-    const A=sortBy(agg(recs,'al'),'ms').filter(o=>o.r.al);
-    if(A.length)body+=sec('Albums',`<div class="iphs">${A.slice(0,15).map(albCard).join('')}</div>`);
+    const A=sortBy(agg(recs,'al'),'n').filter(o=>o.r.al);
+    if(A.length)body+=sec('Tes albums',`<div class="iphs">${A.slice(0,15).map(albCard).join('')}</div>`);
   }
   if(kind==='al'){const T=sortBy(agg(recs.filter(r=>r.ms>=PLAY),'tr'),'n');if(T.length)body+=sec('Titres de l’album',T.slice(0,40).map((o,i)=>trow(o,i,false)).join(''));}
   if(kind==='tr'){const O=sortBy(agg(ALL.filter(r=>r.ar===r0.ar&&r.k!==key&&r.ms>=PLAY),'tr'),'n');if(O.length)body+=sec('Tes autres sons de '+esc(r0.ar),more(O.slice(0,20),5,(o,i)=>trow(o,i,false)));}
@@ -8798,6 +8900,7 @@ function pageItem(kind,key){
   return`<div class="ipbar"><b>${esc(name)}</b></div>${hero}
   <div class="ipmeta"><b>${cnt(plays)}</b> écoute${plays>1?'s':''} · <b>${fmtH(tot)}</b>${metaRank}</div>
   <div class="ipact"><a class="ipsp" href="${esc(SVC()==='apple'?`https://music.apple.com/search?term=${encodeURIComponent(kind==='ar'?name:name+' '+r0.ar)}`:spHref(kind,recs))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" fill="currentColor"/></svg><span>Écouter sur ${svcName()}</span></a></div>
+  ${fanCard(kind,key,recs,pl,tot,first)}
   ${body}
   ${sec('Tes stats',`<div class="tiles">
     ${tile('Première écoute',fmtDate(first.t))}
@@ -9061,7 +9164,7 @@ function rMe(){
   const ys=years(),y=wrapYear||ys[0],A=achData(),lv=sum(A,a=>a.lv);
   const top6=A.slice().sort((a,b)=>b.lv-a.lv||(b.cur/(b.next||1))-(a.cur/(a.next||1))).slice(0,6);
   el.innerHTML=`<div class="ahead"><h1>Moi</h1></div>
-  ${rankCard()}
+  ${rankCard()}${collCard()}
   <div class="wrapcta"><button class="wcta" data-wstory="${y}"><span class="wy">${y}</span><span><b>Lancer mon Wrapped</b><small>Ton année en story</small></span><i>▶</i></button>
    <button class="icon glass" data-open="wrap" aria-label="Récap">${CHEV}</button></div>
   ${ys.length>1?`<div class="wyears">${ys.map(v=>`<button data-wstory="${v}">Wrapped ${v}</button>`).join('')}</div>`:''}
@@ -9159,8 +9262,8 @@ document.addEventListener('click',e=>{const T=e.target;
 let liveDenied=false;
 function emptyState(){
   const message=$('#eMsg'),on=!!L.refresh;
-  $('#eSpotLabel').textContent=on?'Connecté · Synchroniser mes écoutes':'Connexion et écoutes récentes';
-  $('#eAm small').textContent=AMS.on()?'Connecté · Gérer mes écoutes':AMS.dev||AMS.native()?'Connexion et historique':'Importer mon historique Apple';
+  $('#eSpotLabel').textContent=on?'Connecté · Synchroniser mes écoutes':'Se met à jour à chaque ouverture';
+  $('#eAm small').textContent=AMS.on()?'Connecté · Gérer mes écoutes':AMS.dev||AMS.native()?'Se met à jour à chaque ouverture':'Importer mon historique Apple';
   let text='',warn=false;
   if(!INFRAME&&liveDenied){
     warn=true;
@@ -9284,6 +9387,10 @@ function pageDay(pg){
   h+=`<div class="dfl"><button data-kind="tr" data-key="${esc(f.k)}"><small>Premier son · ${hhmm(f.t)}</small>${art(f.tr,'sq','lg','',IKT(f))}<b>${esc(f.tr)}</b><small>${esc(f.ar)}</small></button><button data-kind="tr" data-key="${esc(l.k)}"><small>${d===t?'Dernier en date':'Dernier son'} · ${hhmm(l.t)}</small>${art(l.tr,'sq','lg','',IKT(l))}<b>${esc(l.tr)}</b><small>${esc(l.ar)}</small></button></div>`;
   const A=sortBy(agg(L,'ar'),'ms'),T=sortBy(agg(L,'tr'),'n');
   h+=`<div class="card list"><h3>Artistes du jour</h3>${rows(A,'ar','ms',5)}</div><div class="card list"><h3>Sons du jour</h3>${rows(T,'tr','n',8)}</div>`;
+  {const R=L.slice().reverse(),anyEst=R.some(isEst),mss=ms=>Math.floor(ms/6e4)+':'+String(Math.floor(ms/1e3)%60).padStart(2,'0');
+   const fr=r=>`<button class="row dfr${r.sk?' dsk':''}" data-kind="tr" data-key="${esc(r.k)}"><span class="dft">${hhmm(r.t)}</span>${art(r.tr,'sq','sm','',IKT(r))}<div class="mid"><div class="nm">${esc(r.tr)}</div><div class="sb">${esc(r.ar)}${r.sk?' · zappé':''}</div></div><div class="val">${isEst(r)?'<span class="est" title="Durée estimée">≈</span>':''}${mss(r.ms)}</div></button>`;
+   const lim=25,body=R.length>lim?`<div class="ipmore">${R.slice(0,lim).map(fr).join('')}<div class="ipx">${R.slice(lim,400).map(fr).join('')}</div><button class="ipmbtn" data-ipmore>Voir plus</button></div>`:R.map(fr).join('');
+   h+=`<div class="card list dfil"><h3>Fil de la journée</h3>${anyEst?'<p class="dfleg"><span class="est">≈</span> durée estimée par la synchro, exacte après l’import de ton historique</p>':''}${body}</div>`;}
   let tl='',sess=null;const out=[];
   for(const r of L){if(!sess||r.t-sess.end>25*6e4){sess={start:r.t,end:r.t+r.ms,items:[]};out.push(sess);}sess.items.push(r);sess.end=Math.max(sess.end,r.t+r.ms);}
   for(const s of out.slice(-12)){const ms=sum(s.items,r=>r.ms);tl+=`<div class="tls">${hhmm(s.start)} · ${s.items.length} son${s.items.length>1?'s':''} · ${fmtH(ms)}</div>`+s.items.slice(-40).map(r=>`<button class="tlr ${r.ms<PLAY||r.sk?'sk':''}" data-kind="tr" data-key="${esc(r.k)}"><time>${hhmm(r.t)}</time>${art(r.tr,'sq','xs','',IKT(r))}<div class="mid"><div class="nm">${esc(r.tr)}</div><div class="sb">${esc(r.ar)}</div></div></button>`).join('');}
@@ -9541,8 +9648,11 @@ async function shareW26(y){const W=w26Data(y);toast('Création de l\'image…',8
 
 
 /* ======================= Vinyles de rang ======================= */
-const RU_SLUGS=['argent','or','platine','double-platine','triple-platine','diamant','double-diamant','triple-diamant','quadruple-diamant'];function vinylEmblem(tier,div,size,anim=true){
- const slug=RU_SLUGS[tier],disk=window.ruAssets['disc-'+slug],frame=window.ruAssets['frame-'+slug];
+const RU_SLUGS=['argent','or','platine','double-platine','triple-platine','diamant','double-diamant','triple-diamant','quadruple-diamant'];
+const RU_URL={};function ruUrl(k){if(RU_URL[k])return RU_URL[k];const d=window.ruAssets&&window.ruAssets[k];if(!d)return'';
+  try{const c=d.indexOf(','),mime=(d.slice(0,c).match(/data:([^;]+)/)||[])[1]||'image/webp',bin=atob(d.slice(c+1)),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);RU_URL[k]=URL.createObjectURL(new Blob([u8],{type:mime}));}catch(e){RU_URL[k]=d;}return RU_URL[k];}
+function vinylEmblem(tier,div,size,anim=true){
+ const slug=RU_SLUGS[tier],disk=ruUrl('disc-'+slug),frame=ruUrl('frame-'+slug);
  return `<span class="ru-app-emblem ${anim&&size>=90?'ru-app-animated':''}" style="width:${size}px;height:${size}px;--ru-app-tone:${TIERS[tier][1]}" aria-hidden="true"><img class="ru-app-disc" src="${disk}" alt="" decoding="async"><img class="ru-app-frame" src="${frame}" alt="" decoding="async"></span>`;
 }
 function emblem(tier,div,size=72){return vinylEmblem(tier,div,size,false);}
@@ -10229,7 +10339,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils et réglages de ce téléphone',attr:'data-setact="clear"',danger:true,tone:'red'})}</div>
-    <p class="sver">Ondes · v99</p>`;
+    <p class="sver">Ondes · v100</p>`;
   return `<div class="settings"><h3 class="shd">Apparence</h3>${thm}<h3 class="shd">Services</h3>${svcSel}${svc==='apple'?`<h3 class="shd">Apple Music</h3>${am}<h3 class="shd">Spotify</h3>${sp}`:`<h3 class="shd">Spotify</h3>${sp}<h3 class="shd">Apple Music</h3>${am}`}<h3 class="shd">Données</h3>${data}<h3 class="shd">Masqués${ids.length?` <em>${ids.length}</em>`:''}</h3>${hid}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setact]');if(!b)return;e.stopPropagation();const a=b.dataset.setact;
@@ -10497,7 +10607,7 @@ window.AMS={
   async sync(silent){if(this.pendingSync)return this.pendingSync;
     this.pendingSync=this.syncOnce(silent).finally(()=>this.pendingSync=null);return this.pendingSync;},
   async syncOnce(silent){
-    if(!this.mk())return 0;const account=this.user;const items=await this.recent();if(account!==this.user)return 0;if(!items){this.err=this.err||'Impossible de joindre Apple Music.';renderNow();return 0;}
+    if(!this.mk())return 0;const account=this.user;const items=await this.recent();if(account!==this.user)return 0;if(!items){this.err=this.err||'Impossible de joindre Apple Music.';renderNow();return 0;}lsSet('ondes.sync.am',String(Date.now()));
     const ids=items.map(x=>x.id),prev=this.last;let fresh;
     if(!prev.length)fresh=items;else{
       let best=0,offset=ids.length;
