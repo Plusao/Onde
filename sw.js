@@ -1,8 +1,9 @@
-// Ondes v101
+// Ondes v102
 const scope = new URL(self.registration.scope);
 const page = new URL('index.html', scope).href;
-const shellCache = 'ondes-101-' + scope.pathname;
-const assetCache = shellCache + '-art';
+const shellCache = 'ondes-102-' + scope.pathname;
+// v102 : les pochettes gardent le même cache d'une version à l'autre
+const assetCache = 'ondes-art-' + scope.pathname;
 const zipScript = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
 const imageHosts = /(^|\.)(dzcdn\.net|scdn\.co|mzstatic\.com)$/;
 const isHTML = response => response.ok && !response.redirected &&
@@ -23,6 +24,20 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
+    // v102 : on récupère les pochettes de l'ancien cache avant de le supprimer
+    try {
+      const old = names.filter(n => /^ondes-\d+-(.*)-art$/.exec(n)?.[1] === scope.pathname);
+      if (old.length) {
+        const dst = await caches.open(assetCache);
+        if (!(await dst.keys()).length) {
+          const src = await caches.open(old.sort((a, b) => parseInt(a.slice(6), 10) - parseInt(b.slice(6), 10)).pop());
+          for (const req of (await src.keys()).slice(-100)) {
+            const res = await src.match(req);
+            if (res) await dst.put(req, res);
+          }
+        }
+      }
+    } catch {}
     await Promise.all(names.map(name => {
       if (name === shellCache || name === assetCache) return;
       const path = /^ondes-\d+-(.*)$/.exec(name)?.[1];

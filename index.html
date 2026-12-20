@@ -2965,6 +2965,9 @@ html[data-theme=light] .s2 .sst.on{color:#0f7a3a;background:rgba(30,185,84,.14)}
 .s2 .srow.danger{justify-content:flex-start}
 .s2 .palettes{padding:0}
 .s2 .sopt .ssub{margin:8px 2px 0;font-size:12.5px;line-height:1.4}
+
+/* v102 */
+.dqgap{margin:0 0 8px!important;color:var(--hot)!important}
 </style></head>
 <body class="booting">
 <div id="splash">
@@ -7322,7 +7325,7 @@ function appendHiddenCard(){
 /* ---------- v25 : recherche ---------- */
 let SRCH_IDX=null;
 function srchIndex(){
-  const sig78=active+'|'+ALL.length+'|'+maxT+'|'+(ALL[0]?ALL[0].t:0);if(SRCH_IDX&&SRCH_IDX.n===sig78)return SRCH_IDX.list;
+  const sig78=active+'|'+DATA_GEN+'|'+ALL.length;if(SRCH_IDX&&SRCH_IDX.n===sig78)return SRCH_IDX.list;
   const A=new Map(),T=new Map(),L=new Map();
   for(const r of ALL){if(r.ms<PLAY)continue;
     for(const a of r.fa?[r.ar,...r.fa]:[r.ar]){if(!A.has(a))A.set(a,{kind:'ar',key:a,name:a,sub:'Artiste',n:0});A.get(a).n++;}
@@ -7352,16 +7355,27 @@ function rSearchTab(){
 function exportBackup(){
   const data={app:'ondes',v:1,at:Date.now(),profiles,PD,HIDE};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  a.download='ondes-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+  a.download='ondes-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   toast('Sauvegarde exportée');
 }
 async function importBackup(file){
   if(!file)return;
   let d;try{d=JSON.parse(await file.text());}catch(e){toast('Fichier illisible');return;}
-  if(d.app!=='ondes'||!Array.isArray(d.profiles)){toast('Ce n\'est pas une sauvegarde Ondes');return;}
-  profiles=d.profiles;PD=d.PD||{};HIDE=d.HIDE||{};saveHide();
-  for(const p of profiles)await saveProfile(p.id);
-  setActive('all');build();renderView();showApp();toast('Sauvegarde restaurée');
+  if(!d||d.app!=='ondes'||!Array.isArray(d.profiles)){toast('Ce n\'est pas une sauvegarde Ondes');return;}
+  /* v102 : on vérifie tout avant de toucher à quoi que ce soit */
+  const okRec=r=>r&&typeof r==='object'&&Number.isFinite(r.t)&&Number.isFinite(r.ms)&&r.ms>=0&&typeof r.tr==='string'&&typeof r.ar==='string';
+  const np=[],nPD={};let bad=0;
+  for(const p of d.profiles){if(!p||typeof p.id!=='string'||!/^[\w-]{1,40}$/.test(p.id)||np.some(x=>x.id===p.id)){bad++;continue;}
+    const list=Array.isArray(d.PD&&d.PD[p.id])?d.PD[p.id]:[];const good=list.filter(okRec);bad+=list.length-good.length;
+    np.push({id:p.id,name:String(p.name||'Profil').slice(0,60)});nPD[p.id]=strip(good.map(r=>({...r,al:typeof r.al==='string'?r.al:'',sk:!!r.sk,sh:typeof r.sh==='boolean'?r.sh:null,pf:typeof r.pf==='string'?r.pf:'',re:typeof r.re==='string'?r.re:''})));}
+  if(!np.length){toast('Sauvegarde vide ou abîmée : rien n’a été changé');return;}
+  const nHIDE=d.HIDE&&typeof d.HIDE==='object'&&!Array.isArray(d.HIDE)?d.HIDE:{};
+  const old={profiles,PD,HIDE};
+  profiles=np;PD=nPD;let ok=true;
+  for(const p of profiles){if(!(await saveProfile(p.id))){ok=false;break;}}
+  if(!ok){profiles=old.profiles;PD=old.PD;for(const p of profiles)await saveProfile(p.id);toast('Restauration impossible : stockage plein ou bloqué. Tes données actuelles sont gardées.',7000);return;}
+  HIDE=nHIDE;saveHide();
+  setActive('all');build();renderView();showApp();toast(bad?`Sauvegarde restaurée · ${nf.format(bad)} élément${bad>1?'s':''} abîmé${bad>1?'s':''} ignoré${bad>1?'s':''}`:'Sauvegarde restaurée');
 }
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='bkFile')importBackup(e.target.files[0]);});
 
@@ -7427,6 +7441,7 @@ function featOf(r,known,sepKnown,cache){
     for(const [z,c] of sepKnown){const i=low.indexOf(z);if(i>=0){push(c);sg=sg.slice(0,i)+' , '+sg.slice(i+z.length);low=nz(sg);}}
     sg.split(FEAT_SPLIT).forEach(push);}
   const v=out.length?out:null;cache.set(ck,v);return v;}
+var DATA_GEN=0;
 function prep(recs){
   recs=recs.filter(r=>Number.isFinite(r.t));
   recs.sort((a,b)=>a.t-b.t);
@@ -7437,9 +7452,9 @@ function prep(recs){
   TR_CANON=canon;
   for(const r of recs){r.tr=canon.get(trBase(r.tr0)+'\u0001'+r.ar).t;r.k=r.tr+'\u0001'+r.ar;}
   if(Object.keys(HIDE).length)recs=recs.filter(r=>!isHiddenRec(r));
-  {const known=new Map();for(const r of recs)if(r.ar&&!known.has(nz(r.ar)))known.set(nz(r.ar),r.ar);const sepKnown=[...known].filter(([z])=>FEAT_SPLIT.test(z)).sort((a,b)=>b[0].length-a[0].length),fc=new Map();for(const r of recs){const f=featOf(r,known,sepKnown,fc);if(f)r.fa=f;else delete r.fa;}}
+  {const known=new Map();for(const r of recs)if(r.ar&&!known.has(nz(r.ar)))known.set(nz(r.ar),r.ar);const sepKnown=[...known].filter(([z])=>FEAT_SPLIT.test(z)).sort((a,b)=>b[0].length-a[0].length),fc=new Map();const hidA=Object.keys(HIDE).length?a=>!!HIDE[hideId('ar',a)]:null;for(const r of recs){let f=featOf(r,known,sepKnown,fc);if(f&&hidA){f=f.filter(a=>!hidA(a));if(!f.length)f=null;}if(f)r.fa=f;else delete r.fa;}}
   for(const r of recs){const d=new Date(r.t);r.h=d.getHours();r.w=(d.getDay()+6)%7;r.y=d.getFullYear();r.mo=r.y*12+d.getMonth();r.d=Math.floor((r.t-d.getTimezoneOffset()*6e4)/D);}
-  ALL=recs;MEMO.clear();firstSeen=new Map();lastSeen=new Map();artistPlays=new Map();crush=new Map();cacheA=cacheT=null;
+  ALL=recs;MEMO.clear();DATA_GEN++;firstSeen=new Map();lastSeen=new Map();artistPlays=new Map();crush=new Map();cacheA=cacheT=null;
   for(const r of recs){if(r.ms<PLAY)continue;for(const a of r.fa?[r.ar,...r.fa]:[r.ar]){if(!firstSeen.has(a))firstSeen.set(a,r.t);lastSeen.set(a,r.t);artistPlays.set(a,(artistPlays.get(a)||0)+1);
     if(r.t-firstSeen.get(a)<=30*D)crush.set(a,(crush.get(a)||0)+1);}}
   maxT=recs.length?recs[recs.length-1].t:0;
@@ -8020,7 +8035,7 @@ const store=m=>idb().then(db=>db.transaction('kv',m).objectStore('kv'));
 const get=k=>store('readonly').then(st=>new Promise(r=>{const q=st.get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined);})).catch(()=>undefined);
 const put=(k,v)=>store('readwrite').then(st=>new Promise(r=>{const q=st.put(v,k);q.onsuccess=()=>r(true);q.onerror=()=>r(false);})).catch(()=>false);
 const del=k=>store('readwrite').then(st=>new Promise(r=>{const q=st.delete(k);q.onsuccess=q.onerror=()=>r();})).catch(()=>{});
-const strip=l=>l.map(({t,u,ms,tr,tr0,ar,al,sk,sh,pf,re,src,svc})=>svc?{t,u:u||'',ms,tr:tr0||tr,ar,al,sk,sh,pf,re,src,svc}:{t,u:u||'',ms,tr:tr0||tr,ar,al,sk,sh,pf,re,src});
+const strip=l=>l.map(({t,u,ms,tr,tr0,ar,al,sk,sh,pf,re,src,svc,xa})=>{const o=svc?{t,u:u||'',ms,tr:tr0||tr,ar,al,sk,sh,pf,re,src,svc}:{t,u:u||'',ms,tr:tr0||tr,ar,al,sk,sh,pf,re,src};if(Array.isArray(xa)&&xa.length)o.xa=xa.filter(x=>typeof x==='string').slice(0,12);return o;});
 const listenKey=r=>r.u?'id:'+r.u:nz(trBase(r.tr0||r.tr))+'\u0001'+nz(r.ar);
 const playKey=r=>r.t+'|'+trBase(r.tr0||r.tr)+'\u0001'+r.ar+'|'+r.ms;
 async function saveProfile(id){
@@ -8098,7 +8113,8 @@ function syncInfo(){const sp=+(lsGet('ondes.sync.sp')||0),am=+(lsGet('ondes.sync
 function dqHtml(){if(!ALL.length||isDemo)return'';const Q=dataQuality(),S=syncInfo(),vp=Q.n?Math.round(Q.ver/Q.n*100):0,ep=100-vp;
   return`<div class="dq"><div class="dqr"><span>Dernière synchro</span><b>${esc(S.txt)}</b></div><div class="dqr"><span>Dernière écoute</span><b>il y a ${esc(agoTxt(maxT).replace('à l’instant','quelques secondes'))}</b></div>
   <div class="dqbar" aria-hidden="true"><i style="width:${vp}%"></i></div>
-  <p class="dqn"><b>${vp} %</b> vérifiées : durée exacte, venues de ton fichier d’historique.<br><b>${ep} %</b> estimées : venues de la synchro, on compte le titre entier. Importe ton fichier pour les rendre exactes.</p></div>`;}
+  ${(()=>{let g=null;try{g=JSON.parse(lsGet('ondes.gap')||'null');}catch(e){}return g&&g.b>Date.now()-30*D?`<p class="dqn dqgap">Trou possible entre le ${esc(fmtDate(g.a))} et le ${esc(fmtDate(g.b))} : Spotify ne garde que tes 50 derniers sons. Ouvre Ondes plus souvent, ou importe ton historique pour les récupérer.</p>`:'';})()}
+  <p class="dqn"><b>${vp} %</b> vérifiées : durée exacte, venues de ton fichier d’historique.<br><b>${ep} %</b> estimées : synchro (titre entier compté) ou export Apple sans heure exacte. Importe ton fichier pour les rendre exactes.</p></div>`;}
 function sheetSwitch(){
   if(isDemo&&!profiles.length){sheet('<h3>Mode démo</h3><div class="guide"><p>Les écoutes affichées sont fictives.</p><button class="action" data-exitdemo>Quitter la démo</button><button class="action minor" data-how78>Importer mon historique</button></div>');return;}
   if(!profiles.length){sheetImport();return;}
@@ -8117,7 +8133,7 @@ async function wipeAll(){for(const p of profiles)await del('recs:'+p.id);await d
   /* v99 : tout ce qui est stocké par Ondes sur ce téléphone, connexions comprises */
   try{const st=await store('readwrite');await new Promise(r=>{const q=st.clear();q.onsuccess=q.onerror=()=>r();});}catch(e){}
   try{for(const ls of [localStorage,sessionStorage])Object.keys(ls).filter(k=>/^ondes/i.test(k)).forEach(k=>ls.removeItem(k));}catch(e){}
-  try{if(window.caches)for(const k of await caches.keys())if(/-art$/.test(k))await caches.delete(k);}catch(e){}
+  try{if(window.caches)for(const k of await caches.keys())if(/-art$|^ondes-art-/.test(k))await caches.delete(k);}catch(e){}
   try{liveTimers.forEach(clearInterval);liveTimers=[];}catch(e){}
   L={cid:'',access:null,refresh:null,exp:0,pid:null,name:''};NP=null;
   profiles=[];PD={};setActive('all');}
@@ -8310,8 +8326,14 @@ async function liveCallback(callback){
       toast("Spotify refuse ce compte : il n'est pas autorisé dans l'app",6000);
       return;
     }
+    /* v102 : chaque compte Spotify garde son propre profil */
+    {let map={};try{map=JSON.parse(lsGet('ondes.spmap')||'{}')||{};}catch(e){}const uid=me&&me.id;
+     if(uid&&map[uid]&&profiles.some(p=>p.id===map[uid]))L.pid=map[uid];
+     else if(uid&&L.uid&&L.uid!==uid){L.pid=null;L.__new=1;}
+     if(uid){L.uid=uid;}
+     L.__map=map;}
     if(!L.pid||!profiles.some(p=>p.id===L.pid)){
-      if(active!=='all'&&profiles.some(p=>p.id===active))L.pid=active;
+      if(!L.__new&&active!=='all'&&profiles.some(p=>p.id===active)&&!Object.values(L.__map||{}).includes(active))L.pid=active;
       else{
         const id='p'+Date.now();
         profiles.push({id,name:L.name?'Live · '+L.name:'Compte live'});
@@ -8320,6 +8342,7 @@ async function liveCallback(callback){
         L.pid=id;
       }
     }
+    {const map=L.__map||{};delete L.__map;delete L.__new;if(L.uid&&L.pid){map[L.uid]=L.pid;lsSet('ondes.spmap',JSON.stringify(map));}}
     if(!lsGet('ondes-svc'))setSvc('spotify');
     livePersist();
     emptyState();
@@ -8338,18 +8361,23 @@ async function obtain78(){
     if(L.refresh!==original78)return null;if(!r.ok){if(r.status!==400&&r.status!==401){liveErr='Spotify est temporairement indisponible. Réessaie plus tard.';return null}L.access=null;L.refresh=null;livePersist();liveErr='Ta session Spotify a expiré, reconnecte-toi.';return null;}
     const fresh=await r.json();if(L.refresh!==original78)return null;saveTok(fresh);return L.access;}catch(e){liveErr='Connexion à Spotify interrompue. Réessaie en ligne.';return null;}
 }
+let apiWait78=0;
 async function api(path,retry=true){
+  if(Date.now()<apiWait78)return null;
   const t=await token();if(!t)return null;
   let r;try{r=await fetch('https://api.spotify.com/v1'+path,{headers:{Authorization:'Bearer '+t}});}catch(e){return null;}
+  if(r.status===429){const s=Math.min(600,Math.max(2,parseInt(r.headers.get('Retry-After')||'5',10)||5));apiWait78=Date.now()+s*1000;return null;}
   if(r.status===204)return{empty:true};
   if(r.status===401&&retry){L.exp=0;return api(path,false);}
   if(r.status===403){liveErr="Spotify refuse l'accès : le Premium du compte qui a créé l'app a peut-être expiré, ou ce compte n'est pas autorisé dans l'app.";return null;}
   if(!r.ok)return null;
   liveErr='';try{return await r.json();}catch(e){return{empty:true};}
 }
+let pollBusy78=false,pollSeq78=0;
 async function pollNow(){
-  if(!liveUI()||!liveOn()||document.hidden||!navigator.onLine)return;
-  const j=await api('/me/player/currently-playing');
+  if(!liveUI()||!liveOn()||document.hidden||!navigator.onLine||pollBusy78)return;
+  pollBusy78=true;const seq=++pollSeq78;let j;try{j=await api('/me/player/currently-playing');}finally{pollBusy78=false;}
+  if(seq!==pollSeq78)return;
   if(!j)NP=null;
   else if(j.empty||!j.item||j.currently_playing_type!=='track')NP={idle:true};
   else{const it=j.item,im=(it.album&&it.album.images)||[];{const u0=spImg(it.album&&it.album.images),a0=((it.artists&&it.artists[0])||{}).name||'';if(u0){imgSet(IKT({tr:it.name,ar:a0}),u0);if(it.album)imgSet(IKL({al:it.album.name,ar:a0}),u0);}}NP={u:it.id,tr:it.name,ar:((it.artists&&it.artists[0])||{}).name||'',arAll:(it.artists||[]).map(a=>a.name).join(', '),al:it.album?it.album.name:'',img:(im[1]||im[0]||{}).url||'',dur:it.duration_ms,prog:j.progress_ms||0,playing:j.is_playing,at:Date.now()};}
@@ -8372,9 +8400,11 @@ async function recent78(silent){
     const k=listenKey(r),a=idx.get(k)||[];
     if(a.some(t1=>t1<0?Math.abs(r.t+t1)<1500:(Math.abs(r.t-t1)<90000||Math.abs(Math.abs(r.t-t1)-r.ms)<30000)))continue;
     a.push(-r.t);idx.set(k,a);base.push(r);added++;}
-  if(added){await saveProfile(L.pid);
+  /* v102 : Spotify ne rend que les 50 derniers sons : si le plus ancien est plus récent que ta dernière écoute connue, il manque peut-être des écoutes */
+  {const ts=j.items.map(x=>Date.parse(x.played_at)).filter(Number.isFinite);if(ts.length>=50){const oldest=Math.min(...ts);let prev=0;for(const r of base)if(r.t<oldest-60000&&r.t>prev)prev=r.t;if(prev&&oldest-prev>45*6e4)lsSet('ondes.gap',JSON.stringify({a:prev,b:oldest}));}}
+  if(added){if(!(await saveProfile(L.pid)))toast('Écoutes reçues mais pas enregistrées : stockage plein ?',6000);
     if(!isDemo&&(active==='all'||active===L.pid)){build();F=filt();
-      setTimeout(achCheck,800);if($('#app').hidden){showApp();}else{const calm=$('#story').hidden&&$('#sheet').hidden&&!stack.length&&scrollY<120;if(calm)renderView();else renderNow();}}
+      setTimeout(achCheck,800);if($('#app').hidden){showApp();}else{const calm=$('#story').hidden&&$('#sheet').hidden&&$('#srch').hidden&&!/^(sIn|srchIn)$/.test((document.activeElement||{}).id||'')&&!stack.length&&scrollY<120;if(calm)renderView();else renderNow();}}
     if(!silent)toast(`+${added} écoute${added>1?'s':''} synchronisée${added>1?'s':''}`);}
   return added;
 }
@@ -8429,21 +8459,26 @@ async function lookup(k){
   // 1) Spotify (plus précis) si le live est branché
   if(typeof liveOn==='function'&&liveOn()){
     if(t==='ar'){const j=await api('/search?type=artist&limit=5&q='+encodeURIComponent(n));const a=j&&j.artists&&j.artists.items.find(x=>sameName(x.name,n));if(a&&spImg(a.images))return spImg(a.images);}
-    else{const j=await api('/search?type=track&limit=5&q='+encodeURIComponent(`track:${n} artist:${ar}`));const x=j&&j.tracks&&(j.tracks.items.find(x=>x.artists.some(a=>sameName(a.name,ar)))||j.tracks.items[0]);if(x&&x.album&&spImg(x.album.images))return spImg(x.album.images);}
+    else if(t==='al'){const j=await api('/search?type=album&limit=8&q='+encodeURIComponent(`album:${n} artist:${ar}`));const x=j&&j.albums&&j.albums.items.find(x=>x.artists.some(a=>sameName(a.name,ar))&&sameTitle(x.name,n));if(x&&spImg(x.images))return spImg(x.images);}
+    else{const j=await api('/search?type=track&limit=8&q='+encodeURIComponent(`track:${n} artist:${ar}`));const x=j&&j.tracks&&j.tracks.items.find(x=>x.artists.some(a=>sameName(a.name,ar))&&sameTitle(x.name,n));if(x&&x.album&&spImg(x.album.images))return spImg(x.album.images);}
   }
   // 2) Deezer
   if(t==='ar'){const d=await jsonp('https://api.deezer.com/search/artist?limit=5&q='+encodeURIComponent(n));if(!d)return null;const a=(d.data||[]).find(x=>sameName(x.name,n));return a?okDz(a.picture_big||a.picture_medium):'';}
   if(t==='al'){let d=await jsonp('https://api.deezer.com/search/album?limit=5&q='+encodeURIComponent(`artist:"${ar}" album:"${n}"`));if(!d)return null;
-    let x=(d.data||[])[0];if(!x){d=await jsonp('https://api.deezer.com/search/album?limit=5&q='+encodeURIComponent(n+' '+ar));x=d&&(d.data||[]).find(y=>y.artist&&sameName(y.artist.name,ar));}
+    const okA=y=>y&&y.artist&&sameName(y.artist.name,ar)&&sameTitle(y.title,n);
+    let x=(d.data||[]).find(okA);if(!x){d=await jsonp('https://api.deezer.com/search/album?limit=8&q='+encodeURIComponent(n+' '+ar));x=d&&(d.data||[]).find(okA);}
     return x?okDz(x.cover_big||x.cover_medium):'';}
   let d=await jsonp('https://api.deezer.com/search?limit=5&q='+encodeURIComponent(`artist:"${ar}" track:"${n}"`));if(!d)return null;
-  let x=(d.data||[])[0];if(!x){d=await jsonp('https://api.deezer.com/search?limit=5&q='+encodeURIComponent(n+' '+ar));x=d&&(d.data||[]).find(y=>y.artist&&sameName(y.artist.name,ar));}
+  const okT=y=>y&&y.artist&&sameName(y.artist.name,ar)&&sameTitle(y.title,n);
+  let x=(d.data||[]).find(okT);if(!x){d=await jsonp('https://api.deezer.com/search?limit=8&q='+encodeURIComponent(n+' '+ar));x=d&&(d.data||[]).find(okT);}
   return x&&x.album?okDz(x.album.cover_big||x.album.cover_medium):'';
 }
+/* v102 : même titre, aux mentions près (feat, remaster, version...) */
+function sameTitle(a,b){const c=v=>nz(trBase(String(v||'')).replace(/\s*[-–(\[].*?(remaster|version|edit|mix|live|deluxe|bonus|explicit|mono|stereo|anniversary|edition).*$/i,''));const x=c(a),y=c(b);return !!x&&!!y&&(x===y||x.includes(y)||y.includes(x));}
 function imgPump(){while(imgRun<3&&IMGQ.length){const k=IMGQ.shift();imgRun++;
-  lookup(k).then(u=>{if(u!=null){IMG.set(k,u||'');imgSave();}IMGP.delete(k);if(u)document.querySelectorAll(`[data-ik="${CSS.escape(k)}"]`).forEach(el=>imgApply2(el,u));})
+  lookup(k).then(u=>{if(u!=null){IMG.set(k,u||'');imgSave();META.miss=META.miss||{};if(u)delete META.miss[k];else META.miss[k]=Date.now();metaSave();}IMGP.delete(k);if(u)document.querySelectorAll(`[data-ik="${CSS.escape(k)}"]`).forEach(el=>imgApply2(el,u));})
   .catch(()=>IMGP.delete(k)).finally(()=>{imgRun--;setTimeout(imgPump,120);});}}
-function imgWant(el){const k=el.dataset.ik;if(IMG.has(k)){imgApply2(el,IMG.get(k));return;}if(!IMGP.has(k)){IMGP.add(k);IMGQ.push(k);imgPump();}}
+function imgWant(el){const k=el.dataset.ik;if(IMG.has(k)){const v=IMG.get(k);imgApply2(el,v);if(v||(META.miss&&META.miss[k]>Date.now()-7*D)||IMGP.has(k)||isDemo)return;}if(!IMGP.has(k)){IMGP.add(k);IMGQ.push(k);imgPump();}}
 const imgIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){imgIO.unobserve(e.target);imgWant(e.target);}},{rootMargin:'300px'}):null;
 function hydrate(){if(INFRAME||isDemo)return;document.querySelectorAll('.art[data-ik]:not([data-h]),.ihero[data-ik]:not([data-h])').forEach(el=>{el.dataset.h='1';const k=el.dataset.ik;if(IMG.has(k)){imgApply2(el,IMG.get(k));}else if(imgIO)imgIO.observe(el);else imgWant(el);});}
 let hydT=0;new MutationObserver(()=>{if(hydT)return;hydT=requestAnimationFrame(()=>{hydT=0;hydrate();runCounters();});}).observe(document.body,{childList:true,subtree:true});
@@ -8810,7 +8845,7 @@ function seasonXP(list){if(!list.length)return{xp:0,min:0,days:0,disc:0,streak:0
   let disc=0;for(const[a,t]of firstSeen)if(t>=t0&&t<=t1)disc++;const st=streak(list).best;
   const xp=Math.round(min+25*days+15*Math.min(disc,40)+10*st);return{xp,min:Math.round(min),days,disc,streak:st};}
 function monthList(mo){return ALL.filter(r=>r.mo===mo);}
-const curMo=()=>{const d=new Date(maxT||Date.now());return d.getFullYear()*12+d.getMonth();};
+const curMo=()=>{const d=new Date(pNow());return d.getFullYear()*12+d.getMonth();};
 const moName=mo=>MONTHSL[mo%12]+' '+Math.floor(mo/12);
 function rankCard(){const mo=curMo(),S=seasonXP(monthList(mo)),R=rankOf(S.xp);
   const now=new Date(maxT||Date.now()),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),el=Math.max(1,now.getDate());
@@ -8893,7 +8928,7 @@ function rArtists(){
 const FAN_TH={ar:[25,75,150,300,500,800,1200,1800,2500],tr:[10,25,50,100,175,275,400,600,850],al:[15,40,80,150,250,400,600,900,1300]};
 function fanLv(kind,n){const th=FAN_TH[kind]||FAN_TH.ar;let t=-1;for(let i=0;i<th.length;i++)if(n>=th[i])t=i;
   const next=t<th.length-1?th[t+1]:null,base=t<0?0:th[t];return{t,n,next,need:next?next-n:0,p:next?Math.max(0,Math.min(1,(n-base)/(next-base))):1,name:t<0?'Pas encore certifié':TIERS[t][0],nextName:next?TIERS[t+1][0]:''};}
-const isEst=r=>r.src==='live'||(!r.src&&!!r.u&&!r.pf&&r.sh===null&&r.re==='trackdone');
+const isEst=r=>r.src==='live'||r.src==='estx'||(!r.src&&!!r.u&&!r.pf&&r.sh===null&&r.re==='trackdone');
 function fanCard(kind,key,recs,pl,tot,first){
   const F=fanLv(kind,pl.length),col=F.t<0?TIERS[0]:TIERS[F.t];
   const head={ar:'Ton niveau de fan',tr:'Certification du titre',al:'Certification de l’album'}[kind];
@@ -8935,7 +8970,7 @@ function pageColl(pg){
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-collk]');if(!b)return;const pg=stack[stack.length-1];if(!pg||pg.n!=='coll')return;pg.k=b.dataset.collk;renderView();e.stopPropagation();},true);
 /* v99 : ta place dans ton top, mois par mois (classement par minutes) */
 let RH_ST='',RH_BY=null,RH_RK=new Map();
-function rhRanks(kind,mo){const st=active+'|'+ALL.length+'|'+maxT;if(st!==RH_ST){RH_ST=st;RH_BY=new Map();for(const r of ALL){let a=RH_BY.get(r.mo);if(!a)RH_BY.set(r.mo,a=[]);a.push(r);}RH_RK=new Map();}
+function rhRanks(kind,mo){const st=active+'|'+DATA_GEN;if(st!==RH_ST){RH_ST=st;RH_BY=new Map();for(const r of ALL){let a=RH_BY.get(r.mo);if(!a)RH_BY.set(r.mo,a=[]);a.push(r);}RH_RK=new Map();}
   const ck=kind+mo;let m=RH_RK.get(ck);if(m)return m;m=new Map();agg(RH_BY.get(mo)||[],kind).sort((a,b)=>b.ms-a.ms).forEach((o,i)=>m.set(o.k,i+1));RH_RK.set(ck,m);return m;}
 function rankHist(kind,key){
   if(!ALL.length)return'';const end=curMo(),pts=[];
@@ -9057,7 +9092,7 @@ async function shareGo(){if(!SHARE_BLOB)return;const f=new File([SHARE_BLOB],'on
 
 /* ---------- Compteur live + synchro après chaque son ---------- */
 let npLastKey='';
-function liveTodayExtra(){return NP&&!NP.idle&&NP.playing?Math.min(NP.dur,NP.prog+Date.now()-NP.at):(NP&&!NP.idle?NP.prog:0);}
+function liveTodayExtra(){if(!NP||NP.idle)return 0;const pid=NP.svc==='am'?(window.AMS&&AMS.pid):L.pid;if(active!=='all'&&pid&&pid!==active)return 0;return NP.playing?Math.min(NP.dur,NP.prog+Date.now()-NP.at):NP.prog;}
 setInterval(()=>{const t=document.getElementById('tdayMin');if(t)t.textContent=Math.floor((todayMs()+liveTodayExtra())/6e4)+' min';},1000);
 
 /* ---------- Gestes : onglets, retour, tirer pour synchroniser ---------- */
@@ -9098,7 +9133,7 @@ setInterval(()=>{const t=document.getElementById('tdayMin');if(t)t.textContent=M
 
 /* ---------- Import en arrière-plan (gros exports sans figer) ---------- */
 function parseInWorker(texts){return new Promise(res=>{try{const code=`const PLAY=${PLAY};const plat=${plat.toString()};const norm=${norm.toString()};onmessage=e=>{const out=[];let pods=0,files=0;for(const txt of e.data){try{const arr=JSON.parse(txt);if(Array.isArray(arr)){files++;for(const x of arr){const r=norm(x);if(r==='pod')pods++;else if(r)out.push(r);}}}catch(err){}}postMessage({out,pods,files});};`;
-  const w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));w.onmessage=e=>{w.terminate();res(e.data);};w.onerror=()=>{w.terminate();res(null);};w.postMessage(texts);}catch(e){res(null);}});}
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'})),w=new Worker(url);URL.revokeObjectURL(url);const to=setTimeout(()=>{w.terminate();res(null);},120000);w.onmessage=e=>{clearTimeout(to);w.terminate();res(e.data);};w.onerror=()=>{clearTimeout(to);w.terminate();res(null);};w.postMessage(texts);}catch(e){res(null);}});}
 async function importFiles(list){
   if(!list||!list.length)return;toast('Lecture des fichiers…',60000);
   const texts=[];
@@ -9114,6 +9149,9 @@ async function importFiles(list){
   const target=pendingTarget,base=PD[target]||[];let added=0;
   const seen=new Set(base.map(playKey)),near=new Map();
   const merged=base.slice();let swapped=0;
+  /* v102 : l'ancien export donne le début à la minute près, le nouveau la fin à la seconde : on compare les fins */
+  const oldFmt=r=>!r.u&&!r.re&&r.sh===null&&!r.pf,endOf=r=>oldFmt(r)?r.t+r.ms:r.t,fzK=r=>nz(trBase(r.tr0||r.tr))+'\u0001'+nz(r.ar)+'|'+Math.round(r.ms/1000),fz=new Map();
+  for(const r of base){if(r.src==='live')continue;const k=fzK(r);let a=fz.get(k);if(!a)fz.set(k,a=[]);a.push({e:endOf(r),o:oldFmt(r)});}
   merged.forEach((r,i)=>{
     const wasLive=r.src==='live'||(!r.src&&r.u&&!r.pf&&r.sh===null&&r.re==='trackdone');
     if(!wasLive)return;
@@ -9122,6 +9160,7 @@ async function importFiles(list){
   for(const r of recs){
     const k=playKey(r);
     if(seen.has(k))continue;
+    {const fk=fzK(r),e=endOf(r),of=oldFmt(r),a=fz.get(fk);if(a&&a.some(x=>x.o!==of&&Math.abs(x.e-e)<61000)){seen.add(k);continue;}if(a)a.push({e,o:of});else fz.set(fk,[{e,o:of}]);}
     const times=near.get(listenKey(r));
     /* v99 : la synchro n'a qu'une estimation (durée du titre entier) : l'écoute exacte du fichier la remplace */
     const hit=times?times.findIndex(o=>Math.abs(o.t-r.t)<90000||Math.abs(o.t-(r.t-r.ms))<30000):-1;
@@ -10455,7 +10494,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,tone:'k-gray',t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic k-gray">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, rien n’est envoyé ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils, réglages et connexions',attr:'data-setact="clear"',danger:true,tone:'red',chev:false})}</div>
-    <p class="sver">Ondes · v101</p>`;
+    <p class="sver">Ondes · v102</p>`;
   return `<div class="settings s2">${head}<h3 class="shd">Écoute</h3>${listen}<h3 class="shd">Apparence</h3>${look}<h3 class="shd">Tes données</h3>${data}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('change',e=>{if(e.target.id!=='liveUiSw')return;const on=e.target.checked;lsSet('ondes-nolive',on?'0':'1');if(!on){NP=null;try{renderNP();}catch(err){}}else{try{pollNow();}catch(err){}}renderNow();toast(on?'Lecteur en direct affiché':'Lecteur en direct masqué');});
@@ -10631,7 +10670,7 @@ function amParse(files,PLAY){
   return{out,files:used,how,miss:out===act?actMiss:0,noArt:actRows>0&&!act.length&&!day.length};
 }
 function amParseInWorker(files){return new Promise(res=>{try{const code=`const amParse=${amParse.toString()};onmessage=e=>{let r=null;try{r=amParse(e.data,${PLAY});}catch(err){}postMessage(r);};`;
-  const w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));const to=setTimeout(()=>{w.terminate();res(null);},180000);
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'})),w=new Worker(url);URL.revokeObjectURL(url);const to=setTimeout(()=>{w.terminate();res(null);},180000);
   w.onmessage=e=>{clearTimeout(to);w.terminate();res(e.data);};w.onerror=()=>{clearTimeout(to);w.terminate();res(null);};w.postMessage(files);}catch(e){res(null);}});}
 const zipFiles78=new WeakMap();function zipFile78(f){if(!zipFiles78.has(f))zipFiles78.set(f,JSZip.loadAsync(f));return zipFiles78.get(f)}
 const AM_FILE=n=>/apple\s*music|play\s*activity|daily\s*tracks|recently\s*played|library\s*tracks/i.test(n);
@@ -10643,10 +10682,13 @@ async function amCollect(zip,out,depth){
 async function amMerge(recs,nfiles,how,miss){
   if(!pendingTarget){toast('Choisis un compte avant d\'importer');return 0;}
   const target=pendingTarget,base=PD[target]||[];let added=0;
-  const seen=new Set(base.map(playKey)),near=new Map();
-  for(const r of base){if(r.src!=='live')continue;const k=listenKey(r);let a=near.get(k);if(!a)near.set(k,a=[]);a.push(r.t);}
-  const merged=base.slice();
-  for(const r of recs){const k=playKey(r);if(seen.has(k))continue;const a=near.get(listenKey(r));if(a&&a.some(t0=>Math.abs(t0-r.t)<90000))continue;seen.add(k);merged.push({...r,src:'export'});added++;}
+  const seen=new Set(base.map(playKey));
+  /* v102 : la synchro Apple reconstitue ses heures et ses durées. L'export couvre toute sa période : il remplace ces estimations */
+  let lo=Infinity,hi=-Infinity;for(const r of recs){if(r.t<lo)lo=r.t;if(r.t>hi)hi=r.t;}
+  const exact=how==='journal détaillé',srcTag=exact?'export':'estx';let swapped=0;
+  const merged=base.filter(r=>{const drop=r.src==='live'&&r.svc==='am'&&r.t>=lo-6*36e5&&r.t<=hi+6*36e5;if(drop)swapped++;return !drop;});
+  for(const r of recs){const k=playKey(r);if(seen.has(k))continue;seen.add(k);merged.push({...r,src:srcTag});added++;}
+  merged.sort((a,b)=>a.t-b.t);
   if(pendingNew&&pendingNew.id===target){profiles.push(pendingNew);pendingNew=null;}
   PD[target]=strip(merged);const stored78=await saveProfile(target);isDemo=false;setActive(target);if(!lsGet('ondes-svc')){lsSet('ondes-svc','apple');document.documentElement.dataset.svc='apple'}build();showApp();setTimeout(achCheck,600);
   if(!stored78){toast('Statistiques visibles, mais sauvegarde impossible. Vérifie le stockage de cet appareil avant de fermer Ondes.',9000);return added}toast(added?`Apple Music : ${nf.format(added)} écoutes importées (${how})${miss?` · ${nf.format(miss)} sans artiste ignorées`:''}`:'Apple Music : tout était déjà importé',6000);
@@ -10700,8 +10742,8 @@ window.AMS={
     if(!list.length)return 0;const pid=await this.target(),base=PD[pid]||(PD[pid]=[]);
     const idx=new Map(),cut=Date.now()-4*D;for(const r of base)if(r.t>cut){const k=listenKey(r);let a=idx.get(k);if(!a)idx.set(k,a=[]);a.push(r.t);}
     let added=0;for(const r of list){const k=listenKey(r),a=idx.get(k)||[];if(a.some(t0=>Math.abs(r.t-t0)<90000))continue;a.push(r.t);idx.set(k,a);base.push(r);added++;}
-    if(added){await saveProfile(pid);if(!isDemo&&(active==='all'||active===pid)){build();F=filt();setTimeout(achCheck,800);
-      if($('#app').hidden)showApp();else{const calm=$('#story').hidden&&$('#sheet').hidden&&!stack.length&&scrollY<120;if(calm)renderView();else renderNow();}}}
+    if(added){if(!(await saveProfile(pid)))toast('Écoutes Apple reçues mais pas enregistrées : stockage plein ?',6000);if(!isDemo&&(active==='all'||active===pid)){build();F=filt();setTimeout(achCheck,800);
+      if($('#app').hidden)showApp();else{const calm=$('#story').hidden&&$('#sheet').hidden&&$('#srch').hidden&&!/^(sIn|srchIn)$/.test((document.activeElement||{}).id||'')&&!stack.length&&scrollY<120;if(calm)renderView();else renderNow();}}}
     return added;},
   /* MusicKit : la page charge le script d'Apple seulement pour la connexion */
   async kit(){
@@ -10751,7 +10793,7 @@ window.AMS={
     await this.add([{t:c.t,u:'',ms:Math.min(c.max,c.dur||c.max),tr:c.tr,ar:c.ar,al:c.al,sk:false,sh:null,pf:'iPhone',re:c.dur&&c.max>=c.dur-4000?'trackdone':'endplay',src:'live',svc:'am'}]);},
   async np(o){
     this.nat=true;this.natOk=true;
-    if(!o||o.idle||!o.title){AMNP={idle:true,svc:'am'};if(!(NP&&!NP.idle&&NP.svc!=='am'&&NP.playing))NP=AMNP;renderNow();try{renderNP();}catch(e){}return;}
+    if(!o||o.idle||!o.title){/* v102 : le son en cours est enregistré dès que la lecture s'arrête */if(this.cur)this.close().catch(()=>{});AMNP={idle:true,svc:'am'};if(!(NP&&!NP.idle&&NP.svc!=='am'&&NP.playing))NP=AMNP;renderNow();try{renderNP();}catch(e){}return;}
     const key=(o.id&&o.id!=='0'?o.id:'')+'|'+o.title+'|'+o.artist,pos=Math.max(0,+o.pos||0),dur=Math.max(1000,+o.dur||0),now=Date.now();
     if(this.cur&&(this.cur.key!==key||(pos<5000&&this.cur.max>Math.min(dur-8000,60000))))await this.close();
     if(!this.cur)this.cur={key,t:now-pos,max:pos,tr:o.title,ar:o.artist,al:o.album||'',dur};
