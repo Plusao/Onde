@@ -8867,7 +8867,7 @@ function clockSvg(hr){const mx=Math.max(1,...hr),R=120,r0=34,cx=140,cy=140;let p
 
 /* ================= Explorer : styles, combos, playlists, découvertes ================= */
 /* v104 : dictionnaires sans prototype, pour les artistes nommés « constructor », « toString »... */
-const nmap=o=>{const m=Object.create(null);if(o&&typeof o==='object')for(const k of Object.keys(o))m[k]=o[k];return m;},META_K=['dz','gen','rel','fan','miss','ta','itx','itn','ita'];
+const nmap=o=>{const m=Object.create(null);if(o&&typeof o==='object')for(const k of Object.keys(o))m[k]=o[k];return m;},META_K=['dz','gen','rel','fan','miss','ta','itz','itm','ita'];
 let META=Object.fromEntries(META_K.map(k=>[k,nmap()])),metaT=null,PLS={},EXP={run:0};
 /* v87 : artistes en feat des sons importés, via Spotify (GET /tracks), en cache */
 var FEATV=0,FEAT_RUN=false;
@@ -8888,7 +8888,7 @@ async function featSync(){
   if(done)metaSave();
   if(got){FEATV++;build();renderView();}
 }
-async function metaLoad(){try{const v=await get('meta');if(v)META={...v,...Object.fromEntries(META_K.map(k=>[k,nmap(v[k])]))};}catch(e){}}
+async function metaLoad(){try{const v=await get('meta');if(v)META={...v,...Object.fromEntries(META_K.map(k=>[k,nmap(v[k])]))};delete META.itx;delete META.itn;}catch(e){}}
 function metaSave(){clearTimeout(metaT);metaT=setTimeout(()=>put('meta',META),1500);}
 const GFR={'Rap/Hip Hop':'Rap / Hip-hop','Electro':'Électro','Alternative':'Alternatif','Latin Music':'Latino','African Music':'Afro','Films/Games':'BO films & jeux','Classical':'Classique','Asian Music':'Musique asiatique','Kids':'Enfants','Indie Pop':'Pop indé','Soul & Funk':'Soul & Funk','Dance':'Dance','Reggae':'Reggae'};
 const gname=g=>{g=GFR[g]||g;return g.charAt(0).toUpperCase()+g.slice(1);};
@@ -9192,7 +9192,7 @@ function rankHist(kind,key){
    On passe donc par le code-barres de l'album (Deezer) puis par ListenBrainz pour trouver la page exacte. */
 const IOSDEV=/iPhone|iPod|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const amKey=(k,n,ar)=>k+':'+n+'\u0001'+(k==='ar'?'':ar||'');
-const amKnown=(k,n,ar)=>{const C=META.itx||(META.itx=nmap()),v=C[amKey(k,n,ar)];return typeof v==='string'&&v?v:'';};
+const amKnown=(k,n,ar)=>{const C=META.itz||(META.itz=nmap()),v=C[amKey(k,n,ar)];return typeof v==='string'&&v?v:'';};
 function amUrl(k,n,ar,al){return amKnown(k,n,ar)||amFind(k==='ar'?n:n+' '+(ar||''))+'#o='+encodeURIComponent(JSON.stringify([k,n,ar||'',al||'']));}
 const arParts=s=>String(s||'').split(/\s*(?:,|&|\+|\/|\sx\s|\set\s|\sand\s|\sfeat\.?\s|\sft\.?\s)\s*/i).map(nk).filter(Boolean);
 const arHit=(a,b)=>{if(nk(String(a||''))===nk(String(b||'')))return true;const A=arParts(a),B=new Set(arParts(b));return A.some(x=>B.has(x));};
@@ -9200,8 +9200,14 @@ const amClean=u=>{if(typeof u!=='string'||!/^https:\/\/(music|itunes)\.apple\.co
 const ITL=new Map(),itLook=q=>{let p=ITL.get(q);if(!p){p=jsonp('https://itunes.apple.com/lookup?country=fr&'+q,true).then(j=>{const r=j&&Array.isArray(j.results)?j.results.filter(o=>o&&typeof o==='object'):null;if(!r)ITL.delete(q);else for(const o of r)amArt(o);return r;});ITL.set(q,p);}return p;};
 function amArt(o){const u=amClean(o.artistViewUrl||o.artistLinkUrl);if(u&&o.artistName&&!/^various|^artistes? divers|^multi/i.test(o.artistName))(META.ita||(META.ita=nmap()))[nk(o.artistName)]=u;}
 const amArtUrl=ar=>{const M=META.ita;if(!M)return'';const v=M[nk(ar)]||'';return typeof v==='string'?v:'';};
-function amPick(R,n,ar,hint){const L=(R||[]).filter(o=>o.kind==='song'&&arHit(o.artistName,ar)&&o.trackViewUrl),t=nz(trBase(n));
-  return L.find(o=>nz(trBase(o.trackName||''))===t)||L.find(o=>sameTitle(o.trackName,n))||(hint&&hint.dur?L.find(o=>o.trackNumber===hint.pos&&Math.abs(o.trackTimeMillis-hint.dur*1000)<2000):null)||null;}
+/* v107 : un même album existe en plusieurs éditions chez Apple et certaines sont grisées en France. On ne garde que les sons écoutables (isStreamable),
+   d'abord sur ton album, puis la version d'origine plutôt que la censurée */
+const amOn=o=>o&&o.isStreamable!==false;
+function amPick(R,n,ar,hint,al){const L=(R||[]).filter(o=>o.kind==='song'&&amOn(o)&&arHit(o.artistName,ar)&&o.trackViewUrl),t=nz(trBase(n)),A=al?nz(trBase(al).replace(AL_SUF,'')):'';
+  const sc=o=>(A&&nz(trBase(o.collectionName||'').replace(AL_SUF,''))===A?0:A&&sameTitle(o.collectionName,al)?1:2)*2+(o.trackExplicitness==='cleaned'?1:0),best=l=>l.length?l.reduce((a,b)=>sc(b)<sc(a)?b:a):null;
+  return best(L.filter(o=>nz(trBase(o.trackName||''))===t))||best(L.filter(o=>sameTitle(o.trackName,n)))||(hint&&hint.dur?best(L.filter(o=>o.trackNumber===hint.pos&&Math.abs(o.trackTimeMillis-hint.dur*1000)<2000)):null);}
+/* l'édition d'un album qui a le plus de sons écoutables */
+function amColl(R,ok){let b=null,m=0;for(const c of R||[]){if(c.wrapperType!=='collection'||!c.collectionViewUrl||(ok&&!ok(c)))continue;const k=R.filter(o=>o.kind==='song'&&o.collectionId===c.collectionId&&amOn(o)).length;if(k>m){m=k;b=c;}}return b;}
 async function dzList(path,q,ok){let d=await jsonp('https://api.deezer.com/'+path+'?limit=10&q='+encodeURIComponent(q[0]));if(!d)return null;let L=(d.data||[]).filter(ok);if(!L.length){d=await jsonp('https://api.deezer.com/'+path+'?limit=10&q='+encodeURIComponent(q[1]));if(!d)return null;L=(d.data||[]).filter(ok);}return L;}
 const dzAlb=id=>jsonp('https://api.deezer.com/album/'+id);
 async function amByAlbum(id,want){const a=await dzAlb(id);if(!a)return{net:true};const upc=/^\d{8,14}$/.test(a.upc||'')?a.upc:'';if(!upc)return{};let R=await itLook('upc='+upc+'&entity=song&limit=200');if(!R)return{net:true};return{R,a};}
@@ -9210,12 +9216,14 @@ async function amTrack(n,ar,al){let net=false;
   if(!T)net=true;else{const t0=nz(trBase(n)),sc=y=>(nz(trBase(y.title))===t0?0:2)+(al&&sameTitle(y.album.title||'',al)?0:1);const seen=new Set();
     for(const y of T.sort((a,b)=>sc(a)-sc(b))){if(seen.has(y.album.id))continue;seen.add(y.album.id);if(seen.size>4)break;
       const r=await amByAlbum(y.album.id);if(r.net){net=true;continue;}if(!r.R)continue;
-      const pos=r.a.tracks&&Array.isArray(r.a.tracks.data)?r.a.tracks.data.findIndex(z=>z.id===y.id)+1:0,o=amPick(r.R,n,ar,{dur:y.duration,pos});if(o)return{o};}}
+      const pos=r.a.tracks&&Array.isArray(r.a.tracks.data)?r.a.tracks.data.findIndex(z=>z.id===y.id)+1:0,o=amPick(r.R,n,ar,{dur:y.duration,pos},al);if(o)return{o};}}
   for(const rel of al?[al,'']:['']){try{const q=await fetch('https://labs.api.listenbrainz.org/apple-music-id-from-metadata/json?'+new URLSearchParams({artist_name:ar,release_name:rel,track_name:n})),j=q.ok?await q.json():null;if(!j){net=true;break;}
     const ids=(Array.isArray(j)?j:[]).flatMap(x=>x&&Array.isArray(x.apple_music_track_ids)?x.apple_music_track_ids:[]).map(String).filter(x=>/^\d+$/.test(x)).slice(0,8);
-    if(ids.length){const R=await itLook('id='+ids.join(','));if(!R){net=true;break;}const o=amPick(R,n,ar);if(o)return{o};}}catch(e){net=true;break;}}
+    if(ids.length){const R=await itLook('id='+ids.join(','));if(!R){net=true;break;}const o=amPick(R,n,ar,null,al);if(o)return{o};}}catch(e){net=true;break;}}
   if(!amArtUrl(ar)){const r=await amArtist(ar);if(r.net)net=true;}
-  const id=/\/(\d+)$/.exec(amArtUrl(ar));if(id){const R=await itLook('id='+id[1]+'&entity=song&limit=200');if(!R)net=true;else{const o=amPick(R,n,ar);if(o)return{o};}}
+  const id=/\/(\d+)$/.exec(amArtUrl(ar));if(id){const R=await itLook('id='+id[1]+'&entity=song&limit=200');if(!R)net=true;else{const o=amPick(R,n,ar,null,al);if(o)return{o};}
+    /* dernier essai : les autres éditions du même album sur la page de l'artiste */
+    if(al){const Q=await itLook('id='+id[1]+'&entity=album&limit=200');if(!Q)net=true;else{const ids=Q.filter(c=>c.wrapperType==='collection'&&sameTitle(c.collectionName,al)).map(c=>c.collectionId).slice(0,5);if(ids.length){const S=await itLook('id='+ids.join(',')+'&entity=song&limit=200');if(!S)net=true;else{const o=amPick(S,n,ar,null,al);if(o)return{o};}}}}}
   return{net};}
 async function amArtist(n){let u=amArtUrl(n);if(u)return{u};
   const A=await dzList('search/artist',[n,n],y=>y&&sameName(y.name,n));if(!A)return{net:true};if(!A.length)return{};
@@ -9225,20 +9233,20 @@ async function amArtist(n){let u=amArtUrl(n);if(u)return{u};
   return{net};}
 async function amAlbum(n,ar){let net=false;
   const L=await dzList('search/album',[`artist:"${ar}" album:"${n}"`,n+' '+ar],y=>y&&y.artist&&(arHit(y.artist.name,ar)||sameName(y.artist.name,ar))&&sameTitle(y.title,n));if(!L)net=true;
-  else{const t0=nz(trBase(n));L.sort((a,b)=>(nz(trBase(a.title))===t0?0:1)-(nz(trBase(b.title))===t0?0:1));for(const y of L.slice(0,3)){const r=await amByAlbum(y.id);if(r.net)net=true;const o=(r.R||[]).find(x=>x.wrapperType==='collection'&&x.collectionViewUrl);if(o)return{u:amClean(o.collectionViewUrl).replace(/\?.*/,'')};}}
-  const id=/\/(\d+)$/.exec(amArtUrl(ar));if(id){const R=await itLook('id='+id[1]+'&entity=album&limit=200');if(!R)net=true;else{const o=R.find(x=>x.wrapperType==='collection'&&sameTitle(x.collectionName,n));if(o)return{u:amClean(o.collectionViewUrl).replace(/\?.*/,'')};}}
+  else{const t0=nz(trBase(n));L.sort((a,b)=>(nz(trBase(a.title))===t0?0:1)-(nz(trBase(b.title))===t0?0:1));for(const y of L.slice(0,3)){const r=await amByAlbum(y.id);if(r.net)net=true;const o=amColl(r.R);if(o)return{u:amClean(o.collectionViewUrl).replace(/\?.*/,'')};}}
+  const id=/\/(\d+)$/.exec(amArtUrl(ar));if(id){const R=await itLook('id='+id[1]+'&entity=album&limit=200');if(!R)net=true;else{const ids=R.filter(x=>x.wrapperType==='collection'&&sameTitle(x.collectionName,n)).map(c=>c.collectionId).slice(0,5);if(ids.length){const S=await itLook('id='+ids.join(',')+'&entity=song&limit=200');if(!S)net=true;else{const o=amColl(S);if(o)return{u:amClean(o.collectionViewUrl).replace(/\?.*/,'')};}}}}
   return{net};}
 const AMP=new Map();
 /* renvoie l'adresse exacte, ou '' si Apple Music n'a pas ce son */
 function amGet(k,n,ar,al){const key=amKey(k,n,ar),c=amKnown(k,n,ar);if(c)return Promise.resolve(c);if(AMP.has(key))return AMP.get(key);
   const p=(async()=>{const r=k==='ar'?await amArtist(n):k==='al'?await amAlbum(n,ar):await amTrack(n,ar,al),u=r.o?amClean(r.o.trackViewUrl):r.u||'';
-    if(u){META.itx[key]=u;metaSave();document.querySelectorAll('a[href^="https://music.apple.com/"]').forEach(a=>{const o=amWant(a);if(o&&amKey(o[0],o[1],o[2])===key)a.href=u;});}
-    else if(!r.net){(META.itn||(META.itn=nmap()))[key]=Date.now();metaSave();}
+    if(u){META.itz[key]=u;metaSave();document.querySelectorAll('a[href^="https://music.apple.com/"]').forEach(a=>{const o=amWant(a);if(o&&amKey(o[0],o[1],o[2])===key)a.href=u;});}
+    else if(!r.net){(META.itm||(META.itm=nmap()))[key]=Date.now();metaSave();}
     return u||(r.net?null:'');})().catch(()=>null).finally(()=>AMP.delete(key));AMP.set(key,p);return p;}
 function amWant(a){const h=a.getAttribute('href')||'',i=h.indexOf('#o=');if(i<0)return null;try{const o=JSON.parse(decodeURIComponent(h.slice(i+3)));return Array.isArray(o)&&/^(tr|ar|al)$/.test(o[0])&&typeof o[1]==='string'?o.map(String):null;}catch(e){return null;}}
 /* fiche ouverte : l'adresse exacte est cherchée tout de suite, elle est prête quand tu appuies */
 function amExact(k,n,ar,al){const key=amKey(k,n,ar);
-  if(!amKnown(k,n,ar)&&!INFRAME&&!isDemo&&navigator.onLine&&!(META.itn&&META.itn[key]>Date.now()-3*D))setTimeout(()=>{const t=stack[stack.length-1];if(t&&t.n==='item')amGet(k,n,ar,al);},350);
+  if(!amKnown(k,n,ar)&&!INFRAME&&!isDemo&&navigator.onLine&&!(META.itm&&META.itm[key]>Date.now()-3*D))setTimeout(()=>{const t=stack[stack.length-1];if(t&&t.n==='item')amGet(k,n,ar,al);},350);
   return amUrl(k,n,ar,al);}
 /* l'adresse arrive après l'appui : on ouvre l'appli directement */
 function amOpen(u){const nat=(()=>{try{return AMS.native();}catch(e){return false;}})();location.href=nat?u:u.replace(/^https:/,'music:');setTimeout(()=>{if(!document.hidden)toast('C’est prêt, appuie encore une fois');},1800);}
@@ -10780,7 +10788,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,tone:'k-gray',t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic k-gray">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, Ondes n’envoie rien ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils, réglages et connexions',attr:'data-setact="clear"',danger:true,tone:'red',chev:false})}</div>
-    <p class="sver">Ondes · v106</p>`;
+    <p class="sver">Ondes · v107</p>`;
   return `<div class="settings s2">${head}<h3 class="shd">Écoute</h3>${listen}<h3 class="shd">Apparence</h3>${look}<h3 class="shd">Tes données</h3>${data}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('change',e=>{if(e.target.id!=='liveUiSw')return;const on=e.target.checked;lsSet('ondes-nolive',on?'0':'1');if(!on){NP=null;try{renderNP();}catch(err){}}else{NP=amNow();try{pollNow();}catch(err){}AMS.lbNow();}renderNow();toast(on?'Lecteur en direct affiché':'Lecteur en direct masqué');});
