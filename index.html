@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#120b1c">
 <script>(function(){var p='dark';try{p=localStorage.getItem('ondes-theme')||'dark'}catch(e){}
 var ic='trait',nl='1';try{ic=localStorage.getItem('ondes-icons')||'trait';nl=localStorage.getItem('ondes-navlabels')||'1'}catch(e){}document.documentElement.dataset.icons=ic;document.documentElement.dataset.navlabels=nl;
+try{document.documentElement.dataset.glass=localStorage.getItem('ondes-glass')==='0'?'off':'on'}catch(e){}
 var t=p==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;var SK={dark:'dark',light:'light',ocean:'dark',contrast:'dark',neon:'dark',couchant:'dark',jungle:'dark',minuit:'dark',peche:'light',menthe:'light'};var b=SK[t]||'dark';document.documentElement.dataset.theme=b;if(t!==b)document.documentElement.dataset.skin=t;
 document.querySelector('meta[name=theme-color]').content=b==='light'?'#e7edf8':'#120b1c';
 /* v112 : depuis iOS 26, l'iPhone floute les ~100 premiers points d'une app ajoutée à l'écran d'accueil avec l'ancienne barre d'état. On descend le contenu du haut juste sous ce flou. */
@@ -1301,19 +1302,12 @@ button.ladder{width:100%;text-align:left;color:inherit}
 .bilan-link strong,.bilan-link small{display:block}
 .bilan-link small{color:var(--mut);margin-top:3px;font-size:12px}
 .bilan-link svg{width:16px;height:16px;color:var(--mut);flex:none}
-.bilan-home{padding:0 14px;margin:12px 0 16px}
 .bilan{display:grid;gap:12px}
 .bilan .card{margin:0}
 .bilan-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:4px}
 .bilan-nav strong{font-size:clamp(12px,3.8vw,15px)}
 .bilan-nav button{font-size:23px;background:var(--fill);border-radius:14px;min-height:44px;text-align:center}
 .bilan-nav button:disabled{opacity:.32;cursor:default}
-.bilan .bilan-feature{border-left:3px solid var(--bilan-tone,#ff8ec0);padding:16px;background:linear-gradient(130deg,color-mix(in srgb,var(--bilan-tone) 15%,#20152b),#20152b 72%)!important}
-.bilan-pink{--bilan-tone:#ff8ec0}
-.bilan-mint{--bilan-tone:#85eed7}
-.bilan-gold{--bilan-tone:#ffd78a}
-.bilan-feature h2{font-size:clamp(22px,6.6vw,32px);line-height:1.13;margin:6px 0;overflow-wrap:anywhere}
-.bilan-feature p{font-size:14px;line-height:1.42}
 .bilan-submit{width:100%;margin-top:8px;text-align:center;min-height:44px}
 .bilan-share-actions{display:flex;flex-wrap:wrap;gap:8px}
 .bilan-share-actions .btn{flex:1 1 144px;min-height:44px;text-align:center}
@@ -1322,21 +1316,8 @@ button.ladder{width:100%;text-align:left;color:inherit}
 .bilan-form{display:grid;gap:12px}
 .bilan-form fieldset{margin:0;padding:0;border:0;min-width:0}
 .bilan-form legend,.bilan-form>label{font-weight:750;margin-bottom:6px}
-.bilan-fields,.bilan-compare-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.bilan-fields label,.bilan-compare-stats div{display:grid;gap:5px;min-width:0}
-.bilan-fields label,.bilan-compare-stats small{font-size:12px;color:var(--mut)}
-.bilan-fields input,.bilan-form textarea,.bilan-copy{min-width:0;width:100%;background:#15101e;color:var(--tx);border:1px solid var(--sep);border-radius:10px;padding:8px;font:inherit;color-scheme:dark;min-height:44px}
-.bilan-compare-stats strong{font-size:19px}
-.bilan-compare-stats span{font-size:13px;overflow-wrap:anywhere}
-.bilan-result,.bilan-error{margin-top:10px!important}
+.bilan-form textarea,.bilan-copy{min-width:0;width:100%;background:var(--fill2);color:var(--tx);border:1px solid var(--sep);border-radius:10px;padding:8px;font:inherit;color-scheme:dark;min-height:44px}
 .bilan-error{color:#ffb1ca;padding:8px 0}
-.bilan-result p,.bilan-result li{font-size:14px;margin:4px 0;overflow-wrap:anywhere}
-.bilan-result p strong{display:block}
-.bilan-result progress{display:block;width:100%;margin:5px 0 12px;accent-color:#85eed7}
-.bilan-result label{display:block;font-size:14px}
-.bilan-result label b{float:right}
-.bilan-result ul{padding-inline-start:20px;margin-block:8px 16px}
-.bilan-result h3:not(:first-child){margin-top:15px}
 .bilan :focus-visible,.bilan-link:focus-visible{outline:2px solid #ffc2de;outline-offset:2px}
 
 /* ===== v53 : verre plus fluide ===== */
@@ -1455,8 +1436,6 @@ html[data-theme=light] .ladder:active{background:rgba(31,41,76,0.054)}
 html[data-theme=light] .msb{background:rgba(31,41,76,0.09)}
 html[data-theme=light] .obsbar{background:rgba(31,41,76,0.072)}
 html[data-theme=light] .bdr input{border:1px solid rgba(31,41,76,0.126);background:rgba(31,41,76,0.054);color:var(--tx)}
-html[data-theme=light] .bilan .bilan-feature{background:linear-gradient(130deg,color-mix(in srgb,var(--bilan-tone) 15%,#e7dfef),#e7dfef 72%)!important}
-html[data-theme=light] .bilan-fields input,html[data-theme=light] .bilan-form textarea,html[data-theme=light] .bilan-copy{background:#eae6f2}
 html[data-theme=light] .top .icon,html[data-theme=light] .top .pill,html[data-theme=light] .phead .icon{background:rgba(255,255,255,0.616)}
 html[data-theme=light],html[data-theme=light] body{background:radial-gradient(120% 55% at 0% 0%,#dfeef6,transparent 60%),radial-gradient(120% 70% at 100% 35%,#ece6f7,transparent 65%),#e7edf8;background-attachment:fixed}
 html[data-theme=light] .bc,html[data-theme=light] .card,html[data-theme=light] .stk,html[data-theme=light] .miss,html[data-theme=light] .ach,html[data-theme=light] .dcard,html[data-theme=light] .combo,html[data-theme=light] .favc,html[data-theme=light] .rankc,html[data-theme=light] .now{box-shadow:0 6px 22px rgba(40,50,90,.07)!important;border-color:rgba(255,255,255,.9)!important}
@@ -1741,10 +1720,6 @@ html[data-theme=light] .miss .when{color:#c2185b}
 html[data-theme=light] .btn:not(.ghost){color:#fff!important}
 
 /* v61 : barres de progression dessinées par l'app (Safari et clair/sombre) */
-.bilan-result progress{-webkit-appearance:none;appearance:none;height:7px;border:0;border-radius:4px;overflow:hidden;background:var(--fill2)}
-.bilan-result progress::-webkit-progress-bar{background:var(--fill2);border-radius:4px}
-.bilan-result progress::-webkit-progress-value{background:linear-gradient(90deg,#85eed7,#7fb8ff);border-radius:4px}
-.bilan-result progress::-moz-progress-bar{background:linear-gradient(90deg,#85eed7,#7fb8ff);border-radius:4px}
 /* Connexion Ondes */
 body:not(.has) #top{
   position:absolute;
@@ -3124,6 +3099,87 @@ html[data-theme=light] .rankc .lbl{filter:none;color:var(--mut)!important}
 .plst li{counter-increment:p;display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;font-size:15px;line-height:1.35;color:var(--tx)}
 .plst li::before{content:counter(p);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--fill2,rgba(255,255,255,.1));font-weight:750;font-size:14px;color:var(--tx)}
 .plgo{display:block;width:100%;padding:13px!important;margin-top:8px;text-decoration:none;text-align:center;box-sizing:border-box}
+/* v113 : bilans en images */
+.bpic,.btile{position:relative;display:block;overflow:hidden;border-radius:22px;text-align:left;min-width:0;background:var(--card);transition:transform .18s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}
+:is(.bpic,.btile,.bface,.bslot):is(button):active{transform:scale(.975)}
+.art.bfull{position:absolute;inset:0;width:100%;height:100%;border-radius:0}.art.bfull span{display:none}
+.bpic::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 22%,rgba(0,0,0,.5) 58%,rgba(0,0,0,.86))}
+.btx{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;display:grid;gap:2px;color:#fff;min-width:0}.bpic .btx{text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.btx small{font-size:13px;font-weight:650;color:rgba(255,255,255,.86);display:flex;align-items:center;gap:6px}
+.btx strong{font-size:19px;font-weight:800;line-height:1.16;letter-spacing:-.02em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.btx>span{font-size:13.5px;font-weight:550;color:rgba(255,255,255,.88);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bhero{width:100%;height:clamp(230px,68vw,320px)}.bhero .btx{left:18px;right:18px;bottom:17px}.bhero .btx strong{font-size:30px;line-height:1.08}.bhero .btx>span{font-size:15px}
+.bhero.bsame{height:clamp(200px,54vw,260px)}
+.bduo,.bvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bduo>:only-child{grid-column:1/-1}
+.btile{height:212px;width:100%}.bvs>.bpic{height:236px;width:100%}
+.brank{background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--t) 24%,transparent),transparent 62%),var(--card);display:grid;justify-items:center;align-content:start;padding-top:14px}
+.brank .btx{color:var(--tx)}.brank .btx small,.brank .btx>span{color:var(--mut)}
+.bilan h3{margin:12px 2px 0;font-size:18px}
+.bilan-nav>div{display:grid;gap:1px;min-width:0}.bilan-nav small{font-size:13px;color:var(--mut)}
+.bfaces{display:grid;gap:14px 10px}.bfaces.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.bfaces.n4{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px}
+.bface{display:grid;justify-items:center;align-content:start;gap:2px;min-width:0;text-align:center;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.bface .art{margin-bottom:5px}.bface b{width:100%;font-size:13px;font-weight:650;line-height:1.2;color:var(--tx);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
+.bface small{font-size:12px;color:var(--mut);white-space:nowrap}.bface.re .art{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #57d9a3}.bface.re small{color:#57d9a3;font-weight:700}
+.bpic[data-kind=ar] .aimg{object-position:50% 25%}.bface.bup small{color:#57d9a3;font-weight:700}.bface.bdn small{color:#ff9a8a;font-weight:700}
+.bout .art{filter:grayscale(1);opacity:.6}
+.bilan-out{display:grid;gap:12px}.bcompare .chips{padding:0;max-width:none;width:100%;gap:6px}.bcompare .chip{padding:7px 12px;flex:1 0 auto;text-align:center}
+.bdot{width:8px;height:8px;border-radius:50%;background:#a9a4b6;flex:none;display:inline-block}.pb .bdot{background:var(--acc)}
+.bleg{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut);padding:0 4px}.bleg span{display:flex;align-items:center;gap:6px}
+.bcmp{display:grid;gap:16px}.bcl{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}.bcl b{font-size:15px;font-weight:700}
+.bcl em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mut);background:var(--fill2);border-radius:99px;padding:3px 9px}.bcl em.bup{color:#57d9a3}.bcl em.bdn{color:#ff9a8a}
+.bcb{display:grid;grid-template-columns:1fr 84px;align-items:center;gap:10px}.bcb+.bcb{margin-top:5px}.bcb span{height:8px;border-radius:9px;background:var(--fill2);overflow:hidden}.bcb i{display:block;height:100%;border-radius:9px;background:#a9a4b6}.bcb.pb i{background:var(--acc)}
+.bcb b{text-align:right;font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}.bcb.pb b{color:var(--tx);font-weight:750}
+.bdates fieldset{display:grid;grid-template-columns:62px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}.bdates legend{float:left;margin:0;padding:0;display:flex;align-items:center;gap:7px;font-size:14px}.bdates em{font-style:normal;font-size:13px;color:var(--mut)}
+.bdate{position:relative;display:grid;place-items:center;height:44px;min-width:0;overflow:hidden;border-radius:13px;background:var(--fill2);font-size:14px;font-weight:650;white-space:nowrap}
+.bdate input{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none}.bdate:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.bgoal{display:grid;justify-items:center;text-align:center;gap:4px;padding:22px 16px 18px}.bgoal h2{margin:12px 0 0;font-size:24px}.bgoal p{margin:0;font-size:14px}.bgoal>.btn{width:100%;margin-top:14px;min-height:44px}
+.bslots{display:flex;justify-content:center;align-items:center}.bslot{position:relative;width:84px;border-radius:50%;flex:none;transition:transform .18s cubic-bezier(.2,.8,.2,1)}.bslot.s0{width:116px;z-index:1;margin:0 -12px}.bslot .art{box-shadow:0 0 0 4px var(--card)}
+.bslot.no{aspect-ratio:1;display:grid;place-items:center;background:var(--card);border:2px dashed color-mix(in srgb,var(--mut) 55%,transparent);color:var(--mut)}.bslot.no svg{width:26px;height:26px}
+.bre{position:absolute;right:2px;bottom:2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#57d9a3;color:#06281a;box-shadow:0 0 0 3px var(--card)}.bre svg{width:16px;height:16px}
+.bsteps{width:100%;margin-top:14px;display:grid;gap:2px;text-align:left}.bstep{display:flex;align-items:center;gap:11px;min-height:42px;font-size:15px}.bstep>i{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid color-mix(in srgb,var(--mut) 60%,transparent);color:#06281a}.bstep>i svg{width:15px;height:15px}
+.bstep.on>i{background:#57d9a3;border-color:#57d9a3}.bstep span{flex:1;min-width:0}.bstep b{color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums}.bstep.on b{color:#57d9a3}
+.bstack{display:flex;justify-content:center}.bstack .art{width:62px;box-shadow:0 0 0 3px var(--card)}.bstack .art+.art{margin-left:-14px}
+html[data-theme=light] :is(.bcl em.bup,.bface.re small,.bface.bup small,.bstep.on b){color:#0b7a4b}html[data-theme=light] :is(.bcl em.bdn,.bface.bdn small){color:#b3341f}
+html[data-skin=contrast] :is(.bpic,.btile,.bdate){outline:1px solid #bbb;outline-offset:-1px}
+html[data-theme=light]:not([data-skin]) :is(.pb .bdot,.bcb.pb i){background:var(--acc2)}
+.bchal>.note{margin:6px 2px 0}
+@media(max-width:420px){.bcompare .chips{gap:5px}.bcompare .chip{padding:7px 9px;font-size:13.5px;text-align:center}}
+@media(max-width:350px){.bcompare .chips{gap:4px}.bcompare .chip{padding:7px 6px;font-size:12.5px}.bfaces.n5{gap:12px 7px}.bface b{font-size:12px}.bhero .btx strong{font-size:26px}.bdates fieldset{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.bdates legend{grid-column:1/-1}.btx{left:13px;right:13px}}
+@media(orientation:landscape) and (max-height:500px){.bhero{height:240px}.bfaces.n5{max-width:560px}.bfaces.n4{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* v113 : fiches opaques et à la couleur du thème : en clair on lisait la page de derrière à travers, et elles restaient violettes dans Couchant, Jungle, Néon... */
+html[data-theme]:not([data-skin=ocean]):not([data-skin=contrast]) .asheet{background:linear-gradient(var(--bg),var(--bg))}
+/* barres des graphiques à la couleur du thème */
+html[data-skin] .b:not(.mx):not(.sel)>i{background:color-mix(in srgb,var(--acc) 32%,var(--card2))}
+/* v113 : pas de cadre autour des deux grandes images de l'accueil (il coupait le texte en clair et en contraste) */
+html[data-theme] body .bc.tilecard{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
+/* v113 : sans liquid glass. Surfaces pleines, aucun flou, aucun reflet */
+html[data-glass=off]{--flat:var(--card2);--flatsel:var(--acc2);--flaton:#25061a}
+html[data-glass=off][data-theme=light]{--flat:var(--card);--flaton:#fff}
+html[data-glass=off][data-skin]{--flatsel:var(--acc);--flaton:var(--onacc)}
+html[data-glass=off] :is(*,*::before,*::after){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-glass=off] :is(*)::before,html[data-glass=off] :is(*)::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-glass=off][data-glass=off] body :is(#nav,#navSrch){background:var(--flat)!important;border:1px solid var(--sep)!important;box-shadow:0 6px 18px rgba(0,0,0,.26)!important}
+html[data-glass=off][data-glass=off] body #navin{background:none!important;box-shadow:none!important}
+html[data-glass=off] body #nav::before,html[data-glass=off] body #lens::after{display:none!important}
+html[data-glass=off][data-glass=off][data-glass=off] body #lens::before{inset:0 2px;background:color-mix(in srgb,var(--flatsel) 20%,var(--flat))!important;border:0!important;box-shadow:none!important}
+html[data-glass=off] body #nav button.on svg{filter:none}
+html[data-glass=off] body :is(.top,.phead)::before{background:linear-gradient(to bottom,rgb(var(--topbg)) 66%,rgba(var(--topbg),.88) 80%,rgba(var(--topbg),0))!important;-webkit-mask-image:none;mask-image:none}
+html[data-glass=off] body :is(.top,.phead) :is(.icon,.pill){background:var(--flat)!important;border:1px solid var(--sep)!important;box-shadow:none!important}
+html[data-glass=off] body #mini:not(.cover-tint){background:var(--flat)!important;border:1px solid var(--sep)!important;box-shadow:0 6px 18px rgba(0,0,0,.26)!important}
+html[data-glass=off] body #mini.cover-tint{border-color:transparent;box-shadow:0 6px 18px rgba(0,0,0,.26)}
+html[data-glass=off][data-theme] body :is(.seg,.tvsw,.segset,.themeseg){background:var(--fill2)!important;box-shadow:none!important}
+html[data-glass=off][data-theme] body .chip:not(.on){background:var(--fill2)!important;box-shadow:none!important}
+html[data-glass=off][data-theme] body .phead .chip:not(.on){background:var(--flat)!important;box-shadow:inset 0 0 0 1px var(--sep)!important}
+html[data-glass=off][data-theme] body :is(.seg,.tvsw,.segset,.themeseg)>button.on{background:color-mix(in srgb,var(--tx) 20%,var(--card))!important;color:var(--tx)!important;box-shadow:none!important}
+html[data-glass=off][data-theme=light] body :is(.seg,.tvsw,.segset,.themeseg)>button.on{background:#fff!important}
+html[data-glass=off][data-skin] body :is(.seg,.tvsw,.segset,.themeseg)>button.on,html[data-glass=off][data-theme] body .chip.on{background:var(--flatsel)!important;color:var(--flaton)!important;box-shadow:none!important}
+html[data-glass=off] body .wyears button{background:var(--fill2)!important;box-shadow:none!important}html[data-glass=off] body .wyears button:first-child{background:var(--flat)!important;box-shadow:inset 0 0 0 1px var(--sep)!important}
+html[data-glass=off] body .toast{background:var(--flat);color:var(--tx)}
+html[data-glass=off] body :is(.w26b,.w26pill,.w26next span){background:#1d1a24}
+html[data-glass=off] body .icon.glass{background:var(--fill2);border-color:transparent;box-shadow:none}html[data-glass=off] body #npv .icon.glass{background:rgba(0,0,0,.4)}
+html[data-glass=off] body .sthead .icon{background:rgba(0,0,0,.62)}
+html[data-glass=off] body .srch{background:var(--bg)}
+html[data-glass=off] body .sheet .in{background-color:var(--card)}
 /* petits écrans et paysage : un écran du Wrapped peut dépasser et défiler, au lieu d'être coupé */
 @media(max-height:760px){
   .ws{height:auto;min-height:100%}
@@ -6876,11 +6932,15 @@ function mountGlassLens(canvas, orientation, disabled) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let paintedSig = '', boxCache = null, boxW = 0, boxH = 0, boxAt = 0;
     const boxNow = ()=>{ const t = performance.now(); if (!boxCache || t - boxAt > 500) { boxCache = root.getBoundingClientRect(); boxW = root.offsetWidth; boxH = root.offsetHeight; boxAt = t; } return boxCache; };
-    addEventListener('resize', ()=>{ boxCache = null; paintedSig = ''; });
-    const retint = ()=>{ boxCache = null; paintedSig = ''; try { measure(); const on = root.querySelector('[data-glass-highlight]')?.parentElement; if (on) selectedColor = getComputedStyle(on).color; view.dirty = true; engine.wake(); } catch (e) {} };
+    const onSize = ()=>{ boxCache = null; paintedSig = ''; };
+    addEventListener('resize', onSize);
+    const retint = ()=>{ if (gone) return; boxCache = null; paintedSig = ''; try { measure(); const on = root.querySelector('[data-glass-highlight]')?.parentElement; if (on) selectedColor = getComputedStyle(on).color; view.dirty = true; engine.wake(); } catch (e) {} };
     /* v104 : les couleurs sont relues pendant et après la transition du thème */
-    root.addEventListener('transitionend', (e)=>{ if (/color/.test(e.propertyName)) retint(); });
-    new MutationObserver(()=>{ retint(); [60, 180, 340, 620, 1100].forEach((t)=>setTimeout(retint, t)); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-skin', 'data-icons', 'data-navlabels'] });
+    const onTint = (e)=>{ if (/color/.test(e.propertyName)) retint(); };
+    let gone = false;
+    root.addEventListener('transitionend', onTint);
+    const tintMo = new MutationObserver(()=>{ retint(); [60, 180, 340, 620, 1100].forEach((t)=>setTimeout(retint, t)); });
+    tintMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-skin', 'data-icons', 'data-navlabels'] });
     let target = null;
     let active = false;
     let vertical = false;
@@ -7371,6 +7431,10 @@ function mountGlassLens(canvas, orientation, disabled) {
     ro.observe(root);
     engine.add(view);
     api.destroy = ()=>{
+        gone = true;
+        tintMo.disconnect();
+        removeEventListener('resize', onSize);
+        root.removeEventListener('transitionend', onTint);
         engine.remove(view);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         io.disconnect();
@@ -7865,9 +7929,10 @@ function featOf(r,known,sepKnown,cache){
 var DATA_GEN=0;
 /* v104 : Apple range un duo sous un seul nom (« A & B »). On le sépare quand chaque artiste existe aussi seul dans l'historique, jamais pour un vrai groupe */
 const DUO_KEEP=new Set(['djadja & dinaz','bigflo & oli','simon & garfunkel','earth, wind & fire','hall & oates','daryl hall & john oates','angus & julia stone','brooks & dunn','sam & dave','sonny & cher','dimitri vegas & like mike','emerson, lake & palmer','crosby, stills & nash','crosby, stills, nash & young','blood, sweat & tears','peter, paul & mary','milk & sugar','camp & furious']);
+const duoCut=name=>name.split(/\s*,\s+|\s+&\s+/).map(x=>x.trim()).filter(Boolean);
 function duoParts(name,solo){
   if(!/[,&]/.test(name)||DUO_KEEP.has(name.toLowerCase().trim()))return null;
-  const p=name.split(/\s*,\s+|\s+&\s+/).map(x=>x.trim()).filter(Boolean);if(p.length<2||p.length>8)return null;
+  const p=duoCut(name);if(p.length<2||p.length>8)return null;
   if(p.some((x,i)=>x.length<2||(i&&/^(the|les|la|le|los|las|his|her|son|sons|co|cie|friends|company|fils)\b/i.test(x))||!solo.has(nz(x))))return null;
   return p.map(x=>solo.get(nz(x)));}
 function splitDuos(recs){
@@ -8125,7 +8190,7 @@ function pageHabits(){
   for(const r of F){hr[r.h]+=r.ms;wd[r.w]+=r.ms;hm[r.w][r.h]+=r.ms;}
   const mx=Math.max(1,...hm.flat());
   let heat='<div></div>'+Array.from({length:24},(_,h)=>`<div class="hl">${h%6===0?h+'h':''}</div>`).join('');
-  hm.forEach((row,w)=>{heat+=`<div class="lb">${DAYS[w]}</div>`+row.map((v,h)=>{const a=v?0.08+0.92*Math.pow(v/mx,0.7):0;return`<div class="c" data-hm="${DAYSL[w]} ${h}h-${h+1}h · ${fmtH(v)}" style="background:${v?`rgba(255,150,120,${a.toFixed(3)})`:'#24182f'}"></div>`;}).join('');});
+  hm.forEach((row,w)=>{heat+=`<div class="lb">${DAYS[w]}</div>`+row.map((v,h)=>{const a=v?0.08+0.92*Math.pow(v/mx,0.7):0;return`<div class="c" data-hm="${DAYSL[w]} ${h}h-${h+1}h · ${fmtH(v)}" style="background:${v?`rgba(255,150,120,${a.toFixed(3)})`:'var(--fill2)'}"></div>`;}).join('');});
   const pm=new Map();for(const r of F)if(r.pf)pm.set(r.pf,(pm.get(r.pf)||0)+r.ms);
   const pl=[...pm].sort((a,b)=>b[1]-a[1]),ptot=sum(pl,x=>x[1])||1;
   const T=agg(F,'tr');
@@ -8917,9 +8982,12 @@ const okDz=u=>u&&!/\/(artist|cover)\/\//.test(u)?u:'';
 /* v112 : une pochette introuvable reprend celle de l'album, ou d'un titre du même album, déjà connue */
 const ikLinks=()=>memo('iklinks',()=>{const m=new Map();for(const r of ALL){if(!r.al)continue;const t=IKT(r),a=IKL(r);if(!m.has(t))m.set(t,[a]);let l=m.get(a);if(!l)m.set(a,l=[]);if(l.length<6&&!l.includes(t))l.push(t);}return m;});
 function imgAlt(k){if(k[0]==='a'&&k[1]==='r')return'';for(const x of ikLinks().get(k)||[]){const u=IMG.get(x);if(u)return u;}return'';}
-const MISS0=Date.UTC(2026,11,23,9),missed=k=>!!(META.miss&&META.miss[k]>Math.max(MISS0,Date.now()-7*D));
+const MISS0=Date.UTC(2026,11,23,12,50),missed=k=>!!(META.miss&&META.miss[k]>Math.max(MISS0,Date.now()-7*D));
 async function lookup(k){
-  const u=await lookup0(k);if(u||u===null||(k[0]==='a'&&k[1]==='r'))return u;
+  let u=await lookup0(k);
+  /* v113 : « A, B & C » n'a pas de photo à ce nom : on prend celle du premier */
+  if(!u&&u!==null&&k[0]==='a'&&k[1]==='r'&&/[,&]/.test(k)&&!DUO_KEEP.has(k.slice(3).toLowerCase())){const f=duoCut(k.slice(3))[0];if(f&&f!==k.slice(3))u=IMG.get(IKA(f))||await lookup0(IKA(f));}
+  if(u||u===null||(k[0]==='a'&&k[1]==='r'))return u;
   const alt=imgAlt(k);if(alt)return alt;
   for(const x of(ikLinks().get(k)||[]).slice(0,2)){if(missed(x))continue;const v=await lookup0(x);if(v){imgSet(x,v);return v;}}
   return u;
@@ -8947,9 +9015,11 @@ async function lookup0(k){
 /* v102 : même titre, aux mentions près (feat, remaster, version...) */
 function sameTitle(a,b){const c=v=>nz(trBase(String(v||'')).replace(/\s*[-–(\[].*?(remaster|version|edit|mix|live|deluxe|bonus|explicit|mono|stereo|anniversary|edition).*$/i,''));const x=c(a),y=c(b);return !!x&&!!y&&(x===y||x.includes(y)||y.includes(x));}
 function imgPump(){while(imgRun<3&&IMGQ.length){const k=IMGQ.shift();imgRun++;
-  lookup(k).then(u=>{if(u!=null){IMG.set(k,u||'');imgSave();META.miss=META.miss||{};if(u)delete META.miss[k];else META.miss[k]=Date.now();metaSave();}IMGP.delete(k);if(u)document.querySelectorAll(`[data-ik="${CSS.escape(k)}"]`).forEach(el=>imgApply2(el,u));})
+  lookup(k).then(u=>{if(u!=null){IMG.set(k,u||'');imgSave();META.miss=META.miss||{};if(u)delete META.miss[k];else META.miss[k]=Date.now();metaSave();}IMGP.delete(k);if(u!=null)document.querySelectorAll(`[data-ik="${CSS.escape(k)}"]`).forEach(el=>u?imgApply2(el,u):imgNext(el));})
   .catch(()=>IMGP.delete(k)).finally(()=>{imgRun--;setTimeout(imgPump,120);});}}
-function imgWant(el){const k=el.dataset.ik;{const v=IMG.get(k)||(IMG.has(k)?imgAlt(k):'');if(v){imgApply2(el,v);return;}if(IMG.has(k)&&(missed(k)||IMGP.has(k)||isDemo))return;}if(!IMGP.has(k)){IMGP.add(k);IMGQ.push(k);imgPump();}}
+/* v113 : pas de photo pour cet artiste : on montre la pochette du son que tu as écouté */
+function imgNext(el){const n=el.dataset.ik2;if(!n)return;delete el.dataset.ik2;el.dataset.ik=n;imgWant(el);}
+function imgWant(el){const k=el.dataset.ik;{const v=IMG.get(k)||(IMG.has(k)?imgAlt(k):'');if(v){imgApply2(el,v);return;}if(IMG.has(k)&&(missed(k)||IMGP.has(k)||isDemo)){if(missed(k))imgNext(el);return;}}if(!IMGP.has(k)){IMGP.add(k);IMGQ.push(k);imgPump();}}
 const imgIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){imgIO.unobserve(e.target);imgWant(e.target);}},{rootMargin:'300px'}):null;
 function hydrate(){if(INFRAME||isDemo)return;document.querySelectorAll('.art[data-ik]:not([data-h]),.ihero[data-ik]:not([data-h])').forEach(el=>{el.dataset.h='1';const k=el.dataset.ik;if(IMG.get(k)){imgApply2(el,IMG.get(k));}else if(imgIO)imgIO.observe(el);else imgWant(el);});}
 let hydT=0;new MutationObserver(()=>{if(hydT)return;hydT=requestAnimationFrame(()=>{hydT=0;hydrate();runCounters();});}).observe(document.body,{childList:true,subtree:true});
@@ -9678,7 +9748,7 @@ const hiRes=u=>u.replace(/ab67616d00001e02|ab67616d00004851/,'ab67616d0000b273')
 function imgSharp(u,set){const h=hiRes(u);if(h===u)return;const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>{if(i.naturalWidth>200)set(h);};i.src=h;}
 function imgApply(el,u){if(!u)return;
   if(el.classList.contains('ihero')){if(el.dataset.u===u)return;el.dataset.u=u;el.querySelector('.ihbg').style.backgroundImage=`url("${u}")`;if(el.classList.contains('ipar'))imgSharp(u,h=>{if(el.dataset.u===u)el.querySelector('.ihbg').style.backgroundImage=`url("${h}")`;});dominant(u).then(c=>{if(c){el.style.setProperty('--hc',c.join(' '));const pv=el.closest('#v-page');if(pv&&el.classList.contains('ip'))pv.style.setProperty('--hc',c.join(' '));}});return;}
-  if(el.querySelector('img.aimg'))return;const im=new Image();im.className='aimg';im.alt='';im.referrerPolicy='no-referrer';im.decoding='async';im.onload=()=>el.classList.add('has');im.src=u;el.appendChild(im);if(el.closest('.ihart'))imgSharp(u,h=>{im.src=h;});}
+  if(el.querySelector('img.aimg'))return;const im=new Image();im.className='aimg';im.alt='';im.referrerPolicy='no-referrer';im.decoding='async';im.onload=()=>el.classList.add('has');im.src=u;el.appendChild(im);if(el.closest('.ihart,.bfull'))imgSharp(u,h=>{im.src=h;});}
 
 /* ---------- Wrapped en story plein écran ---------- */
 function openCards(title,cards){$('#stTitle').textContent=title;$('#strack').innerHTML=cards.join('');$('#strack').scrollLeft=0;$('#story').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(stStart);}
@@ -10723,15 +10793,37 @@ const bilanPages={week:PTITLE.week,compare:PTITLE.compare,challenge:PTITLE.chall
 const bilanDate=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const bilanDayText=day=>bilanDate.format(new Date(day*D));
 const bilanISO=day=>new Date(day*D).toISOString().slice(0,10);
-const bilanRange=(start,end)=>bilanDayText(start)+' – '+bilanDayText(end);
+const bilanMo=new Intl.DateTimeFormat('fr-FR',{month:'short',timeZone:'UTC'});
+/* « 14 au 20 déc. », l'année seulement si ce n'est pas l'année en cours */
+const bilanRange=(start,end)=>{const a=new Date(start*D),b=new Date(end*D),ya=a.getUTCFullYear(),yb=b.getUTCFullYear(),m=x=>bilanMo.format(x),j=x=>x.getUTCDate()===1?'1er':String(x.getUTCDate()),y=yb===new Date().getFullYear()?'':' '+yb;
+  if(start===end)return j(b)+' '+m(b)+y;
+  if(ya!==yb)return j(a)+' '+m(a)+' '+ya+' au '+j(b)+' '+m(b)+' '+yb;
+  return j(a)+(a.getUTCMonth()===b.getUTCMonth()?'':' '+m(a))+' au '+j(b)+' '+m(b)+y;};
 const bilanMonday=day=>day-((day+3)%7+7)%7;
 const bilanRows=(start,end)=>ALL.slice(dayIdx(start),dayIdx(end+1));
 const bilanPlayRows=records=>records.filter(r=>r.ms>=PLAY&&!r.sk);
 const bilanFirstDays=()=>memo('bilan-first-days',()=>{
   const days=new Map();
-  for(const r of ALL)if(r.ms>=PLAY&&!r.sk&&!days.has(r.ar))days.set(r.ar,r.d);
+  for(const r of ALL)if(r.ms>=PLAY&&!r.sk)for(const a of r.fa?[r.ar,...r.fa]:[r.ar]){const k=nk(a);if(!days.has(k))days.set(k,r.d);}
   return days;
 });
+/* v113 : un feat déjà entendu, ou « Artiste connu & Autre », n'est pas une découverte */
+const bilanIsNew=(ar,start)=>{const F=bilanFirstDays(),d=a=>F.has(nk(a))?F.get(nk(a)):Infinity;
+  if(d(ar)<start)return false;
+  return !/[,&]/.test(ar)||DUO_KEEP.has(ar.toLowerCase().trim())||!duoCut(ar).some(p=>d(p)<start);};
+/* artistes découverts depuis « start » : temps, écoutes et jours d'écoute */
+function bilanDiscoveries(records,start){
+  const m=new Map(),ok=new Map();
+  for(const r of bilanPlayRows(records)){
+    let v=ok.get(r.ar);if(v===undefined)ok.set(r.ar,v=bilanIsNew(r.ar,start));if(!v)continue;
+    let o=m.get(r.ar);if(!o)m.set(r.ar,o={k:r.ar,r,ms:0,n:0,days:new Set()});o.ms+=r.ms;o.n++;o.days.add(r.d);
+  }
+  return [...m.values()].sort((a,b)=>b.ms-a.ms||b.n-a.n||a.k.localeCompare(b.k,'fr'));
+}
+/* pochette du son le plus écouté de chaque artiste, si sa photo manque */
+function bilanCovers(records){const m=new Map();for(const o of bilanTop(records,'tr'))for(const a of o.r.fa?[o.r.ar,...o.r.fa]:[o.r.ar])if(!m.has(a))m.set(a,IKT(o.r));return m;}
+const bilanPic=(ar,cov,shape,size)=>{const c=cov&&cov.get(ar),h=art(ar,shape,size,'',IKA(ar));return c?h.replace('data-ik=',`data-ik2="${esc(c)}" data-ik=`):h;};
+const bilanFace=(ar,cov,sub='',cls='')=>`<button type="button" class="bface ${cls}" data-kind="ar" data-key="${esc(ar)}">${bilanPic(ar,cov,'round','lg')}<b>${esc(ar)}</b>${sub?`<small>${sub}</small>`:''}</button>`;
 const bilanTop=(records,kind)=>agg(records,kind).sort((a,b)=>b.ms-a.ms||b.n-a.n||a.k.localeCompare(b.k,'fr'));
 const bilanWeekLatest=()=>{
   const latestRecorded=bilanMonday(dn(maxT)),lastClosed=bilanMonday(dn(Date.now()))-7;
@@ -10741,7 +10833,7 @@ const bilanToday=()=>dn(isDemo&&maxT?maxT:Date.now());
 const bilanAction=(page,title,sub)=>`<button class="bilan-link" data-open="${page}"><span><strong>${title}</strong><small>${sub}</small></span>${CHEV}</button>`;
 function bilanHub(){
   return `<section class="bilan-hub"><h2>Tes bilans</h2><div class="card bilan-links">
-  ${bilanAction('week','Ta semaine','Ton récap en trois cartes')}
+  ${bilanAction('week','Ta semaine','Ton récap en images')}
   ${bilanAction('compare','Comparer deux périodes','Ce qui a changé dans tes écoutes')}
   ${bilanAction('challenge','Défi de la semaine','Découvre et réécoute de nouveaux artistes')}
   ${bilanAction('match','Match musical','Ta compatibilité avec un pote')}
@@ -10750,7 +10842,7 @@ function bilanHub(){
 function bilanWeekData(start){
   const records=bilanRows(start,start+6);
   const favorite=bilanTop(bilanPlayRows(records),'tr')[0];
-  const discovery=bilanTop(bilanPlayRows(records).filter(r=>bilanFirstDays().get(r.ar)>=start),'ar')[0];
+  const discovery=bilanDiscoveries(records,start)[0];
   const lastDay=Math.min(start+6,dn(maxT));
   const monthDate=new Date(lastDay*D);
   const month=monthDate.getUTCFullYear()*12+monthDate.getUTCMonth();
@@ -10762,18 +10854,20 @@ function bilanWeekData(start){
 function bilanWeek(pg){
   const latest=bilanWeekLatest(),oldest=bilanMonday(ALL[0].d);
   const start=pg.start??latest;
-  const w=bilanWeekData(start);
-  const period=bilanRange(start,start+6);
-  const favorite=w.favorite?.r;
-  const discovery=w.discovery?.r;
-  const rankChange=w.rank.name===w.previous.name?'Certification en fin de période':w.previous.name+' → '+w.rank.name;
-  return `<section class="bilan">
+  const w=bilanWeekData(start),plays=bilanPlayRows(w.records),cov=bilanCovers(plays),five=bilanTop(plays,'ar').slice(0,5);
+  const fav=w.favorite,disc=w.discovery,up=w.rank.tier-w.previous.tier;
+  const text=(k,t,s)=>`<span class="btx"><small>${k}</small><strong>${esc(t)}</strong><span>${s}</span></span>`;
+  const hero=fav?`<button type="button" class="bpic bhero" data-kind="tr" data-key="${esc(fav.k)}">${art(fav.r.tr,'sq','bfull','',IKT(fav.r))}${text('Ton son de la semaine',fav.r.tr,esc(fav.r.ar)+' · '+plu(fav.n,'écoute'))}</button>`:'';
+  const known=five[0];
+  const who=disc?[disc.k,'Ta découverte',fmtMin(disc.ms)+' d’écoute']:known?[known.k,'Ton artiste n° 1',fmtMin(known.ms)+' d’écoute']:null;
+  const tile=who?`<button type="button" class="bpic btile" data-kind="ar" data-key="${esc(who[0])}">${bilanPic(who[0],cov,'sq','bfull')}${text(who[1],who[0],who[2])}</button>`:'';
+  const rank=`<button type="button" class="btile brank" data-open="rank" style="--t:${TIERS[w.rank.tier][1]}">${emblem(w.rank.tier,0,112)}${text('Certification',w.rank.name,up>0?`+${up} palier${up>1?'s':''}`:nf.format(w.rank.xp)+' pts ce mois')}</button>`;
+  return `<section class="bilan bweek">
     <div class="bilan-nav"><button type="button" data-bilan-week="${start-7}" aria-label="Semaine précédente" ${start<=oldest?'disabled':''}>‹</button>
-    <strong>${period}</strong><button type="button" data-bilan-week="${start+7}" aria-label="Semaine suivante" ${start>=latest?'disabled':''}>›</button></div>
+    <div><strong>${bilanRange(start,start+6)}</strong>${w.records.length?`<small>${fmtMin(sum(w.records,r=>r.ms))} · ${plu(plays.length,'écoute')}</small>`:''}</div><button type="button" data-bilan-week="${start+7}" aria-label="Semaine suivante" ${start>=latest?'disabled':''}>›</button></div>
     ${!w.records.length?'<div class="card"><p class="mut">Aucune écoute dans cette semaine.</p></div>':`
-    <div class="card bilan-feature bilan-pink"><p class="mut">Ton morceau de la semaine</p><h2>${favorite?esc(favorite.tr):'Aucun titre classé'}</h2><p>${favorite?esc(favorite.ar)+' · '+plu(w.favorite.n,'écoute'):"Aucune lecture classée d'au moins 30 secondes"}</p></div>
-    <div class="card bilan-feature bilan-mint"><p class="mut">Ta découverte marquante</p><h2>${discovery?esc(discovery.ar):'Aucun nouvel artiste'}</h2><p>${discovery?fmtMin(w.discovery.ms)+' d’écoute depuis sa découverte cette semaine':'Tes écoutes de la semaine étaient consacrées à des artistes déjà connus.'}</p></div>
-    <div class="card bilan-feature bilan-gold"><p class="mut">Progression du mois · ${moName(w.month)}</p><h2>${w.rank.name}</h2><p>${rankChange} · ${nf.format(w.rank.xp)} pts</p></div>
+    ${hero}<div class="bduo">${tile}${rank}</div>
+    ${five.length>1?`<h3>Tes artistes</h3><div class="bfaces n5">${five.map(o=>bilanFace(o.k,cov,fmtMin(o.ms))).join('')}</div>`:''}
     ${w.lastDay<start+6?`<p class="note">Données disponibles jusqu’au ${bilanDayText(w.lastDay)}.</p>`:''}
     <div class="bilan-share-actions"><button class="btn" type="button" data-bilan-card="${start}">Partager la carte</button>
     <button class="btn ghost" type="button" data-bilan-share="${start}">Copier le texte</button></div>`}
@@ -10784,56 +10878,68 @@ function bilanReadDay(value){
   const day=Date.parse(value+'T00:00:00Z')/D;
   return Number.isFinite(day)&&bilanISO(day)===value?day:NaN;
 }
-function bilanCompareResult(values){
-  const [a0,a1,b0,b1]=values.map(bilanReadDay);
-  if(![a0,a1,b0,b1].every(Number.isFinite)||a0>a1||b0>b1){
-    return '<p class="bilan-error" role="alert">Choisis deux périodes avec une date de début et une date de fin dans le bon ordre.</p>';
+const BCMP=[['7','7 jours'],['28','4 semaines'],['182','6 mois'],['365','1 an']];
+function bilanCompareResult(values,recent){
+  let [a0,a1,b0,b1]=values.map(bilanReadDay);
+  if(![a0,a1,b0,b1].every(Number.isFinite))return '<p class="bilan-error" role="alert">Choisis les quatre dates.</p>';
+  if(a0>a1)[a0,a1]=[a1,a0];if(b0>b1)[b0,b1]=[b1,b0];
+  const a=bilanRows(a0,a1),b=bilanRows(b0,b1),pa=bilanPlayRows(a),pb=bilanPlayRows(b);
+  const allA=bilanTop(pa,'ar'),allB=bilanTop(pb,'ar'),A=allA.slice(0,5),B=allB.slice(0,5);
+  if(!a.length&&!b.length)return '<div class="card"><p class="mut">Aucune écoute sur ces deux périodes.</p></div>';
+  const ca=bilanCovers(pa),cb=bilanCovers(pb);
+  const half=(o,cov,cls,s,e,t)=>`<${o?`button type="button" data-kind="ar" data-key="${esc(o.k)}"`:'div'} class="bpic ${cls}">${o?bilanPic(o.k,cov,'sq','bfull'):''}<span class="btx"><small><i class="bdot"></i>${bilanRange(s,e)}</small><strong>${o?esc(o.k):'Aucune écoute'}</strong>${o?`<span>${t}</span>`:''}</span></${o?'button':'div'}>`;
+  const same=A[0]&&B[0]&&A[0].k===B[0].k;
+  const top=same?`<button type="button" class="bpic bhero bsame" data-kind="ar" data-key="${esc(B[0].k)}">${bilanPic(B[0].k,cb,'sq','bfull')}<span class="btx"><small>N° 1 sur les deux périodes</small><strong>${esc(B[0].k)}</strong><span>${fmtMin(A[0].ms)} puis ${fmtMin(B[0].ms)}</span></span></button>
+    <div class="bleg"><span><i class="bdot"></i>${bilanRange(a0,a1)}</span><span class="pb"><i class="bdot"></i>${bilanRange(b0,b1)}</span></div>`
+    :`<div class="bvs">${half(A[0],ca,'pa',a0,a1,'Ton n° 1')}${half(B[0],cb,'pb',b0,b1,'Ton n° 1')}</div>`;
+  const line=(label,x,y,f)=>{const m=Math.max(x,y)||1,p=x?Math.round((y-x)/x*100):0,t=!x||!p?'':p>=200?'×'+Math.round(y/x):(p>0?'+':'−')+Math.abs(p)+' %';
+    return `<div class="bcr"><div class="bcl"><b>${label}</b>${t?`<em class="${p>0?'bup':'bdn'}">${t}</em>`:x&&y?'<em>pareil</em>':''}</div>${[[x,'pa'],[y,'pb']].map(([v,c])=>`<div class="bcb ${c}"><span><i style="width:${v?Math.max(2,v/m*100):0}%"></i></span><b>${f(v)}</b></div>`).join('')}</div>`;};
+  const stats=`<div class="card bcmp">${line('Temps',Math.round(sum(a,r=>r.ms)/6e4),Math.round(sum(b,r=>r.ms)/6e4),v=>nf.format(v)+' min')}${line('Écoutes',pa.length,pb.length,v=>nf.format(v))}${line('Artistes',allA.length,allB.length,v=>nf.format(v))}</div>`;
+  let moves='';
+  if(A.length&&B.length){
+    const was=new Map(allA.map((o,i)=>[o.k,i+1])),out=A.filter(o=>!B.some(x=>x.k===o.k));
+    const mv=(o,i)=>{const p=was.get(o.k);return !p?['nouveau','bup']:p===i+1?['stable','']:p>i+1?['↑ '+(p-i-1),'bup']:['↓ '+(i+1-p),'bdn'];};
+    moves=`<h3>${recent?'Ton top 5 en ce moment':'Ton top 5 après'}</h3><div class="bfaces n5">${B.map((o,i)=>{const[t,c]=mv(o,i);return bilanFace(o.k,cb,t,c);}).join('')}</div>`
+      +(out.length?`<h3>Sortis du top 5</h3><div class="bfaces n5 bout">${out.map(o=>bilanFace(o.k,ca,'était n° '+(A.indexOf(o)+1))).join('')}</div>`:'');
   }
-  const a=bilanRows(a0,a1),b=bilanRows(b0,b1);
-  const A=bilanTop(bilanPlayRows(a),'ar').slice(0,5),B=bilanTop(bilanPlayRows(b),'ar').slice(0,5);
-  const entering=B.filter(r=>!A.some(o=>o.k===r.k));
-  const leaving=A.filter(r=>!B.some(o=>o.k===r.k));
-  const artists=items=>items.length?items.map(r=>esc(r.k)).join(' · '):'Aucun';
-  const stats=(list,start,end,top)=>`<div><small>${bilanRange(start,end)}</small><strong>${fmtMin(sum(list,r=>r.ms))}</strong><span>${plu(bilanPlayRows(list).length,'lecture')}</span><span>${top[0]?'N° 1 · '+esc(top[0].k):'Aucun artiste classé'}</span></div>`;
-  return `<div class="card bilan-compare-stats">${stats(a,a0,a1,A)}${stats(b,b0,b1,B)}</div>
-  ${!a.length||!b.length?'<p class="note">Au moins une des périodes ne contient aucune écoute. Vérifie les dates de ton historique.</p>':`
-  <div class="card bilan-result"><h3>Dans le deuxième top 5</h3><p><strong>Arrivées</strong> ${artists(entering)}</p><p><strong>Sorties</strong> ${artists(leaving)}</p></div>`}`;
+  return top+stats+moves;
+}
+function bilanCompareDates(pg){
+  if(pg.cmp==='x'&&pg.dates)return pg.dates;
+  const end=dn(maxT),n=+pg.cmp||28;return [end-2*n+1,end-n,end-n+1,end].map(bilanISO);
 }
 function bilanCompare(pg){
-  const end=dn(maxT),dates=pg.dates||[end-55,end-28,end-27,end].map(bilanISO);
-  return `<section class="bilan">
-    <form class="card bilan-form" data-bilan-form="compare">
-    ${['Période A','Période B'].map((title,i)=>`<fieldset><legend>${title}</legend><div class="bilan-fields">
-      <label>Début<input type="date" name="d${i*2}" required value="${esc(dates[i*2])}"></label>
-      <label>Fin<input type="date" name="d${i*2+1}" required value="${esc(dates[i*2+1])}"></label>
-    </div></fieldset>`).join('')}
-    <button class="btn bilan-submit" type="submit">Comparer</button></form>
-    <div data-bilan-output aria-live="polite">${bilanCompareResult(dates)}</div>
+  const end=dn(maxT),first=ALL[0].d,cur=pg.cmp||'28',dates=bilanCompareDates(pg);
+  const list=BCMP.filter(([n])=>n==='28'||first<=end-2*n+1);
+  return `<section class="bilan bcompare">
+    <div class="chips">${[...list,['x','Dates']].map(([k,l])=>`<button type="button" class="chip ${k===cur?'on':''}" data-bcmp="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>
+    ${cur==='x'?`<form class="card bilan-form bdates" data-bilan-form="compare">${['Avant','Après'].map((t,i)=>`<fieldset class="${i?'pb':'pa'}"><legend><i class="bdot"></i>${t}</legend>${[i*2,i*2+1].map((k,j)=>`${j?'<em>au</em>':''}<label class="bdate"><span>${bilanDayText(bilanReadDay(dates[k]))}</span><input type="date" name="d${k}" required value="${esc(dates[k])}" aria-label="${t}, ${j?'fin':'début'}"></label>`).join('')}</fieldset>`).join('')}</form>`:''}
+    <div class="bilan-out" data-bilan-output aria-live="polite">${bilanCompareResult(dates,cur!=='x')}</div>
   </section>`;
 }
-function bilanChallengeData(start,end){
-  const dates=new Map();
-  const first=bilanFirstDays();
-  for(const r of bilanPlayRows(bilanRows(start,end))){
-    if(first.get(r.ar)<start)continue;
-    if(!dates.has(r.ar))dates.set(r.ar,new Set());
-    dates.get(r.ar).add(r.d);
-  }
-  return dates;
-}
+document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;const pg=stack[stack.length-1];if(!pg||pg.n!=='compare')return;
+  const b=T.closest('[data-bcmp]');if(b){e.preventDefault();e.stopPropagation();const k=b.dataset.bcmp;if(k===(pg.cmp||'28'))return;if(k==='x')pg.dates=pg.dates||bilanCompareDates(pg);pg.cmp=k;renderView();return;}
+  /* à la souris, le calendrier ne s'ouvre pas tout seul sur un champ invisible */
+  const i=T.closest('.bdate input');if(i&&i.showPicker&&matchMedia('(pointer:fine)').matches)try{i.showPicker();}catch(err){}},true);
+document.addEventListener('change',e=>{const i=e.target;if(!i.closest||!i.closest('.bdate'))return;const pg=stack[stack.length-1],f=i.form;if(!pg||pg.n!=='compare'||!f)return;
+  const n=+i.name.slice(1);if(!Number.isFinite(bilanReadDay(i.value))){i.value=pg.dates[n];return;}
+  pg.dates=pg.dates.slice();pg.dates[n]=i.value;i.previousElementSibling.textContent=bilanDayText(bilanReadDay(i.value));
+  const o=$('#v-page [data-bilan-output]');if(o)o.innerHTML=bilanCompareResult(pg.dates);});
 function bilanChallenge(){
-  const today=bilanToday(),start=bilanMonday(today);
-  const artists=bilanChallengeData(start,today);
-  const replay=[...artists].filter(([,days])=>days.size>=2).map(([name])=>name);
-  const done=artists.size>=3&&replay.length>0;
-  return `<section class="bilan">
-    <div class="card bilan-feature bilan-mint"><p class="mut">${bilanRange(start,start+6)}</p><h2>${done?'Défi réussi':'Trois découvertes, un retour'}</h2><p>Découvre trois artistes cette semaine et réécoute au moins l’un d’eux un autre jour.</p></div>
-    <div class="card bilan-result"><h3>Ta progression</h3>
-      <label>Artistes découverts <b>${Math.min(artists.size,3)} / 3</b><progress max="3" value="${Math.min(artists.size,3)}"></progress></label>
-      <label>Artiste réécouté un autre jour <b>${replay.length?'1':'0'} / 1</b><progress max="1" value="${replay.length?1:0}"></progress></label>
-      ${artists.size?`<ul>${[...artists].slice(0,12).map(([name,days])=>`<li>${esc(name)}${days.size>=2?' · réécouté':''}</li>`).join('')}</ul>`:''}
-      <p class="note">Basé sur les lectures d’au moins 30 secondes que tu n’as pas zappées. Le défi repart chaque lundi.</p>
-    </div>
+  const today=bilanToday(),start=bilanMonday(today),recs=bilanRows(start,today),cov=bilanCovers(bilanPlayRows(recs));
+  const found=bilanDiscoveries(recs,start),again=o=>o.days.size>=2,n=found.length,back=found.some(again),done=n>=3&&back,left=start+6-today;
+  const list=[...found].sort((a,b)=>again(b)-again(a)),IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  const ok=IC+'<path d="m5.5 12.5 4.2 4.2 8.8-9.4"/></svg>',re=IC+'<path d="M4.5 12a7.5 7.5 0 0 1 12.9-5.2L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.9 5.2L4.5 15M4.5 19.5V15H9"/></svg>';
+  const slots=[1,0,2].map(i=>{const o=list[i];return o?`<button type="button" class="bslot s${i}" data-kind="ar" data-key="${esc(o.k)}" aria-label="${esc(o.k)}">${bilanPic(o.k,cov,'round','lg')}${again(o)?`<i class="bre">${re}</i>`:''}</button>`:`<span class="bslot s${i} no" aria-hidden="true">${IC}<path d="M12 6v12M6 12h12"/></svg></span>`;}).join('');
+  const step=(on,t,v)=>`<div class="bstep ${on?'on':''}"><i>${on?ok:''}</i><span>${t}</span><b>${v}</b></div>`;
+  return `<section class="bilan bchal">
+    <div class="card bgoal ${done?'ok':''}"><div class="bslots">${slots}</div>
+      <h2>${done?'Défi réussi':n>=3?'Plus qu’une étape':n?`Encore ${3-n} à trouver`:'3 artistes à découvrir'}</h2>
+      <p class="mut">${bilanRange(start,start+6)} · ${left>1?`encore ${left} jours`:left===1?'encore 1 jour':'dernier jour'}</p>
+      <div class="bsteps">${step(n>=3,'Découvrir 3 artistes',Math.min(n,3)+'/3')}${step(back,'Réécouter l’un d’eux un autre jour',(back?1:0)+'/1')}</div>
+      ${n<3?'<button type="button" class="btn" data-root="explore">Trouver des artistes</button>':''}</div>
+    ${n?`<h3>${n>1?`Tes ${n} découvertes`:'Ta découverte'}</h3><div class="bfaces n4">${list.slice(0,12).map(o=>bilanFace(o.k,cov,again(o)?'réécouté':plu(o.n,'écoute'),again(o)?'re':'')).join('')}</div>`:''}
+    <p class="note">Il faut écouter au moins 30 secondes. Nouveau défi chaque lundi.</p>
   </section>`;
 }
 const bilanArtistKey=name=>nz(name.normalize('NFKC').trim()).replace(/\s+/g,' ');
@@ -10858,16 +10964,6 @@ function bilanDecodeTop(code){
       typeof item[0]!=='string'||!bilanArtistKey(item[0])||item[0].length>100||typeof item[1]!=='string'||item[1].length>100))return null;
     return [...new Map(data.map(item=>[bilanArtistKey(item[0]),item])).values()];
   }catch{return null;}
-}
-function bilanMatchResult(own,friend){
-  const theirs=new Set(friend.map(([artist])=>bilanArtistKey(artist)));
-  const yours=new Set(own.map(([artist])=>bilanArtistKey(artist)));
-  const common=[...new Map(own.filter(([artist])=>theirs.has(bilanArtistKey(artist))).map(([artist])=>[bilanArtistKey(artist),artist])).values()];
-  const percent=Math.round(common.length/new Set([...yours,...theirs]).size*100);
-  const picks=(from,other)=>from.filter(([artist,track])=>track&&!other.has(bilanArtistKey(artist))).slice(0,3);
-  const list=items=>items.length?`<ul>${items.map(([artist,track])=>`<li>${esc(track)} · ${esc(artist)}</li>`).join('')}</ul>`:'<p class="mut">Aucun titre à suggérer.</p>';
-  return `<div class="card bilan-feature bilan-pink"><p class="mut">Recoupement de vos tops</p><h2>${percent} %</h2><p>${common.length?esc(common.join(' · ')):'Aucun artiste en commun dans vos tops.'}</p></div>
-  <div class="card bilan-result"><h3>À lui faire écouter</h3>${list(picks(own,theirs))}<h3>À découvrir dans son top</h3>${list(picks(friend,yours))}</div>`;
 }
 /* v99 : match musical v2 : lien à partager, score sur 6 mois, artistes et styles en commun */
 const MATCH_URL='https://plusao.github.io/Onde/';
@@ -10921,7 +11017,7 @@ function matchResult(me,fr){
 function bilanMatch(pg){
   const own=matchProfile();
   if(!own)return '<p class="mut">Il te faut au moins une écoute de 30 secondes dans ton historique pour créer ton top.</p>';
-  return `<section class="bilan mtpg"><div class="card"><h2>Vos goûts en commun</h2><p>Envoie ton lien à un pote. Il colle le sien ici et vous voyez à quel point vos goûts collent. Le calcul se fait sur tes 6 derniers mois, rien ne part sur un serveur.</p>
+  return `<section class="bilan mtpg"><div class="card bgoal"><div class="bstack">${own.a.slice(0,5).map(([n])=>art(n,'round','lg','',IKA(n))).join('')}</div><h2>Ton top contre le sien</h2><p class="mut">Envoie ton lien à un pote, puis colle le sien.</p>
     <button class="btn" type="button" data-mtshare>Partager mon lien</button></div>
     <form class="card bilan-form" data-bilan-form="match">
       <label for="bilan-friend">Lien ou code de ton pote</label>
@@ -10954,47 +11050,34 @@ async function bilanShare(text,label){
 }
 let bilanCardURL='';
 async function bilanShareCard(start){
-  const w=bilanWeekData(start),canvas=document.createElement('canvas');
-  canvas.width=900;canvas.height=1120;
-  const ctx=canvas.getContext('2d');
-  if(!ctx){toast('Impossible de créer la carte');return;}
-  const bg=ctx.createLinearGradient(0,0,900,1120);
-  bg.addColorStop(0,'#2e1635');bg.addColorStop(1,'#100b1b');
-  ctx.fillStyle=bg;ctx.fillRect(0,0,900,1120);
-  ctx.strokeStyle='#ff98c744';ctx.lineWidth=2;
-  for(let r=56;r<300;r+=17){ctx.beginPath();ctx.arc(822,90,r,0,Math.PI*2);ctx.stroke();}
-  const caption=(text,x,y,size,color,weight=500)=>{
-    ctx.font=`${weight} ${size}px system-ui, sans-serif`;
-    ctx.fillStyle=color;
-    const points=Array.from(text);
-    while(points.length>1&&ctx.measureText(points.join('')).width>750)points.pop();
-    ctx.fillText(points.length===Array.from(text).length?text:points.join('').trimEnd()+'…',x,y,760);
-  };
-  caption('ONDE',52,80,30,'#ffb3d2',800);
-  caption('Ta semaine en musique',52,168,59,'#fff2fc',800);
-  caption(bilanRange(start,start+6),52,221,30,'#ddcadd');
-  const card=(y,color,surface,title,value,sub)=>{
-    ctx.beginPath();ctx.roundRect(48,y,804,205,27);ctx.fillStyle=surface;ctx.fill();
-    ctx.fillStyle=color;ctx.fillRect(64,y+28,4,150);
-    caption(title,92,y+61,24,color,750);
-    caption(value,92,y+121,43,'#fff5ff',800);
-    caption(sub,92,y+171,23,'#ddcadd');
-  };
-  card(270,'#ffb3d2','#38243d','MORCEAU DE LA SEMAINE',w.favorite?.r.tr||'Aucun titre classé',w.favorite?.r.ar||'');
-  card(495,'#9bffe5','#223139','DÉCOUVERTE',w.discovery?.r.ar||'Pas de nouvel artiste',w.discovery?fmtMin(w.discovery.ms)+' d’écoute':'');
-  card(720,'#ffe095','#392f32','RANG DU MOIS',w.rank.name,nf.format(w.rank.xp)+' pts · '+moName(w.month));
-  caption('Récap d’écoute',52,1003,23,'#ddcadd');
-  if(w.lastDay<start+6)caption('Données jusqu’au '+bilanDayText(w.lastDay),52,1048,21,'#c7afc9');
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-  if(!blob){toast('Impossible de créer la carte');return;}
-  const file=new File([blob],'onde-semaine-'+bilanISO(start)+'.png',{type:'image/png'});
-  if(navigator.canShare?.({files:[file]})){
-    try{await navigator.share({files:[file],title:'Ta semaine en musique'});return;}catch(e){if(e.name==='AbortError')return;}
-  }
+  const w=bilanWeekData(start),plays=bilanPlayRows(w.records),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');if(!x){toast('Impossible de créer la carte');return;}
+  const fav=w.favorite,cov=bilanCovers(plays),known=bilanTop(plays,'ar')[0],who=w.discovery||known,pic=k=>IMG.get(k)||imgAlt(k)||'';
+  const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]),load=u=>within(loadI(u),3500);
+  const slug=RU_SLUGS[w.rank.tier];
+  const [cover,face,disc,frame]=await Promise.all([fav?load(hiRes(pic(IKT(fav.r)))).then(i=>i||load(pic(IKT(fav.r)))):null,who?load(pic(IKA(who.k))||pic(cov.get(who.k)||'')):null,load(ruUrl('disc-'+slug)),load(ruUrl('frame-'+slug))]);
+  const F='Figtree, system-ui, sans-serif';
+  const say=(t,px,py,size,col,wt,max)=>{x.font=`${wt} ${size}px ${F}`;x.fillStyle=col;let p=Array.from(t),cut=false;while(p.length>1&&x.measureText(p.join('')+(cut?'…':'')).width>max){p.pop();cut=true;}x.fillText(cut?p.join('').trimEnd()+'…':t,px,py);};
+  const box=(im,name,bx,by,bw,bh,size,k,t,s)=>{x.save();x.beginPath();x.roundRect(bx,by,bw,bh,44);x.clip();
+    if(im){const z=Math.max(bw/im.width,bh/im.height),iw=im.width*z,ih=im.height*z;x.drawImage(im,bx+(bw-iw)/2,by+(bh-ih)/2,iw,ih);}
+    else{const h=hue(name||'Ondes'),g=x.createLinearGradient(bx,by,bx+bw,by+bh);g.addColorStop(0,`hsl(${h} 55% 40%)`);g.addColorStop(1,`hsl(${(h+60)%360} 50% 16%)`);x.fillStyle=g;x.fillRect(bx,by,bw,bh);}
+    const s0=x.createLinearGradient(0,by+bh*.3,0,by+bh);s0.addColorStop(0,'rgba(0,0,0,0)');s0.addColorStop(.4,'rgba(0,0,0,.5)');s0.addColorStop(1,'rgba(0,0,0,.88)');x.fillStyle=s0;x.fillRect(bx,by,bw,bh);
+    const p=size>50?48:36,m=bw-2*p;say(k,bx+p,by+bh-p-size-(size>50?62:46),size>50?32:26,'rgba(255,255,255,.82)',650,m);say(t,bx+p,by+bh-p-(size>50?52:38),size,'#fff',800,m);say(s,bx+p,by+bh-p,size>50?34:27,'rgba(255,255,255,.88)',550,m);x.restore();};
+  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#3a1838');bg.addColorStop(.5,'#1c1024');bg.addColorStop(1,'#0f0a17');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  say('Ma semaine',60,132,84,'#fff',800,620);say(bilanRange(start,start+6),60,190,36,'rgba(255,255,255,.72)',550,960);
+  x.textAlign='right';say('Ondes',W-60,126,40,'#ffb3d2',800,300);x.textAlign='left';
+  box(cover,fav?fav.r.tr:'',60,240,960,570,76,'Mon son de la semaine',fav?fav.r.tr:'Pas de titre',fav?fav.r.ar+' · '+plu(fav.n,'écoute'):'');
+  box(face,who?who.k:'',60,840,465,400,46,w.discovery?'Ma découverte':'Mon artiste n° 1',who?who.k:'Aucun',who?fmtMin(who.ms)+' d’écoute':'');
+  x.save();x.beginPath();x.roundRect(555,840,465,400,44);x.fillStyle='rgba(255,255,255,.08)';x.fill();x.clip();
+  for(const im of [disc,frame])if(im){const z=228/Math.max(im.width,im.height),iw=im.width*z,ih=im.height*z;x.drawImage(im,787.5-iw/2,966-ih/2,iw,ih);}
+  say('Certification',591,1112,26,'rgba(255,255,255,.82)',650,393);say(w.rank.name,591,1166,43,TIERS[w.rank.tier][1],800,393);say(nf.format(w.rank.xp)+' pts ce mois',591,1204,27,'rgba(255,255,255,.88)',550,393);x.restore();
+  say(fmtMin(sum(w.records,r=>r.ms))+' · '+plu(plays.length,'écoute')+(w.lastDay<start+6?' · jusqu’au '+bilanDayText(w.lastDay):''),60,1306,34,'rgba(255,255,255,.72)',600,960);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('Impossible de créer la carte');return;}
+  const file=new File([blob],'ondes-semaine-'+bilanISO(start)+'.png',{type:'image/png'});SHARE_BLOB=blob;
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Ma semaine en musique'});return;}catch(e){if(e.name==='AbortError')return;}}
   if(bilanCardURL)URL.revokeObjectURL(bilanCardURL);
   bilanCardURL=URL.createObjectURL(blob);
-  sheet(`<h3>Ta carte de la semaine</h3><img class="bilan-card-preview" src="${bilanCardURL}" alt="Récap visuel de ta semaine">
-    <a class="btn bilan-submit" style="display:block;text-decoration:none" href="${bilanCardURL}" download="${file.name}">Télécharger la carte</a>`);
+  sheet(`<h3>Ta carte est prête</h3><img class="bilan-card-preview" src="${bilanCardURL}" alt="Récap visuel de ta semaine"><button class="btn" data-sharego style="width:100%">Partager</button><p class="note" style="margin-top:8px">Sinon, reste appuyé sur l’image pour l’enregistrer.</p>`);
 }
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-bilan-week],[data-bilan-share],[data-bilan-card],[data-bilan-code]');
@@ -11011,7 +11094,7 @@ document.addEventListener('click',event=>{
     bilanShare(bilanEncodeTop(bilanMatchProfile()),'Code Onde');
   }else{
     const start=+button.dataset.bilanShare,w=bilanWeekData(start);
-    bilanShare(['Onde · '+bilanRange(start,start+6),w.favorite?'Titre · '+w.favorite.r.tr+' — '+w.favorite.r.ar:'',w.discovery?'Découverte · '+w.discovery.r.ar:'','Certification · '+w.rank.name+' · '+nf.format(w.rank.xp)+' pts'].filter(Boolean).join('\n'),'Récap');
+    bilanShare(['Ondes · '+bilanRange(start,start+6),w.favorite?'Titre · '+w.favorite.r.tr+' · '+w.favorite.r.ar:'',w.discovery?'Découverte · '+w.discovery.r.ar:'','Certification · '+w.rank.name+' · '+nf.format(w.rank.xp)+' pts'].filter(Boolean).join('\n'),'Récap');
   }
 });
 document.addEventListener('submit',event=>{
@@ -11023,7 +11106,6 @@ document.addEventListener('submit',event=>{
   if(mode==='compare'){
     pg.dates=[0,1,2,3].map(i=>String(data.get('d'+i)||''));
     output.innerHTML=bilanCompareResult(pg.dates);
-    const c=output.firstElementChild;if(c){c.scrollIntoView({block:'center',behavior:navMotion.matches?'instant':'smooth'});if(!navMotion.matches&&c.animate)c.animate([{transform:'scale(.96)',opacity:.4},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});}
   }else{
     pg.friend=String(data.get('friend')||'').trim();
     output.innerHTML='<p class="mut">Calcul du match…</p>';matchRun(pg,output);
@@ -11145,6 +11227,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='navLblSw')set
 
 /* ===== v70 : page Paramètres ===== */
 const SET_IC={
+  drop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3.4 3.7 6 6.9 6 10.2a6 6 0 0 1-12 0c0-3.3 2.6-6.5 6-10.2Z"/><path d="M9 14.2a3 3 0 0 0 2.6 2.8"/></svg>',
   am:'<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#fa2d55"/><path d="M15.4 6.6v8a2.1 2.1 0 1 1-1.4-2V8.3l-4 .9v6.9a2.1 2.1 0 1 1-1.4-2V8.1z" fill="#fff"/></svg>',
   chev:'<svg class="sch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>',
   sp:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M6.5 9.3c3.4-1.1 7.7-.7 11 1.3M7.4 12.5c2.8-.8 6.2-.5 8.9 1.1M8.2 15.4c2.3-.6 4.7-.4 6.9.9" stroke="#071108" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>',
@@ -11183,6 +11266,7 @@ function pageSettings(){
   const look=`<div class="sgroup">
     <div class="sopt"><div class="setk" style="margin-top:0">Thème</div>${appearance78(true)}</div>
     <div class="sopt">${navSetHtml().replace('<div class="setk">','<div class="setk" style="margin-top:0">')}</div>
+    ${tg({k:'k-blue',ic:SET_IC.drop,t:'Liquid glass',s:'L’effet verre de la barre, des menus et des boutons. Coupe-le pour un style plat.',on:glassPref(),attr:'data-glass-pref'})}
     ${tg({k:'k-violet',ic:SET_IC.mo,t:'Réduire les animations',s:motionSystem.matches?'Activé dans les réglages de ton iPhone':'Moins de mouvements, plus de batterie',on:navMotion.matches,attr:`data-still-pref ${motionSystem.matches?'disabled':''}`})}
   </div>`;
   const data=`<div class="sgroup">
@@ -11202,7 +11286,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,tone:'k-gray',t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic k-gray">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, Ondes n’envoie rien ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils, réglages et connexions',attr:'data-setact="clear"',danger:true,tone:'red',chev:false})}</div>
-    <p class="sver">Ondes · v112</p>`;
+    <p class="sver">Ondes · v113</p>`;
   return `<div class="settings s2">${head}<h3 class="shd">Écoute</h3>${listen}<h3 class="shd">Apparence</h3>${look}<h3 class="shd">Tes données</h3>${data}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('change',e=>{if(e.target.id!=='liveUiSw')return;const on=e.target.checked;lsSet('ondes-nolive',on?'0':'1');if(!on){NP=null;try{renderNP();}catch(err){}}else{NP=amNow();try{pollNow();}catch(err){}AMS.lbNow();}renderNow();toast(on?'Lecteur en direct affiché':'Lecteur en direct masqué');});
@@ -11214,35 +11298,50 @@ document.addEventListener('click',e=>{const b=e.target.closest('.segset [data-th
 {const bm=$('#bMenu'),old=bm.onclick;bm.onclick=e=>{e.stopPropagation();const emp=$('#empty');if(emp&&!emp.hidden&&old){old(e);return;}$('#menu').hidden=true;
   if(stack.length&&stack[stack.length-1].n==='settings')return;go({n:'settings'});};}
 
-/* Montage après ouverture du tableau de bord */
-function mount78(){
-  let lens=null;
-  const nvEl=$('#navin');
-  const placeHL=()=>navButtons.forEach(b=>{const on=b.classList.contains('on');b.setAttribute('aria-selected',on?'true':'false');
-    let h=b.querySelector(':scope>.glhl');if(on&&!h){h=document.createElement('span');h.className='glhl';h.setAttribute('aria-hidden','true');h.setAttribute('data-glass-highlight','');b.prepend(h);}else if(!on&&h)h.remove();});
+/* v113 : le verre liquide se branche et se débranche à chaud (Paramètres > Apparence) */
+const glassPref=()=>lsGet('ondes-glass')!=='0';
+let glassLens=null,glassCv=null,glassReady=false;
+function glassHL(){navButtons.forEach(b=>{const on=b.classList.contains('on');b.setAttribute('aria-selected',on?'true':'false');
+  let h=b.querySelector(':scope>.glhl');if(on&&!h){h=document.createElement('span');h.className='glhl';h.setAttribute('aria-hidden','true');h.setAttribute('data-glass-highlight','');b.prepend(h);}else if(!on&&h)h.remove();});}
+function glassDrop(){
+  try{glassLens&&glassLens.destroy();}catch(e){}
+  glassLens=null;if(glassCv){glassCv.remove();glassCv=null;}
+  document.documentElement.classList.remove('lg-on');
+  for(const k of ['data-glass-host','data-glass-ready','role'])nv.removeAttribute(k);
+  navButtons.forEach(b=>{b.removeAttribute('role');b.removeAttribute('aria-selected');b.querySelector(':scope>.glhl')?.remove();});}
+function glassMount(){
+  if(glassLens)return;
   try{
-    if(navMotion.matches||!window.OndesGlass||!OndesGlass.getGlassEngine())return;
-    nvEl.setAttribute('data-glass-host','');nvEl.setAttribute('role','tablist');
+    if(!window.OndesGlass||!OndesGlass.getGlassEngine())return;
+    nv.setAttribute('data-glass-host','');nv.setAttribute('role','tablist');
     navButtons.forEach(b=>b.setAttribute('role','tab'));
-    placeHL();
-    const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');
-    cv.style.cssText='position:absolute;z-index:30;max-width:none;pointer-events:none;width:0;height:0';
-    nvEl.insertBefore(cv,nvEl.firstChild);
-    lens=OndesGlass.mountGlassLens(cv);
-    if(!lens){cv.remove();return;}
+    glassHL();
+    glassCv=document.createElement('canvas');glassCv.setAttribute('aria-hidden','true');
+    glassCv.style.cssText='position:absolute;z-index:30;max-width:none;pointer-events:none;width:0;height:0';
+    nv.insertBefore(glassCv,nv.firstChild);
+    glassLens=OndesGlass.mountGlassLens(glassCv);
+    if(!glassLens){glassDrop();return;}
     document.documentElement.classList.add('lg-on');
-  }catch(e){lens=null;document.documentElement.classList.remove('lg-on');return;}
-  const base=syncNav;
-  syncNav=function(){base.apply(this,arguments);placeHL();try{lens.sync(true)}catch(e){}};
-  syncNav();
+  }catch(e){glassDrop();}
 }
+function glassSync(){
+  document.documentElement.dataset.glass=glassPref()?'on':'off';
+  if(!glassReady)return;
+  if(glassPref()&&!navMotion.matches)glassMount();else if(glassLens||glassCv)glassDrop();
+  syncNav();segLensAll();
+  document.querySelectorAll('[data-glass-pref]').forEach(x=>{x.checked=glassPref();});
+}
+{const base=syncNav;syncNav=function(){base.apply(this,arguments);if(glassLens){glassHL();try{glassLens.sync(true)}catch(e){}}};}
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-glass-pref]')){lsSet('ondes-glass',e.target.checked?null:'0');glassSync();}});
+/* Montage après ouverture du tableau de bord */
+function mount78(){glassReady=true;glassSync();}
 const waitNav78=new MutationObserver(()=>{if(!$('#nav').hidden){waitNav78.disconnect();requestAnimationFrame(mount78)}});
 waitNav78.observe($('#nav'),{attributes:true,attributeFilter:['hidden']});
 /* v75 : prévenir si des doublons ont été retirés au démarrage */
 
 /* v84 : reflet en verre qui glisse dans les menus (onglets Top, tri, vue, périodes, réglages) */
 const SEGPOS=new Map();
-function segLensAll(){if(!/^(dark|light)?$/.test(document.documentElement.dataset.theme||'')||document.documentElement.dataset.skin==='contrast'){document.querySelectorAll('.seglens').forEach(l=>{const c=l.parentElement;l.remove();c&&c.classList.remove('has-lens');});return;}
+function segLensAll(){if(!/^(dark|light)?$/.test(document.documentElement.dataset.theme||'')||document.documentElement.dataset.skin==='contrast'||document.documentElement.dataset.glass==='off'){document.querySelectorAll('.seglens').forEach(l=>{const c=l.parentElement;l.remove();c&&c.classList.remove('has-lens');});return;}
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.seg,.tvsw,.segset,.themeseg,.chips').forEach(c=>{
     if(!c.isConnected||c.closest('[hidden]')||!c.offsetWidth)return;
@@ -11642,7 +11741,7 @@ document.addEventListener('click',async e=>{const T=e.target;
   if(T.closest('[data-lbout]')){AMS.lbUnlink();sheetAM();toast('Apple Music délié. Tes écoutes restent dans Ondes.',4000);return;}
 },true);
 const palettes78=[['dark','Prune','#120b1c','#ffc46b','#ff8fb8'],['light','Clair','#eef1f8','#c2410c','#db2777'],['neon','Néon','#04060f','#ff3ea5','#31e7ff'],['couchant','Couchant','#160907','#ffd166','#ff5a7a'],['jungle','Jungle','#05120b','#d6f75f','#2ad4c0'],['minuit','Minuit','#070b1d','#ffd25e','#8ea6ff'],['ocean','Océan','#061722','#73eadc','#94bdff'],['peche','Pêche','#fff3ec','#ea580c','#be185d'],['menthe','Menthe','#ecf8f2','#059669','#2563eb'],['contrast','Contraste','#000','#ffef66','#8bfaff'],['auto','Système','#eef1f8','#120b1c','#120b1c']];
-function appearance78(noMo){return `<div class="palettes" role="group" aria-label="Thème">${palettes78.map(([id,n,bg,a,b])=>`<button data-tone="${id}" aria-pressed="${themePref()===id}"><i class="pal${id==='auto'?' auto':''}" style="--pb:${bg};--pa:${a};--pc:${b}"><u></u></i>${n}</button>`).join('')}</div>${noMo?'':`<label class="motion"><input type="checkbox" data-still-pref ${navMotion.matches?'checked':''} ${motionSystem.matches?'disabled':''}>Réduire les animations ${motionSystem.matches?'(système)':''}</label>`}`;}
+function appearance78(noMo){return `<div class="palettes" role="group" aria-label="Thème">${palettes78.map(([id,n,bg,a,b])=>`<button data-tone="${id}" aria-pressed="${themePref()===id}"><i class="pal${id==='auto'?' auto':''}" style="--pb:${bg};--pa:${a};--pc:${b}"><u></u></i>${n}</button>`).join('')}</div>${noMo?'':`<label class="motion"><input type="checkbox" data-glass-pref ${glassPref()?'checked':''}>Liquid glass</label><label class="motion"><input type="checkbox" data-still-pref ${navMotion.matches?'checked':''} ${motionSystem.matches?'disabled':''}>Réduire les animations ${motionSystem.matches?'(système)':''}</label>`}`;}
 function update78(){
  const rootEl=document.documentElement;
  rootEl.toggleAttribute('data-still',navMotion.matches);
@@ -11652,8 +11751,8 @@ function update78(){
  $('#mTheme').textContent='Apparence';
 }
 function appearanceSheet(){sheet('<h3>Apparence</h3>'+appearance78())}
-motionSystem.addEventListener?.('change',update78);
-document.addEventListener('change',e=>{if(e.target.matches('[data-still-pref]')){lsSet('ondes-still',e.target.checked?'1':'0');update78()}});
+motionSystem.addEventListener?.('change',()=>{update78();glassSync();});
+document.addEventListener('change',e=>{if(e.target.matches('[data-still-pref]')){lsSet('ondes-still',e.target.checked?'1':'0');update78();glassSync()}});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-tone],[data-dismiss],[data-exitdemo],[data-connect78],[data-how78],[data-new78],[data-native78]');
  if(!b)return;
