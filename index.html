@@ -17,7 +17,7 @@ try{document.documentElement.dataset.glass=localStorage.getItem('ondes-glass')==
 var t=p==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;var SK={dark:'dark',light:'light',ocean:'dark',contrast:'dark',neon:'dark',couchant:'dark',jungle:'dark',minuit:'dark',peche:'light',menthe:'light'};var b=SK[t]||'dark';document.documentElement.dataset.theme=b;if(t!==b)document.documentElement.dataset.skin=t;
 document.querySelector('meta[name=theme-color]').content=b==='light'?'#e7edf8':'#120b1c';
 /* v112 : depuis iOS 26, l'iPhone floute les ~100 premiers points d'une app ajoutée à l'écran d'accueil avec l'ancienne barre d'état. On descend le contenu du haut juste sous ce flou. */
-try{if(navigator.standalone&&window.CSS&&CSS.supports('anchor-name: --a')){var e=document.documentElement,q=document.createElement('div');q.style.cssText='position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top)';e.appendChild(q);if(parseFloat(getComputedStyle(q).paddingTop)>=40)e.classList.add('edge26');q.remove();}}catch(x){}})();</script>
+try{if((navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&window.CSS&&CSS.supports('anchor-name: --a'))document.documentElement.classList.add('edge26');}catch(x){}})();</script>
 <title>Ondes, mes stats d'écoute</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -104,7 +104,7 @@ main{max-width:760px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-left
 
 html,body{scrollbar-width:none;-ms-overflow-style:none}
 :root{--sat:env(safe-area-inset-top,0px)}
-@media(orientation:portrait){html.edge26{--sat:calc(env(safe-area-inset-top,0px) + 18px)}}
+@media(orientation:portrait){html.edge26{--sat:calc(env(safe-area-inset-top,0px) + clamp(0px,(env(safe-area-inset-top,0px) - 39px)*99,18px))}}
 #sbar{position:fixed;top:0;left:0;right:0;height:12px;z-index:2147483647;pointer-events:none;background-color:rgb(var(--topbg));-webkit-background-clip:text;background-clip:text}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 
@@ -1453,7 +1453,7 @@ html[data-theme=light] .themeseg{background:rgba(20,30,60,.07)}
 .themeseg button.on{background:rgba(255,255,255,.14);color:var(--tx);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 html[data-theme=light] .themeseg button.on{background:#fff}
 html[data-theme=light] :is(.ws,.wdeck,.w26,.npv,.rkprev,.cele,.splash,.story,.wcard,.achpop,.rankpop,.wcta,.wrapc){--tx:#fdf3ff;--mut:#c9bcd9;--num:#ffd38a;--lab:#ff9cc4;--hl:#dcc2ff;--sep:rgba(255,255,255,.11);--fill:rgba(255,255,255,.07);color:var(--tx)}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+#tveil{position:fixed;inset:0;z-index:19;background:var(--bg);opacity:0;pointer-events:none}
 
 /* ===== v56 : style démo pour Top, Découvrir, Moi ===== */
 :root{--serif:"New York",ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,serif}
@@ -3146,6 +3146,16 @@ html[data-theme=light]:not([data-skin]) :is(.pb .bdot,.bcb.pb i){background:var(
 @media(max-width:420px){.bcompare .chips{gap:5px}.bcompare .chip{padding:7px 9px;font-size:13.5px;text-align:center}}
 @media(max-width:350px){.bcompare .chips{gap:4px}.bcompare .chip{padding:7px 6px;font-size:12.5px}.bfaces.n5{gap:12px 7px}.bface b{font-size:12px}.bhero .btx strong{font-size:26px}.bdates fieldset{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.bdates legend{grid-column:1/-1}.btx{left:13px;right:13px}}
 @media(orientation:landscape) and (max-height:500px){.bhero{height:240px}.bfaces.n5{max-width:560px}.bfaces.n4{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* v114 : verre allumé mais animations réduites (ou sans WebGL). Même barre que d'habitude, juste immobile : avant, un rectangle apparaissait dans la pilule */
+html{--nvbg:linear-gradient(172deg,rgba(70,52,88,.62),rgba(28,18,40,.74));--hlbg:#4b3159}
+html[data-theme=light]{--nvbg:linear-gradient(172deg,rgba(255,255,255,.86),rgba(250,248,255,.78));--hlbg:#f5d3e3}
+html[data-skin]{--nvbg:var(--barbg);--hlbg:var(--card2)}
+html[data-skin=neon]{--hlbg:#1b2550}html[data-skin=couchant]{--hlbg:#4a2219}html[data-skin=jungle]{--hlbg:#1d4430}html[data-skin=minuit]{--hlbg:#253170}html[data-skin=peche]{--hlbg:#ffd9c7}html[data-skin=menthe]{--hlbg:#c3ecd8}
+html:not(.lg-on):not([data-glass=off]) body #nav{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(.lg-on):not([data-glass=off]) body #lens::after{display:none!important}
+html:not(.lg-on):not([data-glass=off]) body #navin{border-radius:33px!important;background:var(--nvbg)!important;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+html:not(.lg-on):not([data-glass=off]):not(#x) body #lens::before{inset:2px 3px;background:var(--hlbg)!important;border:0!important;box-shadow:inset 0 .5px 0 rgba(255,255,255,.28),0 3px 8px rgba(23,14,35,.35)!important}
+html[data-navlabels="0"]:not(.lg-on):not([data-glass=off]) body #navin{border-radius:29px!important}
 /* v113 : fiches opaques et à la couleur du thème : en clair on lisait la page de derrière à travers, et elles restaient violettes dans Couchant, Jungle, Néon... */
 html[data-theme]:not([data-skin=ocean]):not([data-skin=contrast]) .asheet{background:linear-gradient(var(--bg),var(--bg))}
 /* barres des graphiques à la couleur du thème */
@@ -3158,10 +3168,11 @@ html[data-glass=off][data-theme=light]{--flat:var(--card);--flaton:#fff}
 html[data-glass=off][data-skin]{--flatsel:var(--acc);--flaton:var(--onacc)}
 html[data-glass=off] :is(*,*::before,*::after){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-glass=off] :is(*)::before,html[data-glass=off] :is(*)::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-glass=off][data-glass=off] body :is(#nav,#navSrch){background:var(--flat)!important;border:1px solid var(--sep)!important;box-shadow:0 6px 18px rgba(0,0,0,.26)!important}
-html[data-glass=off][data-glass=off] body #navin{background:none!important;box-shadow:none!important}
-html[data-glass=off] body #nav::before,html[data-glass=off] body #lens::after{display:none!important}
-html[data-glass=off][data-glass=off][data-glass=off] body #lens::before{inset:0 2px;background:color-mix(in srgb,var(--flatsel) 20%,var(--flat))!important;border:0!important;box-shadow:none!important}
+html[data-glass=off][data-glass=off] body #navSrch{background:var(--flat)!important;border:1px solid var(--sep)!important;box-shadow:0 6px 18px rgba(0,0,0,.26)!important}
+html[data-glass=off][data-glass=off] body #nav{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html[data-glass=off][data-glass=off] body #navin{border-radius:33px;background:var(--flat)!important;box-shadow:inset 0 0 0 1px var(--sep)!important}
+html[data-glass=off] body #lens::after{display:none!important}
+html[data-glass=off][data-glass=off][data-glass=off] body #lens::before{inset:4px 5px;background:color-mix(in srgb,var(--flatsel) 20%,var(--flat))!important;border:0!important;box-shadow:none!important}
 html[data-glass=off] body #nav button.on svg{filter:none}
 html[data-glass=off] body :is(.top,.phead)::before{background:linear-gradient(to bottom,rgb(var(--topbg)) 66%,rgba(var(--topbg),.88) 80%,rgba(var(--topbg),0))!important;-webkit-mask-image:none;mask-image:none}
 html[data-glass=off] body :is(.top,.phead) :is(.icon,.pill){background:var(--flat)!important;border:1px solid var(--sep)!important;box-shadow:none!important}
@@ -3180,6 +3191,56 @@ html[data-glass=off] body .icon.glass{background:var(--fill2);border-color:trans
 html[data-glass=off] body .sthead .icon{background:rgba(0,0,0,.62)}
 html[data-glass=off] body .srch{background:var(--bg)}
 html[data-glass=off] body .sheet .in{background-color:var(--card)}
+/* v114 : barre qui se replie, comme sur Twitter et Apple Music */
+:root{--ring:color-mix(in srgb,var(--tx) 13%,transparent);--ns:.86;--nh:66px;--fold:cubic-bezier(.25,.9,.35,1);--pop:cubic-bezier(.3,1.35,.5,1)}
+@supports(transition-timing-function:linear(0,1)){:root{--fold:linear(0,0.0284,0.096,0.1834,0.2781,0.3721,0.4609,0.5419,0.614,0.6771,0.7315,0.7779,0.8172,0.8501,0.8775,0.9002,0.919,0.9344,0.947,0.9574,0.9658,0.9726,0.9781,0.9826,0.9862,0.9892,0.9915,0.9935,0.995,0.9963,0.9973,0.9982,0.9989,0.9995,1);--pop:linear(0,0.0498,0.1742,0.3397,0.5185,0.69,0.8401,0.9611,1.0501,1.1081,1.1389,1.1476,1.1398,1.1211,1.0965,1.0701,1.0447,1.0226,1.0048,0.9917,0.9832,0.9787,0.9774,0.9785,0.9811,0.9846,0.9884,0.9919,0.995,0.9974,0.9991,1.0001,1.0005,1.0004,1)}}
+html[data-navlabels="0"]{--nh:58px}
+#nav{transform-origin:0 100%;contain:layout}
+html:not(#x) body.booted #nav{transform:translateX(-50%) scale(1);transition:transform .6s var(--pop)}
+.navdoor{position:absolute;inset:0 0 0 -60px;border-radius:33px;pointer-events:none;transform:translate3d(0,0,0);transition:transform .42s var(--fold)}
+#nav.clip .navdoor{overflow:hidden}
+nav.bot #navin{margin-left:60px;pointer-events:auto;transform:translate3d(0,0,0);transition:transform .42s var(--fold)}
+html:not(#x) body #navin{box-shadow:none!important}
+html[data-glass=off]:not(#x) body #navin{box-shadow:inset 0 0 0 1px var(--sep)!important}
+/* les ombres vivent à part : la porte les couperait */
+html:not(#x) body #nav::before,html:not(#x) body #nav::after{content:''!important;display:block!important;position:absolute;inset:0;z-index:-1;border-radius:33px;pointer-events:none;background:none!important;box-shadow:0 8px 26px rgba(8,4,16,.45);transition:opacity .22s ease}
+html:not(#x) body #nav::after{right:auto;width:var(--nh);opacity:0;z-index:3;box-shadow:inset 0 0 0 1px var(--ring),0 8px 26px rgba(8,4,16,.45)}
+html[data-theme=light]:not(#x) body #nav::before{box-shadow:0 10px 30px rgba(40,60,110,.16)}html[data-theme=light]:not(#x) body #nav::after{box-shadow:inset 0 0 0 1px var(--ring),0 8px 22px rgba(40,60,110,.2)}
+nav.bot button{transition:color .18s ease,transform .42s var(--fold),opacity .24s ease .05s}
+nav.bot button svg{transition:transform .42s var(--fold)}
+nav.bot button.is-down{transition-duration:.18s,.18s,.18s}
+#navin .glhl{transition:opacity .2s ease}
+#nav.clip #lens{transition:opacity .2s ease .14s}
+.navsrch{transform-origin:100% 100%;transition:transform .6s var(--pop),opacity .6s}
+.navsrch:active{transition-duration:.2s}
+/* mini-lecteur : seules sa largeur et ses marges changent, le reste glisse sans remise en page */
+.mini{contain:layout style;transition:transform .46s var(--fold),width .46s var(--fold)}
+.mini .mi{position:relative;transition:padding .46s var(--fold)}
+.mini .mi:has(.td){padding-right:100px}
+.mini .td{position:absolute;right:18px;top:50%;transform:translateY(-50%);white-space:nowrap;transition:opacity .22s ease .16s}
+.mini :is(.cvw,.mi>.art){transform-origin:0 50%;transition:transform .42s var(--fold)}
+.mini .mid{transition:transform .42s var(--fold)}
+/* repliée : l'état est posé sur ces trois éléments, jamais sur la page entière (sinon tous les styles sont recalculés en plein défilement) */
+html:not(#x) body.booted #nav.fold{transform:translateX(-50%) scale(var(--ns));transition:transform .42s var(--fold);pointer-events:none}
+html:not(#x) body.booted #nav.fold:active{transform:translateX(-50%) scale(calc(var(--ns)*.92));transition-duration:.2s}
+#nav.fold .navdoor{transform:translate3d(calc(-1*var(--nd,278px)),0,0);pointer-events:auto}
+nav.bot.fold #navin{transform:translate3d(var(--nd,278px),0,0)}
+html:not(#x) body #nav::after{transition:opacity .08s ease}html:not(#x) body #nav.fold::before{opacity:0}html:not(#x) body #nav.fold::after{opacity:1;transition:opacity .2s ease .2s}
+nav.bot.fold button{opacity:0;transition:color .18s ease,transform .42s var(--fold),opacity .13s ease}
+nav.bot.fold button.on{opacity:1;transform:translate3d(var(--nbx,0),0,0)}
+nav.bot.fold button.on svg{transform:translateY(7px) scale(1.14)}
+html[data-navlabels="0"] nav.bot.fold button.on svg{transform:scale(1.08)}
+nav.bot button .nl{transition:none}nav.bot button.on .nl{transition:opacity .22s ease .13s}
+nav.bot.fold button.on .nl{opacity:0;transition:opacity .12s ease}
+nav.bot.fold #navin .glhl,html:not(#x) body #nav.fold #lens{opacity:0;transition:opacity .16s ease}
+.navsrch::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 1px var(--ring);opacity:0;transition:opacity .22s ease}.navsrch.fold::after{opacity:1}
+html body .navsrch.fold{transform:scale(var(--ns));transition:transform .42s var(--fold),opacity .6s}
+html body .navsrch.fold:active{transform:scale(calc(var(--ns)*.9));transition-duration:.2s}
+html body .mini.fold{transform:translate(-50%,var(--mdy,84px));width:calc(min(92vw,420px) - 2*(var(--nh)*var(--ns) + 8px))}
+html body .mini.fold .mi{padding-top:2.5px;padding-bottom:2.5px;padding-right:12px}
+html body .mini.fold :is(.cvw,.mi>.art){transform:scale(.79)}
+html body .mini.fold .mid{transform:translate3d(-9px,0,0)}
+html body .mini.fold .td{opacity:0;pointer-events:none;transition:opacity .1s ease}
 /* petits écrans et paysage : un écran du Wrapped peut dépasser et défiler, au lieu d'être coupé */
 @media(max-height:760px){
   .ws{height:auto;min-height:100%}
@@ -7291,7 +7352,7 @@ function mountGlassLens(canvas, orientation, disabled) {
         target = next;
         engine.wake();
     };
-    const api = { sync, destroy: null };
+    const api = { sync, destroy: null, refresh: ()=>{ retint(); if (!active) sync(false); }, settle: ()=>{ if (active && !pressed) stop(); return !active; } };
     sync(false);
     let downX = 0;
     let downY = 0;
@@ -7528,7 +7589,7 @@ return {getGlassEngine,mountGlassLens};
 
 <div class="mini" id="mini" hidden></div>
 <button class="navsrch" id="navSrch" type="button" aria-label="Rechercher" hidden><svg class="ic-nv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle class="o" cx="10.75" cy="10.75" r="6.5"/><path class="d" d="m20 20-4.4-4.4"/></svg><svg class="ic-cl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
-<nav class="bot" id="nav" aria-label="Navigation principale" hidden><div class="in" id="navin"><div id="lens" aria-hidden="true"></div></div></nav>
+<nav class="bot" id="nav" aria-label="Navigation principale" hidden><div class="navdoor"><div class="in" id="navin"><div id="lens" aria-hidden="true"></div></div></div></nav>
 <div class="story" id="story" hidden>
   <div class="sthead"><button class="icon" data-closestory aria-label="Fermer">×</button><b id="stTitle"></b><span style="width:38px"></span></div>
   <div class="stbars" id="stbars"></div>
@@ -9995,7 +10056,7 @@ const omMotion=(()=>{
     [...vis].forEach(x=>{obs.unobserve(x);const r=x.closest('.om-item');if(r&&r.isConnected)hit(r,base+Math.min(i++,8)*44);});vis.clear();
   }
   addEventListener('scroll',()=>{
-    if(!obs)return;const n=performance.now(),y=scrollY;fast=Math.abs(y-ly)/Math.max(1,n-lt)>.6;ly=y;lt=n;
+    if(!obs||root!=='artists')return;const n=performance.now(),y=scrollY;fast=Math.abs(y-ly)/Math.max(1,n-lt)>.6;ly=y;lt=n;
     clearTimeout(tm);tm=setTimeout(()=>{fast=false;fire();},110);if(!fast)fire();
   },{passive:true});
   function look(){
@@ -10108,8 +10169,14 @@ function renderNow(){
 /* ---------- Pochettes vivantes : aura + parallaxe ---------- */
 const _imgApplyBase=imgApply;
 function imgApply2(el,u){_imgApplyBase(el,u);if(!u)return;const w=el.closest('.alive,.tart');if(w)w.style.setProperty('--img',`url("${u}")`);}
-(()=>{let raf=0;const upd=()=>{raf=0;const H=innerHeight;document.querySelectorAll('.alive,.tart').forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom<0||r.top>H)return;el.style.setProperty('--py',((r.top+r.height/2-H/2)*-.07).toFixed(1)+'px');});};
-  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd);},{passive:true});setInterval(()=>{if(!raf)raf=requestAnimationFrame(upd);},1500);})();
+/* v114 : les positions sont mesurées au repos ; pendant le défilement on ne fait que soustraire scrollY */
+(()=>{let raf=0,L=[],stamp=0;
+  const measure=()=>{const y=scrollY;stamp=performance.now();L=[...document.querySelectorAll('.alive,.tart')].map(el=>{const r=el.getBoundingClientRect();return r.width?{el,mid:r.top+y+r.height/2,h:r.height/2,v:el.__py||''}:null;}).filter(Boolean);};
+  const upd=()=>{raf=0;if(!L.length)return;const H=innerHeight,y=scrollY;for(const o of L){const t=o.mid-y;if(t+o.h<0||t-o.h>H||!o.el.isConnected)continue;const v=Math.round((t-H/2)*-.07)+'px';if(v!==o.v){o.v=o.el.__py=v;o.el.style.setProperty('--py',v);}}};
+  const ask=()=>{if(!raf)raf=requestAnimationFrame(upd);};
+  addEventListener('scroll',()=>{if(!L.length&&performance.now()-stamp>400)measure();ask();},{passive:true});
+  addEventListener('touchstart',()=>{if(performance.now()-stamp>400)measure();},{passive:true});addEventListener('resize',()=>{measure();ask();});
+  setInterval(()=>{if(document.hidden||performance.now()-LAST_IN<700)return;measure();ask();},1500);})();
 
 /* ---------- hors-ligne ---------- */
 if(!INFRAME&&isSecureContext&&/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator){
@@ -11118,7 +11185,11 @@ function themeNow(){return document.documentElement.dataset.theme||'dark'}
 const SKIN_BASE={dark:'dark',light:'light',ocean:'dark',contrast:'dark',neon:'dark',couchant:'dark',jungle:'dark',minuit:'dark',peche:'light',menthe:'light'};
 function applyTheme(p){const t=p==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p,b=SKIN_BASE[t]||'dark';
   const go=()=>{const h=document.documentElement;h.dataset.theme=b;if(t!==b)h.dataset.skin=t;else delete h.dataset.skin;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b==='light'?'#eef1f8':'#120b1c';syncThemeUI();update78();};
-  if(document.startViewTransition&&!navMotion.matches)(()=>{try{const vt=document.startViewTransition(go);['ready','finished','updateCallbackDone'].forEach(k=>vt[k]&&vt[k].catch(()=>{}))}catch(e){go()}})();else go();}
+  go();themeVeil();}
+/* v114 : un voile très léger qui s'efface sous la barre et le mini-lecteur, qui gardent leur effet verre tout du long */
+function themeVeil(){if(navMotion.matches||!document.body.classList.contains('booted'))return;
+  let v=document.getElementById('tveil');if(!v){v=document.createElement('i');v.id='tveil';v.setAttribute('aria-hidden','true');document.body.appendChild(v);}
+  if(v.animate)v.animate([{opacity:.45},{opacity:0}],{duration:240,easing:'ease-out'});}
 function setTheme(p){try{localStorage.setItem('ondes-theme',p)}catch(e){}applyTheme(p);}
 function syncThemeUI(){const p=themePref(),mt=document.getElementById('mTheme');if(mt)mt.textContent='Apparence';
   document.querySelectorAll('.themeseg button').forEach(b=>b.classList.toggle('on',b.dataset.theme===p));}
@@ -11220,7 +11291,7 @@ function setNavPrefs(ic,lb){
     if(lb!=null){document.documentElement.dataset.navlabels=lb?'1':'0';try{localStorage.setItem('ondes-navlabels',lb?'1':'0')}catch(e){}}
     document.querySelectorAll('.icopt').forEach(b=>{const on=b.dataset.icons===icPref();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
     try{syncNav()}catch(e){}};
-  if(document.startViewTransition&&!navMotion.matches)(()=>{try{const vt=document.startViewTransition(go);['ready','finished','updateCallbackDone'].forEach(k=>vt[k]&&vt[k].catch(()=>{}))}catch(e){go()}})();else go();
+  go();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.icopt');if(b){setNavPrefs(b.dataset.icons,null);}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='navLblSw')setNavPrefs(null,e.target.checked);});
@@ -11286,7 +11357,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,tone:'k-gray',t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic k-gray">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, Ondes n’envoie rien ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils, réglages et connexions',attr:'data-setact="clear"',danger:true,tone:'red',chev:false})}</div>
-    <p class="sver">Ondes · v113</p>`;
+    <p class="sver">Ondes · v114</p>`;
   return `<div class="settings s2">${head}<h3 class="shd">Écoute</h3>${listen}<h3 class="shd">Apparence</h3>${look}<h3 class="shd">Tes données</h3>${data}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('change',e=>{if(e.target.id!=='liveUiSw')return;const on=e.target.checked;lsSet('ondes-nolive',on?'0':'1');if(!on){NP=null;try{renderNP();}catch(err){}}else{NP=amNow();try{pollNow();}catch(err){}AMS.lbNow();}renderNow();toast(on?'Lecteur en direct affiché':'Lecteur en direct masqué');});
@@ -11298,6 +11369,46 @@ document.addEventListener('click',e=>{const b=e.target.closest('.segset [data-th
 {const bm=$('#bMenu'),old=bm.onclick;bm.onclick=e=>{e.stopPropagation();const emp=$('#empty');if(emp&&!emp.hidden&&old){old(e);return;}$('#menu').hidden=true;
   if(stack.length&&stack[stack.length-1].n==='settings')return;go({n:'settings'});};}
 
+/* v114 : la barre se replie en un rond quand on descend et se redéploie quand on remonte.
+   Tout passe par des transform : la porte (.navdoor) glisse à gauche pendant que son contenu glisse d'autant à droite, donc rien n'est redessiné pendant le défilement */
+let navFolded=false,navFoldT=0;
+function navFold(v,now){
+  const bar=$('#nav');
+  if(v===navFolded&&!now)return;
+  if(v){
+    if(navMotion.matches||bar.hidden||navDrag)return;
+    /* la goutte de verre finit sa course d'abord */
+    if(glassLens)try{if(!glassLens.settle())return;}catch(e){}
+    const w=bar.offsetWidth,h=bar.offsetHeight,i=Math.max(0,navButtons.findIndex(b=>b.classList.contains('on')));if(!w)return;
+    const m=$('#mini');if(!m.hidden&&!navFolded){const s=.86;m.style.setProperty('--mdy',(parseFloat(getComputedStyle(m).bottom)+(parseFloat(getComputedStyle(m).marginBottom)||0)-parseFloat(getComputedStyle(bar).bottom)+(59-h*s)/2).toFixed(1)+'px');}
+    bar.style.setProperty('--nd',w-h+'px');bar.style.setProperty('--nbx',(h/2-(i+.5)*w/navButtons.length).toFixed(2)+'px');
+  }
+  navFolded=v;clearTimeout(navFoldT);
+  bar.classList.toggle('clip',!now||v);for(const e of[bar,$('#navSrch'),$('#mini')])e.classList.toggle('fold',v);
+  if(!v&&!now)navFoldT=setTimeout(()=>{bar.classList.remove('clip');if(glassLens)try{glassLens.refresh()}catch(e){}},640);
+}
+{let last=0,acc=0,max=0,mine=false,key='';
+  const H=document.documentElement,where=()=>root+'|'+stack.filter(p=>p.n!=='item').map(p=>p.n+(p.id||'')).join('>');
+  const lim=()=>{max=Math.max(0,H.scrollHeight-innerHeight);};
+  /* seul un geste de la personne replie la barre, jamais un défilement fait par l'appli */
+  for(const n of['touchstart','wheel','keydown'])addEventListener(n,()=>{mine=true;lim();},{passive:true,capture:true});
+  addEventListener('scroll',()=>{
+    const y=Math.min(max,Math.max(0,scrollY)),dy=y-last;last=y;
+    if(!mine||!dy)return;
+    if(y<=6||max<160){acc=0;navFold(false);return;}
+    acc=dy>0===acc>0?acc+dy:dy;
+    if(acc>22&&y>48)navFold(true);else if(acc<-12)navFold(false);
+  },{passive:true});
+  /* changement de page : la barre revient, sauf quand une fiche s'ouvre ou se ferme par-dessus */
+  const rv=renderView;renderView=function(){const r=rv.apply(this,arguments),k=where();
+    if(k!==key){key=k;mine=false;acc=0;last=Math.max(0,scrollY);navFold(false);}return r;};
+  addEventListener('resize',()=>{lim();if(navFolded)navFold(false);});
+  /* repliée : un appui l'ouvre, il ne change pas d'onglet */
+  const bar=$('#nav');
+  bar.addEventListener('pointerdown',e=>{if(bar.classList.contains('clip'))e.stopImmediatePropagation();},true);
+  bar.addEventListener('click',e=>{if(navFolded){e.preventDefault();e.stopImmediatePropagation();acc=0;navFold(false);}},true);
+  bar.addEventListener('focusin',e=>{if(navFolded&&e.target.matches(':focus-visible'))navFold(false);});
+}
 /* v113 : le verre liquide se branche et se débranche à chaud (Paramètres > Apparence) */
 const glassPref=()=>lsGet('ondes-glass')!=='0';
 let glassLens=null,glassCv=null,glassReady=false;
@@ -11327,11 +11438,12 @@ function glassMount(){
 function glassSync(){
   document.documentElement.dataset.glass=glassPref()?'on':'off';
   if(!glassReady)return;
+  if(navMotion.matches)navFold(false,true);
   if(glassPref()&&!navMotion.matches)glassMount();else if(glassLens||glassCv)glassDrop();
   syncNav();segLensAll();
   document.querySelectorAll('[data-glass-pref]').forEach(x=>{x.checked=glassPref();});
 }
-{const base=syncNav;syncNav=function(){base.apply(this,arguments);if(glassLens){glassHL();try{glassLens.sync(true)}catch(e){}}};}
+{const base=syncNav;syncNav=function(){base.apply(this,arguments);if(glassLens){glassHL();if(!$('#nav').classList.contains('clip'))try{glassLens.sync(true)}catch(e){}}};}
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-glass-pref]')){lsSet('ondes-glass',e.target.checked?null:'0');glassSync();}});
 /* Montage après ouverture du tableau de bord */
 function mount78(){glassReady=true;glassSync();}
@@ -11364,7 +11476,9 @@ function segLensAll(){if(!/^(dark|light)?$/.test(document.documentElement.datase
     l.dataset.at=p.x+'/'+p.w;});}
 {let q=0;const later=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;segLensAll();});};
   document.addEventListener('click',()=>{later();setTimeout(later,60);},true);addEventListener('resize',later);new MutationObserver(()=>{later();setTimeout(later,60);}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-skin']});
-  const mo=new MutationObserver(()=>{segLensAll();mo.takeRecords();});const tgt=[document.querySelector('main'),document.getElementById('sheet'),document.getElementById('v-page')].filter(Boolean);
+  const SG='.seg,.tvsw,.segset,.themeseg,.chips',near=n=>n.nodeType===1&&!n.classList.contains('seglens')&&(n.matches(SG)||!!n.querySelector(SG)||!!(n.parentElement&&n.parentElement.matches(SG)));
+  /* v114 : une pochette qui se charge ou un chiffre qui défile ne remesure plus tous les menus */
+  const mo=new MutationObserver(ms=>{if(!ms.some(m=>m.type==='attributes'?m.attributeName==='hidden'||near(m.target):[...m.addedNodes].some(near)))return;segLensAll();mo.takeRecords();});const tgt=[document.querySelector('main'),document.getElementById('sheet'),document.getElementById('v-page')].filter(Boolean);
   tgt.forEach(t=>mo.observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']}));
   setTimeout(later,500);}
 /* v92 : la rangée de périodes garde sa position quand on change de période (avant elle revenait au début et la période choisie sortait de l'écran) */
@@ -11377,7 +11491,7 @@ function segLensAll(){if(!/^(dark|light)?$/.test(document.documentElement.datase
     const on=c.querySelector(':scope>.chip.on');if(!on)return;const cr=c.getBoundingClientRect(),or=on.getBoundingClientRect();
     if(or.left<cr.left+4||or.right>cr.right-4){c.scrollLeft+=or.left+or.width/2-(cr.left+cr.width/2);}
     CHS.set(k,c.scrollLeft);});};
-  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(ms=>{if(ms.some(m=>m.type==='attributes'||[...m.addedNodes].some(n=>n.nodeType===1&&(n.classList.contains('chips')||n.querySelector('.chips')))))fix();}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   setTimeout(fix,300);}
 setTimeout(()=>{if(DEDUPED>0)toast(plu(DEDUPED,'écoute')+' en double retirée'+(DEDUPED>1?'s':'')+' (fichier importé plusieurs fois)',5000);},2500);
 
