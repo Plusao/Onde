@@ -11575,7 +11575,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,tone:'k-gray',t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic k-gray">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, Ondes n’envoie rien ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils, réglages et connexions',attr:'data-setact="clear"',danger:true,tone:'red',chev:false})}</div>
-    <p class="sver">Ondes · v118</p>`;
+    <p class="sver">Ondes · v119</p>`;
   return `<div class="settings s2">${head}<h3 class="shd">Écoute</h3>${listen}<h3 class="shd">Apparence</h3>${look}<h3 class="shd">Tes données</h3>${data}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('change',e=>{if(e.target.id!=='liveUiSw')return;const on=e.target.checked;lsSet('ondes-nolive',on?'0':'1');if(!on){NP=null;try{renderNP();}catch(err){}}else{NP=amNow();try{pollNow();}catch(err){}AMS.lbNow();}renderNow();toast(on?'Lecteur en direct affiché':'Lecteur en direct masqué');});
@@ -11750,15 +11750,18 @@ function amParse(files,PLAY){
     eachRow(text,r=>{if(!idx){const H=r.map(N);idx={};for(const k in cols)idx[k]=cols[k].map(x=>H.indexOf(x)).filter(j=>j>=0);return;}
       cb(k=>{const a=idx[k];if(a)for(const j of a){const v=r[j];if(v!=null&&v!=='')return v;}return'';});});}
   const split=d=>{d=String(d||'');const j=d.indexOf(' - ');return j>0?{ar:d.slice(0,j).trim(),tr:d.slice(j+3).trim()}:{ar:'',tr:d.trim()};};
-  const plat=d=>{d=String(d||'').toLowerCase();if(!d)return'';if(/iphone|ios/.test(d))return'iPhone';if(/ipad/.test(d))return'iPad';if(/watch/.test(d))return'Apple Watch';if(/homepod/.test(d))return'HomePod';if(/tv/.test(d))return'Apple TV';if(/mac/.test(d))return'Mac';if(/android/.test(d))return'Android';if(/windows|pc/.test(d))return'Windows';if(/web|browser/.test(d))return'Web';if(/car/.test(d))return'Voiture';return'';};
+  const plat=d=>{d=String(d||'').toLowerCase();if(!d)return'';if(/iphone|ios/.test(d))return'iPhone';if(/ipad/.test(d))return'iPad';if(/watch/.test(d))return'Apple Watch';if(/homepod/.test(d))return'HomePod';if(/tv/.test(d))return'Apple TV';if(/mac/.test(d))return'Mac';if(/android/.test(d))return'Android';if(/windows|pc/.test(d))return'Windows';if(/console|playstation|xbox/.test(d))return'Console';if(/web|browser/.test(d))return'Web';if(/car/.test(d))return'Voiture';return'';};
   const reOf=x=>{x=String(x||'').toUpperCase();return x==='NATURAL_END_OF_TRACK'?'trackdone':x==='TRACK_SKIPPED_FORWARDS'?'fwdbtn':x==='TRACK_SKIPPED_BACKWARDS'?'backbtn':'endplay';};
-  const libT=new Map(),libId=new Map(),dayT=new Map();
-  const isAct=n=>/play\s*activity/i.test(n),isDay=n=>/daily\s*tracks/i.test(n),isRec=n=>/recently\s*played/i.test(n),isLib=n=>/library\s*tracks/i.test(n)&&/\.json$/i.test(n);
+  const libT=new Map(),libId=new Map(),dayT=new Map(),dayD=new Map(),oldT=new Map();
+  const one=(m,k,ar)=>{const o=m.get(k);if(o===undefined)m.set(k,ar);else if(o&&T(o)!==T(ar))m.set(k,false);};
+  const isAct=n=>/play\s*activity/i.test(n),isDay=n=>/daily\s*tracks/i.test(n),isRec=n=>/recently\s*played/i.test(n),isLib=n=>/library\s*tracks/i.test(n)&&/\.json$/i.test(n),isOld=n=>/track\s*play\s*history/i.test(n);
   let used=0;
   /* 1. bibliothèque : titre -> artiste/album */
   for(const f of files)if(isLib(f.n)){try{const a=JSON.parse(f.t);if(Array.isArray(a)){used++;for(const x of a){const tr=x.Title||x.Name,ar=x.Artist||x['Album Artist'];if(!tr||!ar)continue;const v={tr,ar,al:x.Album||''};
     for(const id of [x['Track Identifier'],x['Apple Music Track Identifier'],x['Purchased Track Identifier']])if(id)libId.set(String(id),v);
     const k=T(tr),o=libT.get(k);if(o===undefined)libT.set(k,v);else if(o&&T(o.ar)!==T(ar))libT.set(k,false);}}}catch(e){}}
+  /* v119 : le journal détaillé d'Apple ne donne pas l'artiste. On le retrouve par le même titre écouté le même jour, sinon dans les autres listes */
+  for(const f of files)if(/\.csv$/i.test(f.n)&&(isOld(f.n)||isRec(f.n)))table(f.t,{d:['trackname','trackdescription']},g=>{const x=split(g('d'));if(x.tr&&x.ar)one(oldT,T(x.tr),x.ar);});
   /* 2. écoutes par jour */
   const day=[];let hasDay=false;
   const DC={mt:['mediatype'],id:['trackidentifier'],desc:['trackdescription','itemdescription','trackname','songname'],dp:['dateplayed','date'],hr:['hours','hour'],pc:['playcount'],sc:['skipcount'],ms:['playdurationmilliseconds','playduration']};
@@ -11772,8 +11775,8 @@ function amParse(files,PLAY){
       if(!ar&&lt)ar=lt.ar;
       if(!ar)return;
       if(!al&&lt&&T(lt.ar)===T(ar))al=lt.al;
-      const k=T(tr),o=dayT.get(k);if(o===undefined)dayT.set(k,ar);else if(o&&T(o)!==T(ar))dayT.set(k,false);
-      const dp=g('dp').replace(/[^0-9]/g,'');if(dp.length<8)return;
+      one(dayT,T(tr),ar);
+      const dp=g('dp').replace(/[^0-9]/g,'');if(dp.length<8)return;one(dayD,dp.slice(0,8)+T(tr),ar);
       const y=+dp.slice(0,4),mo=+dp.slice(4,6)-1,d=+dp.slice(6,8);
       let hrs=g('hr').split(/[^0-9]+/).filter(x=>x!=='').map(Number).filter(h=>h>=0&&h<24);if(!hrs.length)hrs=[12];
       const n=Math.min(500,Math.max(0,parseInt(g('pc'),10)||0)),skc=Math.min(500,Math.max(0,parseInt(g('sc'),10)||0));
@@ -11785,8 +11788,8 @@ function amParse(files,PLAY){
       for(let i=0;i<skc;i++){const h=hrs[i%hrs.length];day.push({t:new Date(y,mo,d,h,59,29-Math.min(29,i)).getTime(),u:'',ms:0,tr,ar,al,sk:true,sh:null,pf:'',re:'fwdbtn',svc:'am'});}
     });}
   /* 3. journal détaillé, écoute par écoute */
-  const act=[];let actRows=0,actMiss=0;
-  const AC={et:['eventtype'],ms:['playdurationmilliseconds'],mt:['mediatype','itemtype'],tr:['songname','contentname','itemname','trackname','title'],ar:['artistname','containerartistname','artist'],al:['albumname','containeralbumname','album'],md:['mediadurationinmilliseconds'],st:['eventstarttimestamp','eventreceivedtimestamp'],en:['eventendtimestamp'],re:['endreasontype'],sh:['shuffleplay','shuffle'],dv:['devicetype','clientplatform','devicemodel','deviceos']};
+  const act=[],lost=[];let actRows=0,actMiss=0;
+  const AC={et:['eventtype'],ms:['playdurationmilliseconds'],mt:['mediatype','itemtype'],tr:['songname','contentname','itemname','trackname','title'],ar:['artistname','containerartistname','artist'],al:['albumname','containeralbumname','album'],md:['mediadurationinmilliseconds'],st:['eventstarttimestamp','eventreceivedtimestamp'],en:['eventendtimestamp'],p0:['startpositioninmilliseconds'],p1:['endpositioninmilliseconds'],re:['endreasontype'],sh:['shuffleplay','shuffle'],dv:['devicetype','clientplatform','devicemodel','deviceos']};
   for(const f of files)if(isAct(f.n)&&/\.csv$/i.test(f.n)){used++;
     table(f.t,AC,g=>{
       const et=g('et').toUpperCase();
@@ -11794,18 +11797,26 @@ function amParse(files,PLAY){
       if(et&&et!=='PLAY_END')return;if(!et&&ms<=0)return;
       if(/video/i.test(g('mt')))return;
       const tr=g('tr');if(!tr)return;actRows++;
-      let ar=g('ar'),al=g('al');const lt=libT.get(T(tr));
-      if(!ar&&lt)ar=lt.ar;
-      if(!ar){const a=dayT.get(T(tr));if(a)ar=a;}
-      if(!ar){actMiss++;return;}
-      if(!al&&lt&&T(lt.ar)===T(ar))al=lt.al;
       const md=parseInt(g('md'),10)||0;
       if(ms<0)ms=0;if(md>0&&ms>md*3)ms=md;if(ms>3*3600e3)ms=md||0;
       const st=Date.parse(g('st')),en=Date.parse(g('en'));
-      const t=Number.isFinite(st)?st:Number.isFinite(en)?en-ms:NaN;if(!Number.isFinite(t))return;
+      const t=Number.isFinite(st)?st:Number.isFinite(en)?en-ms:NaN;
+      let ar=g('ar'),al=g('al');const k=T(tr),lt=libT.get(k);
+      if(!ar&&Number.isFinite(t))for(const h of [0,1,-1]){const x=new Date(t+h*864e5).toISOString().slice(0,10).replace(/-/g,''),v=dayD.get(x+k);if(v){ar=v;break;}}
+      if(!ar)ar=(lt&&lt.ar)||dayT.get(k)||oldT.get(k)||'';
+      if(!al&&lt&&ar&&T(lt.ar)===T(ar))al=lt.al;
+      if(!Number.isFinite(t))return;
       const re=reOf(g('re')),shv=g('sh').toLowerCase();
-      act.push({t,u:'',ms,tr,ar,al,sk:re==='fwdbtn'&&ms<PLAY,sh:shv==='true'?true:shv==='false'?false:null,pf:plat(g('dv')),re,svc:'am'});
+      (ar?act:lost).push({t,u:'',ms,tr,ar,al,sk:re==='fwdbtn'&&ms<PLAY,sh:/true|_on$/.test(shv)?true:/false|_off$/.test(shv)?false:null,pf:plat(g('dv')),re,svc:'am',p0:parseInt(g('p0'),10)||0,p1:parseInt(g('p1'),10)||0});
     });}
+  /* encore sans artiste : même album qu'un son connu, ou même titre sans sa parenthèse */
+  if(lost.length){const alb=new Map(),bT=new Map(),cut=k=>k.replace(/\s*[([].*$/,'');for(const r of act)if(r.al)one(alb,T(r.al),r.ar);
+    for(const m of [dayT,oldT])for(const[k,v]of m){const b=cut(k);if(b)v?one(bT,b,v):bT.set(b,false);}
+    for(const r of lost){r.ar=(r.al&&alb.get(T(r.al)))||bT.get(cut(T(r.tr)))||'';r.ar?act.push(r):actMiss++;}}
+  const actN=act.length,raw=act.map(r=>r.t+'\u0002'+r.tr);
+  /* v119 : Apple note une ligne à chaque pause. Un son repris là où il s'était arrêté reste une seule écoute */
+  act.sort((a,b)=>a.t-b.t);{let w=0;for(const r of act){const p=w?act[w-1]:null;
+    if(p&&p.tr===r.tr&&p.ar===r.ar&&r.p0>1500&&Math.abs(r.p0-p.p1)<4000&&r.t-p.t<432e5){p.ms+=r.ms;p.p1=r.p1;p.re=r.re;p.sk=r.re==='fwdbtn'&&p.ms<PLAY;if(!p.al)p.al=r.al;}else act[w++]=r;}act.length=w;for(const r of act){delete r.p0;delete r.p1;}}
   /* 4. récemment écoutés (dernier recours) */
   const rec=[];
   const RC={desc:['trackdescription','itemdescription','trackname'],t:['lastplayeddate','dateplayed','lastplayed'],ms:['mediadurationinmilliseconds','playdurationmilliseconds','duration']};
@@ -11814,11 +11825,11 @@ function amParse(files,PLAY){
       const t=Date.parse(g('t'));if(!Number.isFinite(t))return;
       rec.push({t,u:'',ms:parseInt(g('ms'),10)||180000,tr,ar,al:'',sk:false,sh:null,pf:'',re:'trackdone',svc:'am'});});}
   let out=[],how='';
-  if(act.length&&(!hasDay||act.length>=actRows*.7)){out=act;how='journal détaillé';}
+  if(act.length&&(!hasDay||actN>=actRows*.7)){out=act;how='journal détaillé';}
   else if(day.length){out=day;how='historique par jour';}
   else if(act.length){out=act;how='journal détaillé';}
   else if(rec.length){out=rec;how='derniers sons écoutés';}
-  return{out,files:used,how,miss:out===act?actMiss:0,noArt:actRows>0&&!act.length&&!day.length};
+  return{out,files:used,how,raw:out===act?raw:[],miss:out===act?actMiss:0,noArt:actRows>0&&!act.length&&!day.length};
 }
 function amParseInWorker(files){return new Promise(res=>{try{const code=`const amParse=${amParse.toString()};onmessage=e=>{let r=null;try{r=amParse(e.data,${PLAY});}catch(err){}postMessage(r);};`;
   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'})),w=new Worker(url);URL.revokeObjectURL(url);const to=setTimeout(()=>{w.terminate();res(null);},180000);
@@ -11828,21 +11839,23 @@ const AM_FILE=n=>/apple\s*music|play\s*activity|daily\s*tracks|recently\s*played
 async function amCollect(zip,out,depth){
   for(const[name,zf]of Object.entries(zip.files)){if(zf.dir)continue;const base=name.split('/').pop();
     if(/\.zip$/i.test(base)&&depth<3){try{await amCollect(await JSZip.loadAsync(await zf.async('arraybuffer')),out,depth+1);}catch(e){}continue;}
-    if(AM_FILE(base)&&/\.(csv|json)$/i.test(base)&&!/video|playlist|container|favorites|likes|radio|lyric/i.test(base))out.push({n:base,t:await zf.async('string')});}
+    if(AM_FILE(base)&&/\.(csv|json)$/i.test(base)&&!/video|playlist|container|favorites|likes|radio|lyric|click|statistics|top content|onboarding/i.test(base))out.push({n:base,t:await zf.async('string')});}
 }
-async function amMerge(recs,nfiles,how,miss){
+async function amMerge(recs,R,note){const how=R.how;
   if(!pendingTarget){toast('Choisis un compte avant d\'importer');return 0;}
   const target=pendingTarget,base=PD[target]||[];let added=0;
   const seen=new Set(base.map(playKey));
   /* v102 : la synchro Apple reconstitue ses heures et ses durées. L'export couvre toute sa période : il remplace ces estimations */
   let lo=Infinity,hi=-Infinity;for(const r of recs){if(r.t<lo)lo=r.t;if(r.t>hi)hi=r.t;}
   const exact=how==='journal détaillé',srcTag=exact?'export':'estx';let swapped=0;
-  const merged=base.filter(r=>{const drop=r.src==='live'&&r.svc==='am'&&r.t>=lo-6*36e5&&r.t<=hi+6*36e5;if(drop)swapped++;return !drop;});
-  for(const r of recs){const k=playKey(r);if(seen.has(k))continue;seen.add(k);merged.push({...r,src:srcTag});added++;}
+  /* un export relu remplace sa version précédente, morceaux de pause compris */
+  const kt=(t,tr)=>t+'|'+trBase(tr),old=new Set((R.raw||[]).map(x=>{const i=x.indexOf('\u0002');return kt(x.slice(0,i),x.slice(i+1));})),had=new Set();
+  const merged=base.filter(r=>{if(r.svc!=='am')return true;const k=kt(r.t,r.tr0||r.tr);if(r.src==='export'&&old.has(k)){had.add(k);seen.delete(playKey(r));return false;}const drop=r.src==='live'&&r.t>=lo-6*36e5&&r.t<=hi+6*36e5;if(drop)swapped++;return !drop;});
+  for(const r of recs){const k=playKey(r);if(seen.has(k))continue;seen.add(k);merged.push({...r,src:srcTag});if(r.ms>=PLAY&&!had.has(kt(r.t,r.tr)))added++;}
   merged.sort((a,b)=>a.t-b.t);
   if(pendingNew&&pendingNew.id===target){profiles.push(pendingNew);pendingNew=null;}
   PD[target]=strip(merged);const stored78=await saveProfile(target);isDemo=false;setActive(target);if(!lsGet('ondes-svc')){lsSet('ondes-svc','apple');document.documentElement.dataset.svc='apple'}build();showApp();setTimeout(achCheck,600);
-  if(!stored78){toast('Statistiques visibles, mais sauvegarde impossible. Vérifie le stockage de cet appareil avant de fermer Ondes.',9000);return added}toast(added?`Apple Music : ${plu(added,'écoute')} importée${added>1?'s':''} (${how})${miss?` · ${nf.format(miss)} sans artiste ignorées`:''}`:'Apple Music : tout était déjà importé',6000);
+  if(!stored78){toast('Statistiques visibles, mais sauvegarde impossible. Vérifie le stockage de cet appareil avant de fermer Ondes.',9000);return added}const jj=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});toast((added?`Apple Music : ${plu(added,'écoute')} importée${added>1?'s':''}, du ${jj(lo)} au ${jj(hi)}.`:'Apple Music : tout était déjà importé.')+(note?' '+note:''),note?11000:7000);
   return added;
 }
 {const spImport=importFiles;
@@ -11856,13 +11869,13 @@ importFiles=async function(list){
   if(list.some(f=>/\.zip$/i.test(f.name))&&!window.JSZip){
  toast('Préparation de la lecture ZIP…');
  try{await loadZip78()}catch{toast('ZIP indisponible. Décompresse ton archive et choisis les fichiers JSON ou CSV.',6000);return}}
- const am=[],sp=[];let zipped=false;
+ const am=[],sp=[],empty=[];let zipped=false,bad=0;
   for(const f of list){
     if(/\.csv$/i.test(f.name)){try{am.push({n:f.name,t:await f.text()});}catch(e){}continue;}
     if(/\.json$/i.test(f.name)&&/library\s*tracks/i.test(f.name)){try{am.push({n:f.name,t:await f.text()});}catch(e){}continue;}
     if(/\.zip$/i.test(f.name)&&window.JSZip){
       try{toast('Lecture du zip…',60000);const z=await zipFile78(f);const names=Object.keys(z.files);
-        if(names.some(n=>AM_FILE(n.split('/').pop())||/apple|media.services/i.test(n))&&!names.some(n=>/streaming_history|streaminghistory/i.test(n))){zipped=true;await amCollect(z,am,0);continue;}}catch(e){}
+        if(!names.some(n=>/stream[^/]*\.json$/i.test(n))){const n0=am.length;await amCollect(z,am,0);zipped=true;if(am.length===n0)empty.push(names.some(n=>/game center/i.test(n))?'game':'');continue;}}catch(e){bad++;continue;}
     }
     sp.push(f);
   }
@@ -11871,8 +11884,9 @@ importFiles=async function(list){
     let R=await amParseInWorker(am);if(!R){try{R=amParse(am,PLAY);}catch(e){R=null;}}
     if(R&&!R.out.length&&R.noArt){toast('Ton journal Apple n’a pas les noms d’artistes. Ajoute aussi Apple Music - Play History Daily Tracks.csv ou Apple Music Library Tracks.json',7000);}
     else if(!R||!R.out.length){toast(zipped?'Aucune écoute trouvée dans ce zip Apple. Importe Apple Music Play Activity.csv ou Play History Daily Tracks.csv':'Fichiers Apple non reconnus. Il faut Apple Music Play Activity.csv ou Apple Music - Play History Daily Tracks.csv',6500);}
-    else{const recs=R.out.filter(r=>Number.isFinite(r.t)&&r.ms>=0&&r.tr&&r.ar);await amMerge(recs,R.files,R.how,R.miss);}
+    else{const recs=R.out.filter(r=>Number.isFinite(r.t)&&r.ms>=0&&r.tr&&r.ar);await amMerge(recs,R,empty.includes('game')?'L’autre lot ne contient que tes jeux Game Center, rien à prendre.':empty.length?'L’autre lot ne contient pas d’écoutes, rien à prendre.':'');}
   }
+  else if(!sp.length)toast(bad?'Ce zip ne s’ouvre pas. Retélécharge-le puis réessaie.':empty.includes('game')?'Ce lot Apple ne contient que tes jeux Game Center. Tes écoutes sont dans l’autre lot, choisis-le aussi.':'Pas d’écoutes dans ce zip. Si Apple t’a envoyé plusieurs lots, choisis-les tous.',9000);
   if(sp.length)await spImport(sp);
 };}
 
@@ -12111,7 +12125,7 @@ document.addEventListener('click',e=>{
 });
 function exportGuide(s){
  const apple=s==='apple';
- return `<details><summary>Obtenir mon historique ${svcName(s)}</summary><ol><li>${apple?'Sur <a href="https://privacy.apple.com/" target="_blank" rel="noopener">Données et confidentialité Apple</a>, demande une copie de tes données. Sélectionne les informations sur les services multimédias Apple.':'Ouvre les <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">réglages de confidentialité Spotify</a> et demande ton historique de streaming étendu.'}</li><li>Quand tu reçois le lien par e-mail, télécharge le ZIP.</li><li>Reviens ici et sélectionne le ZIP ou ${apple?'les fichiers Apple Music Play Activity.csv et Play History Daily Tracks.csv':'les fichiers Streaming_History_Audio au format JSON'}.</li></ol><button class="action minor" data-impsheet>Importer mes fichiers</button></details>`;
+ return `<details><summary>Obtenir mon historique ${svcName(s)}</summary><ol><li>${apple?'Sur <a href="https://privacy.apple.com/" target="_blank" rel="noopener">Données et confidentialité Apple</a>, demande une copie de tes données. Sélectionne les informations sur les services multimédias Apple.':'Ouvre les <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">réglages de confidentialité Spotify</a> et demande ton historique de streaming étendu.'}</li><li>Quand tu reçois le lien par e-mail, télécharge le ZIP.${apple?' S’il y a plusieurs lots, prends-les tous.':''}</li><li>Reviens ici et sélectionne le ZIP ou ${apple?'les fichiers Apple Music Play Activity.csv et Play History Daily Tracks.csv':'les fichiers Streaming_History_Audio au format JSON'}.</li></ol><button class="action minor" data-impsheet>Importer mes fichiers</button></details>`;
 }
 function canSpotify(){return NATIVE||(!INFRAME&&location.origin===new URL(REDIRECT_URI).origin&&isSecureContext)}
 function webLink78(){return `<a class="action" href="${REDIRECT_URI}" target="_blank" rel="noopener">Ouvrir Ondes en ligne ↗</a>`}
