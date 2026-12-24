@@ -3270,6 +3270,8 @@ html body .mini.fold .td{opacity:0;pointer-events:none;transition:opacity .1s ea
 .wkr-x{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.72);padding-top:10px}
 .d30{background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),color-mix(in srgb,var(--tx) 7%,transparent) calc(25% - 1px) 25%)}
 html[data-theme=light] .polar.day{--dps:72%;--dpl:47%}
+.lvn b{display:block;font-size:17px;line-height:1.25;color:var(--tx)}.lvn p{margin:6px 0 14px;color:var(--mut);font-size:14.5px;line-height:1.45}
+.lvnb{display:flex;gap:8px}.lvnb .btn{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 /* petits écrans et paysage : un écran du Wrapped peut dépasser et défiler, au lieu d'être coupé */
 @media(max-height:760px){
   .ws{height:auto;min-height:100%}
@@ -8186,7 +8188,7 @@ const DEV_FR={iPhone:'Téléphone',Android:'Téléphone',iPad:'Tablette',Windows
 function agoTxt(t){const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'à l’instant':m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' j';}
 function agoLong(t){const v=agoTxt(t);return v==='à l’instant'?v:'il y a '+v;}
 function agoTick(){document.querySelectorAll('[data-ago]').forEach(e=>{const v=agoTxt(+e.dataset.ago);if(e.textContent!==v)e.textContent=v;});}
-setInterval(agoTick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)agoTick();});
+setInterval(()=>{agoTick();dayTick();if(!document.hidden)saveDue();},60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)return;agoTick();dayTick();if(showFresh.due)showFresh();saveDue();});
 function homeQuick(A,T){
   if(!A.length)return'';
   const a=A.slice(0,4),t=T.slice(0,4);
@@ -8667,6 +8669,32 @@ var tabCached=t=>{const e=$('#v-'+t);return KEEP_TABS.has(t)&&!!e&&!!e.firstChil
 const viewSig=()=>[typeof FEATV!=='undefined'?FEATV:0,period,ALL.length,maxT,Object.keys(HIDE).length,active,isDemo,PLAY,dn(Date.now()),typeof wrapYear!=='undefined'?wrapYear:''].join('|');
 function setRoot(r){const same=r===root&&!stack.length;if(!stack.length)SCR[root]=scrollY;if(same){scrollTo({top:0,behavior:navMotion.matches?'instant':'smooth'});return;}root=r;stack=[];TAB_SWITCH=true;try{renderView();}finally{TAB_SWITCH=false;}scrollTo(0,SCR[r]||0);}
 function refresh(){F=filt();renderView();}
+/* v120 : une écoute reçue se voit tout de suite, où que tu sois. On attend seulement que tu ne touches plus l'écran, et rien ne bouge ni ne se rejoue */
+let SHOW_T=0,IN_AT=Date.now(),DAY_SEEN=dn(Date.now());
+addEventListener('pointerdown',()=>{IN_AT=Date.now();},{passive:true,capture:true});
+const FRESH_PG=/^(day|time|habits|disc|rec|ach|rank|top)/,FX_SEL='.bc,.stk,.miss,.card,.wkc,.wide,.now,.ach,.dcard,.plc,.combo,.tiles .tile';
+const uiBusy=()=>document.hidden||navPending||performance.now()-LAST_IN<900||['story','sheet','srch','npv','vc','w26'].some(i=>{const o=document.getElementById(i);return o&&!o.hidden;})||/^(sIn|srchIn|lbIn)$/.test((document.activeElement||{}).id||'')||!!document.querySelector('main .view:not([hidden]) .ipmore.open')||(stack.length&&stack[stack.length-1].n==='item');
+function quietView(){
+  const y=scrollY,side=()=>{const n={},o=[];document.querySelectorAll('main .view:not([hidden]) [class]').forEach(e=>{const k=e.className;if(typeof k!=='string')return;n[k]=(n[k]||0)+1;o.push([k+'|'+n[k],e]);});return o;};
+  const sl=new Map();for(const[k,e]of side())if(e.scrollLeft>0)sl.set(k,e.scrollLeft);
+  renderView();
+  document.querySelectorAll('main .view:not([hidden])').forEach(v=>{v.querySelectorAll(FX_SEL).forEach(e=>{e.dataset.fx='1';});
+    v.querySelectorAll('[data-count]').forEach(e=>{const n=+e.dataset.count;e.dataset.cd='1';if(Number.isFinite(n))e.textContent=nf.format(n);});
+    try{v.getAnimations({subtree:true}).forEach(a=>{try{a.finish();}catch(e){}});}catch(e){}});
+  if(sl.size)for(const[k,e]of side())if(sl.has(k))e.scrollLeft=sl.get(k);
+  scrollTo(0,y);}
+function showFresh(){
+  clearTimeout(SHOW_T);if($('#app').hidden){if(ALL.length)showApp();return;}
+  renderNow();
+  (function step(){
+    if(document.hidden)return void(showFresh.due=true);
+    if(uiBusy()){SHOW_T=setTimeout(step,600);return;}
+    showFresh.due=false;const pg=stack[stack.length-1];
+    if(pg?FRESH_PG.test(pg.n):['home','artists','me'].includes(root)||(['foryou','explore'].includes(root)&&scrollY<120))try{quietView();}catch(e){console.error(e);}
+  })();}
+/* passé minuit, « Aujourd'hui » repart sur le bon jour sans relancer l'app */
+function dayTick(){const t=dn(Date.now()),old=DAY_SEEN;if(t===old)return;DAY_SEEN=t;if(!ALL.length||isDemo)return;
+  const pg=stack[stack.length-1];if(pg&&pg.n==='day'&&pg.d===old&&Date.now()-IN_AT>12e5)pg.d=t;build();F=filt();showFresh();}
 function showApp(){setTimeout(()=>{try{matchPending();}catch(e){}},400);
   const has=ALL.length>0;
   if(!has)loadLoginArt();
@@ -8714,13 +8742,20 @@ const del=k=>store('readwrite').then(st=>new Promise(r=>{const q=st.delete(k);q.
 const strip=l=>l.map(({t,u,ms,tr,tr0,ar:arN,ar0,al:alN,al0,sk,sh,pf,re,src,svc,xa})=>{const ar=ar0??arN,al=al0??alN;const o=svc?{t,u:u||'',ms,tr:tr0||tr,ar,al,sk,sh,pf,re,src,svc}:{t,u:u||'',ms,tr:tr0||tr,ar,al,sk,sh,pf,re,src};if(Array.isArray(xa)&&xa.length)o.xa=xa.filter(x=>typeof x==='string').slice(0,12);return o;});
 const listenKey=r=>r.u?'id:'+r.u:nz(trBase(r.tr0||r.tr))+'\u0001'+nz(r.ar0??r.ar);
 const playKey=r=>r.t+'|'+trBase(r.tr0||r.tr)+'\u0001'+(r.ar0??r.ar)+'|'+r.ms;
+/* v120 : après une longue pause, l'iPhone coupe parfois la base sans prévenir. On abandonne au bout de 9 s, on la rouvre et on réessaie */
+const SAVE_DUE=new Set();
+function saveTry(id){return new Promise(resolve=>{let tx=null,over=false;
+ const end=v=>{if(over)return;over=true;clearTimeout(to);resolve(v);};
+ const to=setTimeout(()=>{try{tx&&tx.abort();}catch(e){}end('mort');},9000);
+ idb().then(db=>{if(over)return;tx=db.transaction('kv','readwrite');const st=tx.objectStore('kv');
+  tx.oncomplete=()=>end(true);tx.onabort=()=>end(tx.error&&tx.error.name==='QuotaExceededError'?false:'mort');
+  st.put(profiles,'profiles');if(id)st.put(strip(PD[id]||[]),'recs:'+id);}).catch(()=>end('mort'));});}
+function idbReset(){const p=db78;db78=null;if(p)Promise.resolve(p).then(db=>db.close()).catch(()=>{});}
 async function saveProfile(id){
- try{const db=await idb();return await new Promise(resolve=>{
- const tx=db.transaction('kv','readwrite'),st=tx.objectStore('kv');
- tx.oncomplete=()=>resolve(true);tx.onabort=()=>resolve(false);
- st.put(profiles,'profiles');if(id)st.put(strip(PD[id]||[]),'recs:'+id);
- })}catch{return false}
-}
+ let r=await saveTry(id);if(r==='mort'){idbReset();r=await saveTry(id);if(r==='mort')idbReset();}
+ if(id){if(r===true)SAVE_DUE.delete(id);else SAVE_DUE.add(id);}
+ return r===true;}
+async function saveDue(){for(const id of [...SAVE_DUE]){if(!profiles.some(p=>p.id===id)){SAVE_DUE.delete(id);continue;}if(!(await saveProfile(id)))break;}}
 async function migrateLegacy(){
   const db=await idb();
   return new Promise((resolve,reject)=>{
@@ -9040,15 +9075,16 @@ async function liveCallback(callback){
 let renewing78;async function token(){if(renewing78)return renewing78;renewing78=obtain78().finally(()=>renewing78=null);return renewing78}
 async function obtain78(){
   if(L.access&&Date.now()<L.exp)return L.access;if(!L.refresh)return null;const original78=L.refresh;
-  try{const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:L.refresh,client_id:L.cid})});
+  try{const r=await fetchT('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:L.refresh,client_id:L.cid})});
     if(L.refresh!==original78)return null;if(!r.ok){if(r.status!==400&&r.status!==401){liveErr='Spotify est temporairement indisponible. Réessaie plus tard.';return null}L.access=null;L.refresh=null;livePersist();liveErr='Ta session Spotify a expiré, reconnecte-toi.';return null;}
     const fresh=await r.json();if(L.refresh!==original78)return null;saveTok(fresh);return L.access;}catch(e){liveErr='Connexion à Spotify interrompue. Réessaie en ligne.';return null;}
 }
 let apiWait78=0;
+async function fetchT(u,o={},ms=20000){const c=new AbortController(),to=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(to);}}
 async function api(path,retry=true){
   if(Date.now()<apiWait78)return null;
   const t=await token();if(!t)return null;
-  let r;try{r=await fetch('https://api.spotify.com/v1'+path,{headers:{Authorization:'Bearer '+t}});}catch(e){return null;}
+  let r;try{r=await fetchT('https://api.spotify.com/v1'+path,{headers:{Authorization:'Bearer '+t}});}catch(e){return null;}
   if(r.status===429){const s=Math.min(600,Math.max(2,parseInt(r.headers.get('Retry-After')||'5',10)||5));apiWait78=Date.now()+s*1000;return null;}
   if(r.status===204)return{empty:true};
   if(r.status===401&&retry){L.exp=0;return api(path,false);}
@@ -9085,9 +9121,8 @@ async function recent78(silent){
     a.push(-r.t);idx.set(k,a);base.push(r);added++;}
   /* v102 : Spotify ne rend que les 50 derniers sons : si le plus ancien est plus récent que ta dernière écoute connue, il manque peut-être des écoutes */
   {const ts=j.items.map(x=>Date.parse(x.played_at)).filter(Number.isFinite);if(ts.length>=50){const oldest=Math.min(...ts);let prev=0;for(const r of base)if(r.t<oldest-60000&&r.t>prev)prev=r.t;if(prev&&oldest-prev>45*6e4)lsSet('ondes.gap',JSON.stringify({a:prev,b:oldest}));}}
-  if(added){if(!(await saveProfile(L.pid)))toast('Écoutes reçues mais pas enregistrées : stockage plein ?',6000);
-    if(!isDemo&&(active==='all'||active===L.pid)){build();F=filt();
-      setTimeout(achCheck,800);if($('#app').hidden){showApp();}else{const calm=$('#story').hidden&&$('#sheet').hidden&&$('#srch').hidden&&!/^(sIn|srchIn)$/.test((document.activeElement||{}).id||'')&&!stack.length&&scrollY<120;if(calm)renderView();else renderNow();}}
+  if(added){if(!isDemo&&(active==='all'||active===L.pid)){build();F=filt();setTimeout(achCheck,800);showFresh();}
+    saveProfile(L.pid).then(ok=>{if(!ok)toast('Écoutes reçues mais pas encore enregistrées, Ondes réessaie. Stockage plein ?',6000);});
     if(!silent)toast(`+${added} écoute${added>1?'s':''} synchronisée${added>1?'s':''}`);}
   return added;
 }
@@ -9108,7 +9143,7 @@ document.addEventListener('click',async e=>{
   const ws=T.closest('[data-wstory]');if(ws){openWrapped(+ws.dataset.wstory);return;}
   const sh=T.closest('[data-share]');if(sh){closeStory();shareImage(sh.dataset.share);return;}
   if(T.closest('[data-sharego]')){shareGo();return;}
-  if(T.closest('#bRef')){const b=$('#bRef');b.classList.add('spin');if(liveOn()||amLiveOn()){const n=(liveOn()?await syncRecent(true):0)+(amLiveOn()?await AMS.sync(true):0);if(liveOn())await pollNow();toast(n?`+${plu(n,'écoute')} synchronisée${n>1?'s':''}`:'Tout est à jour');}else{await loadAll();build();showApp();toast('Actualisé');}setTimeout(()=>b.classList.remove('spin'),500);return;}
+  if(T.closest('#bRef')){const b=$('#bRef');b.classList.add('spin');if(liveOn()||amLiveOn()){const n=(liveOn()?await syncRecent(true):0)+(amLiveOn()?await AMS.sync(true):0);if(liveOn())await pollNow();toast(n?`+${plu(n,'écoute')} synchronisée${n>1?'s':''}`:amLiveOn()?AMS.none():'Tout est à jour');}else{await loadAll();build();showApp();toast('Actualisé');}setTimeout(()=>b.classList.remove('spin'),500);return;}
   if(T.closest('[data-closenp]')){closeNP();return;}
   const ht=T.closest('[data-hidetoggle]');if(ht){hideItem(ht.dataset.hidetoggle);return;}
   if(T.closest('[data-vc]')){openVC();return;}
@@ -10042,7 +10077,7 @@ setInterval(()=>{const t=document.getElementById('tdayMin');if(t)t.textContent=M
   },{passive:true});
   const settle=(m,off)=>{m.style.transition='transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s';m.style.transform='translate3d(0,0,0)';m.style.opacity='1';};
   addEventListener('touchend',async e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy,fast=Date.now()-st<600;
-    if(pull&&dyMax>130&&Math.abs(dx)<60){ptr.classList.add('spin');ptr.style.transform='translate(-50%,30px)';if(liveOn()||amLiveOn()){const n=(liveOn()?await syncRecent(true):0)+(amLiveOn()?await AMS.sync(true):0);if(liveOn())await pollNow();toast(n?`+${plu(n,'écoute')} synchronisée${n>1?'s':''}`:(liveErr||'Déjà à jour'));}else toast('Connecte le live '+svcName()+' pour synchroniser');ptr.classList.remove('spin');}
+    if(pull&&dyMax>130&&Math.abs(dx)<60){ptr.classList.add('spin');ptr.style.transform='translate(-50%,30px)';if(liveOn()||amLiveOn()){const n=(liveOn()?await syncRecent(true):0)+(amLiveOn()?await AMS.sync(true):0);if(liveOn())await pollNow();toast(n?`+${plu(n,'écoute')} synchronisée${n>1?'s':''}`:(liveErr||(amLiveOn()?AMS.none():'Déjà à jour')),4500);}else toast('Connecte le live '+svcName()+' pour synchroniser');ptr.classList.remove('spin');}
     ptr.style.transform='';ptr.style.opacity=0;pull=false;
     if(drag){drag=false;const tg=target(dx);const commit=tg&&(Math.abs(dx)>Math.min(innerWidth*.22,110)||(fast&&Math.abs(dx)>50));
       if(commit){document.body.dataset.swdir=dx<0?'l':'r';try{setRoot(tg);}catch(err){console.error(err);}}
@@ -10522,8 +10557,18 @@ function dayRecord(){return memo('dayrec',()=>{const m=new Map();for(const r of 
 function avgLine(vals,mx){const a=vals.filter(v=>v>0);if(a.length<2||!mx)return'';const p=Math.min(96,sum(a,v=>v)/a.length/mx*100);return`<b class="avgl" style="bottom:${p.toFixed(1)}%" aria-hidden="true"></b>`;}
 function todayCard(){if(!ALL.length)return'';const t=TODAY(),L=dayRecs(t),base=sum(L,r=>r.ms),tot=base+liveTodayExtra(),y=sum(dayRecs(t-1),r=>r.ms);
   const W=dayTotals(t-6,t),mx=Math.max(1,maxOf(W.a)),plays=L.filter(r=>r.ms>=PLAY).length,last=L[L.length-1];
-  return`<button class="bc tdc" data-dayopen="${t}"><div class="bl">Aujourd'hui${CHEV}</div><div class="tdrow"><div style="min-width:0"><div class="bn"><span class="tdlive" data-base="${base}">${nf.format(Math.floor(tot/6e4))}</span><small> min</small></div><div class="bs">${plays} écoute${plays>1?'s':''}${y&&tot>0?' · '+deltaHtml(tot,y,'vs hier'):''}</div></div><div class="wk7">${W.a.map((v,i)=>`<i class="${i===6?'on':''}" style="--h:${Math.max(6,v/mx*100)}%;--k:${i}"><span>${wdLetter(t-6+i)}</span></i>`).join('')}${avgLine(W.a,mx)}</div></div><div class="bs">${last?`Dernier son : <b>${esc(ttl(last.tr))}</b> · ${hhmm(last.t)}`:"Pas encore d'écoute aujourd'hui"}</div></button>`;}
+  return`<button class="bc tdc" data-dayopen="${t}"><div class="bl">Aujourd'hui${CHEV}</div><div class="tdrow"><div style="min-width:0"><div class="bn"><span class="tdlive" data-base="${base}">${nf.format(Math.floor(tot/6e4))}</span><small> min</small></div><div class="bs">${plays} écoute${plays>1?'s':''}${y&&tot>0?' · '+deltaHtml(tot,y,'vs hier'):''}</div></div><div class="wk7">${W.a.map((v,i)=>`<i class="${i===6?'on':''}" style="--h:${Math.max(6,v/mx*100)}%;--k:${i}"><span>${wdLetter(t-6+i)}</span></i>`).join('')}${avgLine(W.a,mx)}</div></div><div class="bs">${last?`Dernier son : <b>${esc(ttl(last.tr))}</b> · ${hhmm(last.t)}`:(!isDemo&&AMS.lbOn()&&AMS.gotTxt()?'Dernière écoute reçue '+esc(AMS.gotTxt()):"Pas encore d'écoute aujourd'hui")}</div></button>`;}
 setInterval(()=>{document.querySelectorAll('.tdlive').forEach(el=>{el.textContent=nf.format(Math.floor((+el.dataset.base+liveTodayExtra())/6e4));});},1000);
+function liveNote(){
+  if(isDemo||INFRAME||!ALL.length)return'';
+  const box=(t,p,b)=>`<div class="card lvn"><b>${t}</b><p>${p}</p><div class="lvnb">${b}</div></div>`;
+  if(!liveAny())return box('Aucun compte relié','Tes nouvelles écoutes n’arrivent plus ici.',`<button class="btn" ${SVC()==='apple'?'data-amsheet':'data-livesheet'}>Relier ${svcName()}</button>`);
+  if(!AMS.lbOn())return'';
+  setTimeout(()=>AMS.probe(),400);
+  const go='<button class="btn" data-amsync>Actualiser</button>',g=AMS.gotTxt();
+  if(AMS.err)return box('La synchro n’a pas marché',esc(AMS.err),go);
+  if(Date.now()-AMS.nowAt<18e5)return box('Ton son en cours est bien reçu','ListenBrainz met parfois du temps à ranger les écoutes terminées. Elles s’ajouteront ici toutes seules.',go);
+  return box(g?'Dernière écoute reçue '+esc(g):'En attente de ta première écoute','Ouvre FastScrobbler, elle rattrape les sons passés. Si elle les a déjà envoyés, c’est ListenBrainz qui a du retard : ils arriveront tout seuls.',go+`<a class="btn ghost" href="${FS_APP}" target="_blank" rel="noopener">FastScrobbler</a>`);}
 function pageDay(pg){
   const t=TODAY(),d=pg.d!=null?pg.d:t,first0=ALL.length?ALL[0].d:t;
   const L=dayRecs(d),live=d===t?liveTodayExtra():0,tot=sum(L,r=>r.ms)+live,plays=L.filter(r=>r.ms>=PLAY);
@@ -10535,7 +10580,7 @@ function pageDay(pg){
   const cmp=[];if(tot>0&&prevT)cmp.push(`<span>${deltaHtml(tot,prevT,'vs la veille')}</span>`);if(tot>0&&avg)cmp.push(`<span>${deltaHtml(tot,avg,'vs ta moyenne')}</span>`);if(rec.d===d&&tot>0)cmp.push('<span class="up">🏆 Ton record absolu</span>');
   if(cmp.length)h+=`<div class="dcmp">${cmp.join('')}</div>`;
   h+=`<div class="card"><h3>30 jours</h3>${d30Html(Math.min(t,d+(d<t-15?15:t-d)),d)}</div>`;
-  if(!L.length)return h+`<div class="card"><p class="mut">Aucune écoute ${d===t?"pour l'instant aujourd'hui":'ce jour-là'}.${rec.d!=null?` Ton record : <b>${fmtH(rec.v)}</b> le ${fmtDay(rec.d)}.`:''}</p></div>`;
+  if(!L.length)return h+(d===t?liveNote():'')+`<div class="card"><p class="mut">Aucune écoute ${d===t?"pour l'instant aujourd'hui":'ce jour-là'}.${rec.d!=null?` Ton record : <b>${fmtH(rec.v)}</b> le ${fmtDay(rec.d)}.`:''}</p></div>`;
   const ar=new Set(plays.map(r=>r.ar)),trs=new Set(plays.map(r=>r.k)),skN=L.filter(r=>r.sk).length,ph=hr.indexOf(maxOf(hr));
   h+=`<div class="tiles">${tile('Écoutes',nf.format(plays.length),'plus de 30 s')}${tile('Titres',nf.format(trs.size))}${tile('Artistes',nf.format(ar.size))}${tile('Heure forte',ph+'h',fmtH(hr[ph]))}${tile('Zappés',nf.format(skN),L.length?pct(skN/L.length):'')}${tile('Moyenne / jour',avg?Math.round(avg/6e4)+' min':'-','sur 30 jours')}</div>`;
   const f=plays[0]||L[0],l=plays[plays.length-1]||L[L.length-1];
@@ -11575,7 +11620,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,tone:'k-gray',t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic k-gray">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, Ondes n’envoie rien ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils, réglages et connexions',attr:'data-setact="clear"',danger:true,tone:'red',chev:false})}</div>
-    <p class="sver">Ondes · v119</p>`;
+    <p class="sver">Ondes · v120</p>`;
   return `<div class="settings s2">${head}<h3 class="shd">Écoute</h3>${listen}<h3 class="shd">Apparence</h3>${look}<h3 class="shd">Tes données</h3>${data}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('change',e=>{if(e.target.id!=='liveUiSw')return;const on=e.target.checked;lsSet('ondes-nolive',on?'0':'1');if(!on){NP=null;try{renderNP();}catch(err){}}else{NP=amNow();try{pollNow();}catch(err){}AMS.lbNow();}renderNow();toast(on?'Lecteur en direct affiché':'Lecteur en direct masqué');});
@@ -11912,11 +11957,16 @@ window.AMS={
     if(added)await this.commit(pid);
     return added;},
   async commit(pid){
-    if(!(await saveProfile(pid)))toast('Écoutes Apple reçues mais pas enregistrées : stockage plein ?',6000);
-    if(isDemo||(active!=='all'&&active!==pid))return;
-    build();F=filt();setTimeout(achCheck,800);
-    if($('#app').hidden){showApp();return;}
-    const calm=$('#story').hidden&&$('#sheet').hidden&&$('#srch').hidden&&!/^(sIn|srchIn)$/.test((document.activeElement||{}).id||'')&&!stack.length&&scrollY<120;if(calm)renderView();else renderNow();},
+    if(!isDemo&&(active==='all'||active===pid)){build();F=filt();setTimeout(achCheck,800);showFresh();}
+    saveProfile(pid).then(ok=>{if(ok)return;this.lbW=0;this.save();toast('Écoutes reçues mais pas encore enregistrées, Ondes réessaie. Stockage plein ?',6000);});},
+  /* v120 : dire clairement d'où vient le trou quand rien n'arrive */
+  nowAt:0,probeAt:0,
+  lastGot(){let m=0;for(const r of PD[this.pid]||[])if(r.svc==='am'&&r.src==='live'&&r.t>m)m=r.t;return m;},
+  gotTxt(){const t=this.lastGot();if(!t)return'';const k=dn(Date.now())-dn(t);return(k<=0?'aujourd’hui':k===1?'hier':k<7?new Date(t).toLocaleDateString('fr-FR',{weekday:'long'}):'le '+new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' à '+hhmm(t);},
+  none(){const t=this.lastGot();return this.err||(this.lbOn()&&t&&Date.now()-t>3*36e5?`Rien de nouveau sur ListenBrainz depuis ${this.gotTxt()}. Ouvre FastScrobbler pour rattraper.`:'Déjà à jour');},
+  async probe(){if(!this.lbOn()||Date.now()-this.probeAt<30000||!navigator.onLine)return;this.probeAt=Date.now();
+    try{const P=await this.lbGet('user/'+encodeURIComponent(this.lb)+'/playing-now');if(Array.isArray(P.listens)&&P.listens[0])this.nowAt=Date.now();}catch(e){return;}
+    const n=document.querySelector('.lvn');if(n)n.outerHTML=liveNote();},
   /* v104 : Apple Music gratuit. Une app iPhone envoie chaque écoute à ListenBrainz (service libre), Ondes lit cet historique avec le seul pseudo */
   async lbGet(path,n=0){
     const c=new AbortController(),to=setTimeout(()=>c.abort(),20000),wait=s=>new Promise(r=>setTimeout(r,Math.min(15,Math.max(1,s||3))*1000));let r,j=null;
@@ -11998,7 +12048,7 @@ window.AMS={
     try{const P=await this.lbGet('user/'+encodeURIComponent(who)+'/playing-now');if(this.lb!==who)return;
       const x=Array.isArray(P.listens)&&P.listens[0],r=x?this.lbRec({...x,listened_at:Date.now()/1000}):null;
       if(!r){if(AMNP&&AMNP.lb){if(NP===AMNP)NP=null;AMNP=null;renderNow();try{renderNP();}catch(e){}this.sync(true).catch(()=>{});}return;}
-      const key=nz(r.tr)+'|'+nz(r.ar);if(AMNP&&AMNP.lb===key){if(!NP||(NP.idle&&NP!==AMNP)){NP=AMNP;renderNow();try{renderNP();}catch(e){}}return;}
+      this.nowAt=Date.now();const key=nz(r.tr)+'|'+nz(r.ar);if(AMNP&&AMNP.lb===key){if(!NP||(NP.idle&&NP!==AMNP)){NP=AMNP;renderNow();try{renderNP();}catch(e){}}return;}
       if(AMNP&&AMNP.lb)this.sync(true).catch(()=>{});
       const ca=arCanon(r.ar),cr={tr:trCanon(r.tr,ca),ar:ca},ik=IKT(cr);
       const np=AMNP={u:'',tr:r.tr,ar:r.ar,arAll:x.track_metadata.artist_name,al:r.al,img:IMG.get(ik)||'',dur:r.ms||195000,prog:0,playing:true,at:Date.now(),svc:'am',lb:key};
@@ -12095,7 +12145,7 @@ document.addEventListener('click',async e=>{const T=e.target;
   if(v!==AMS.dev){if(AMS.user)AMS.logout();AMS.dev=v;AMS.err='';AMS.save();refresh78()}toast(v?'Jeton enregistré':'Jeton retiré');sheetAM();return;}
   if(T.closest('[data-amin]')){closeSheet();AMS.login();return;}
   if(T.closest('[data-amout]')){AMS.logout();AMS.err='';refresh78();sheetAM();toast('Apple Music déconnecté');return;}
-  if(T.closest('[data-amsync]')){closeSheet();toast('Synchronisation…',15000);const n=await AMS.sync(2);toast(n?`+${plu(n,'écoute')} Apple Music`:(AMS.err||'Déjà à jour'));return;}
+  if(T.closest('[data-amsync]')){closeSheet();toast('Synchronisation…',15000);const n=await AMS.sync(2);toast(n?`+${plu(n,'écoute')} Apple Music`:AMS.none(),5000);return;}
   const ln=T.closest('[data-amlink]');if(ln){AMS.pid=ln.dataset.amlink;AMS.save();sheetAM();if(AMS.lbOn())AMS.sync(true).catch(()=>{});return;}
   if(T.closest('[data-lblink]')){const b=T.closest('[data-lblink]'),i=$('#lbIn');if(b.disabled)return;b.disabled=true;b.textContent='Je vérifie…';i&&i.blur();const ok=await AMS.lbLink(i?i.value:'');if(!ok&&b.isConnected){b.disabled=false;b.textContent='Relier';}return;}
   if(T.closest('[data-lbout]')){AMS.lbUnlink();sheetAM();toast('Apple Music délié. Tes écoutes restent dans Ondes.',4000);return;}
