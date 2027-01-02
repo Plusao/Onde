@@ -2528,7 +2528,7 @@ html[data-skin=contrast] #empty .auth-hero:before{display:none}
 #sheet .btn,#sheet .tin,#sheet .opt,.segset button,.srow{min-height:44px}
 #sheet .tin{font-size:16px;min-width:0}
 #sheet .mut,.guide{line-height:1.55;font-size:15px;color:var(--mut)}
-.guide{clear:both;display:grid;gap:14px}
+.guide{clear:both;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .guide strong,.guide b{color:var(--tx)}
 .guide a:not(.action){color:var(--acc);text-decoration:underline}
 .guide ol{padding-left:22px}
@@ -9126,7 +9126,7 @@ const redirectUri=()=>NATIVE?'ondes://callback':REDIRECT_URI; // fixe : en file:
 const liveOn=()=>!!(L.cid&&L.refresh)&&!INFRAME;
 /* v77 : service principal (Spotify ou Apple Music) */
 /* v105 : le service suit le compte relié. Le choix manuel ne sert que si les deux sont reliés, ou aucun */
-const svcLinked=()=>{const a=[];try{if(amLiveOn())a.push('apple');if(L&&L.refresh)a.push('spotify');}catch(e){}return a;};
+const svcLinked=()=>{const a=[];try{if(amLiveOn())a.push(AMS.sp()?'spotify':'apple');if(L&&L.refresh&&!a.includes('spotify'))a.push('spotify');}catch(e){}return a;};
 const SVC=()=>{const a=svcLinked();if(a.length===1)return a[0];try{return localStorage.getItem('ondes-svc')==='apple'?'apple':'spotify';}catch(e){return'spotify';}};
 const svcOrder=()=>{const a=svcLinked(),s=SVC();return a.length===2?[s,s==='apple'?'spotify':'apple']:[s];};
 const svcName=s=>(s||SVC())==='apple'?'Apple Music':'Spotify';
@@ -9205,13 +9205,14 @@ async function liveCallback(callback){
     L.needCtl=false;
     const me=await api('/me');
     if(me?.display_name)L.name=me.display_name;
-    if(!me&&liveErr.startsWith('Spotify refuse')){
+    if(!me&&L.deny){
       liveDenied=true;
       L.access=null;
       L.refresh=null;
       livePersist();
-      emptyState();
-      toast("Spotify refuse ce compte : il n'est pas autorisé dans l'app",6000);
+      emptyState();renderNow();
+      /* au lieu d'un message qui disparaît : la raison et la solution */
+      setTimeout(sheetLive,Math.max(200,1900-(Date.now()-SPLASH_T0)));
       return;
     }
     /* v102 : chaque compte Spotify garde son propre profil */
@@ -9250,17 +9251,19 @@ async function obtain78(){
     const fresh=await r.json();if(L.refresh!==original78)return null;saveTok(fresh);return L.access;}catch(e){liveErr='Connexion à Spotify interrompue. Réessaie en ligne.';return null;}
 }
 let apiWait78=0;
+/* v122 : depuis 2026, Spotify coupe une app dès que le compte qui l'a créée n'a plus Premium, pour tout le monde */
+const SP_WHY={prem:'Spotify bloque la connexion directe : le compte qui a créé l’app n’a plus Premium.',user:'Spotify bloque ce compte : il n’est pas sur la liste de l’app.',x:'Spotify refuse la connexion directe pour ce compte.'};
 async function fetchT(u,o={},ms=20000){const c=new AbortController(),to=setTimeout(()=>c.abort(),ms);try{return await fetch(u,{...o,signal:c.signal});}finally{clearTimeout(to);}}
 async function api(path,retry=true){
   if(Date.now()<apiWait78)return null;
   const t=await token();if(!t)return null;
   let r;try{r=await fetchT('https://api.spotify.com/v1'+path,{headers:{Authorization:'Bearer '+t}});}catch(e){return null;}
   if(r.status===429){const s=Math.min(600,Math.max(2,parseInt(r.headers.get('Retry-After')||'5',10)||5));apiWait78=Date.now()+s*1000;return null;}
-  if(r.status===204)return{empty:true};
+  if(r.status===204){liveErr='';if(L.deny){L.deny='';livePersist();}return{empty:true};}
   if(r.status===401&&retry){L.exp=0;return api(path,false);}
-  if(r.status===403){liveErr="Spotify refuse l'accès : le Premium du compte qui a créé l'app a peut-être expiré, ou ce compte n'est pas autorisé dans l'app.";return null;}
+  if(r.status===403){let b='';try{b=await r.text();}catch(e){}L.deny=/premium/i.test(b)?'prem':/registered|allow-?list|user management/i.test(b)?'user':'x';livePersist();liveErr=SP_WHY[L.deny];return null;}
   if(!r.ok)return null;
-  liveErr='';try{return await r.json();}catch(e){return{empty:true};}
+  liveErr='';if(L.deny){L.deny='';livePersist();}try{return await r.json();}catch(e){return{empty:true};}
 }
 let pollBusy78=false,pollSeq78=0;
 async function pollNow(){
@@ -9325,7 +9328,7 @@ document.addEventListener('click',async e=>{
   const pc=T.closest('[data-plcreate]');if(pc){createPl(pc.dataset.plcreate);return;}
   const rc=T.closest('[data-rc]');if(rc){const c=document.getElementById('rccap');if(c)c.innerHTML=`<b>${esc(rc.dataset.rc)}</b>`;return;}
   if(T.closest('[data-livesheet]')){sheetLive();return;}
-  if(T.closest('[data-cidsave]')){const v=$('#cidIn').value.trim();if(v!==L.cid){L.cid=v;L.access=null;L.refresh=null;L.exp=0;liveStart();refresh78();}livePersist();toast(v?'Client ID enregistré':'Client ID effacé');sheetLive();renderNow();return;}
+  if(T.closest('[data-cidsave]')){const v=$('#cidIn').value.trim();if(v!==L.cid){L.cid=v;L.deny='';liveErr='';L.access=null;L.refresh=null;L.exp=0;liveStart();refresh78();}livePersist();toast(v?'Client ID enregistré':'Client ID effacé');sheetLive();renderNow();return;}
   if(T.closest('[data-copyuri]')){try{await navigator.clipboard.writeText(redirectUri());toast('Copié');}catch(_){toast('Copie refusée, recopie-le à la main');}return;}
   const lp=T.closest('[data-linkp]');if(lp){L.pid=lp.dataset.linkp;livePersist();sheetLive();return;}
   
@@ -9550,7 +9553,7 @@ function renderNP(force){
   $('#npSpectrum').hidden=!NP||!!NP.idle;
   refreshSpectrum();
   {const c=$('#npCtl');if(c)c.hidden=!NP||!!NP.idle||!!NP.lb;$('#npv').classList.toggle('nolb',!!(NP&&NP.lb));}
-  if(!NP||NP.idle){{const k=$('#npSpot');if(k)k.hidden=true;}v.classList.remove('playing');$('#npTt').textContent='Rien en lecture';$('#npAa').textContent="Lance un son sur "+(amLiveOn()&&!L.refresh?'Apple Music':svcName())+", ça s'affiche ici";$('#npVinyl').classList.remove('spin');$('#npStats').innerHTML=`<div><b>${Math.round(todayMs()/6e4)} min</b><span>aujourd'hui</span></div>`;return;}
+  if(!NP||NP.idle){{const k=$('#npSpot');if(k)k.hidden=true;}v.classList.remove('playing');$('#npTt').textContent='Rien en lecture';$('#npAa').textContent="Lance un son sur "+(amLiveOn()&&!L.refresh?AMS.name():svcName())+", ça s'affiche ici";$('#npVinyl').classList.remove('spin');$('#npStats').innerHTML=`<div><b>${Math.round(todayMs()/6e4)} min</b><span>aujourd'hui</span></div>`;return;}
   v.classList.toggle('playing',!!NP.playing);$('#npVinyl').classList.toggle('spin',!!NP.playing);
   {const pb=$('#npPlay');if(pb){const k=NP.playing?'pause':'play';if(pb.dataset.k!==k){pb.dataset.k=k;pb.innerHTML=NPI[k];pb.setAttribute('aria-label',NP.playing?'Pause':'Lecture');}const n=$('#npCtl .npnext'),pr=$('#npCtl .npprev');if(n&&!n.firstChild){const sk='<svg viewBox="0 0 24 24"><path d="M5 5.6v12.8c0 .85.95 1.35 1.65.85l9.1-6.4c.6-.42.6-1.28 0-1.7l-9.1-6.4C5.95 4.25 5 4.75 5 5.6Z"/><rect x="16.8" y="4.4" width="2.7" height="15.2" rx="1.3"/></svg>';n.innerHTML=sk;pr.innerHTML=sk;}}}
   const img=$('#npImg');if(NP.img&&img.dataset.u!==NP.img){img.dataset.u=NP.img;img.src=NP.img;document.querySelector('#npv .deck').style.setProperty('--img',`url("${NP.img}")`);$('#npBg').style.backgroundImage=`url("${NP.img}")`;}
@@ -10536,7 +10539,7 @@ function renderNow(){
   const slot=document.getElementById('nowSlot'),mini=$('#mini');
   const show=!isDemo&&!INFRAME&&ALL.length&&liveUI();
   const amS=SVC()==='apple';
-  if(slot)slot.innerHTML=linkCardOn()?`<div class="lkc"><button class="lkm" ${amS?'data-amsheet':'data-livesheet'}><i class="sic">${amS?SET_IC.am:SET_IC.sp}</i><span class="stx"><b>Relie ${svcName()}</b><small>${maxT&&pNow()<Date.now()-3*D?`Tes stats s’arrêtent au ${esc(fmtDate(maxT))}`:'Gratuit, tes écoutes arrivent toutes seules'}</small></span></button><button class="lkx" data-nolink aria-label="Masquer">×</button></div>`:'';
+  if(slot)slot.innerHTML=linkCardOn()?`<div class="lkc"><button class="lkm" ${amS?'data-amsheet':'data-livesheet'}><i class="sic">${amS?SET_IC.am:SET_IC.sp}</i><span class="stx"><b>Relie ${svcName()}</b><small>${!amS&&L.deny?'Bloqué par Spotify, voici la solution':maxT&&pNow()<Date.now()-3*D?`Tes stats s’arrêtent au ${esc(fmtDate(maxT))}`:'Gratuit, tes écoutes arrivent toutes seules'}</small></span></button><button class="lkx" data-nolink aria-label="Masquer">×</button></div>`:'';
   const lErr=L.refresh&&!(NP&&NP.svc==='am')?liveErr:'';
   tint(show&&liveAny()&&!lErr&&NP&&!NP.idle?NP.img||'':'');
   mini.classList.remove('np-r1','np-r2','np-r3');
@@ -10547,8 +10550,8 @@ function renderNow(){
   if(lErr){mini.innerHTML=`<button class="mi" data-livesheet><div class="art sq sm" style="background:var(--fill2)"><span style="font-size:18px">!</span></div><div class="mid"><div class="nm">Live en pause</div><div class="sb" style="white-space:normal">${esc(liveErr)}</div></div></button>`;return;}
   if(!L.refresh&&AMS.mk()&&!AMS.natOk&&!lbOnly){
     mini.innerHTML=`<button class="mi" data-amsheet><div class="mid"><div class="nm">Apple Music</div><div class="sb">${esc(AMS.err||'Titres récents · Gérer la synchronisation')}</div></div>${td}</button>`;return}
-  if(lbOnly&&(!NP||NP.idle)){let r=null;for(let i=ALL.length-1;i>=0&&i>ALL.length-400;i--)if(ALL[i].svc==='am'){r=ALL[i];break;}
-    mini.innerHTML=r?`<button class="mi" data-kind="tr" data-key="${esc(r.k)}">${art(r.tr,'sq','sm','',IKT(r))}<div class="mid"><div class="nm">${esc(ttl(r.tr))}</div><div class="sb">Dernier son · <time data-ago="${r.t+r.ms}">${agoTxt(r.t+r.ms)}</time></div></div>${td}</button>`:`<button class="mi" data-amsheet><div class="art sq sm" style="background:var(--fill2)"><span style="font-size:20px">♪</span></div><div class="mid"><div class="nm">Apple Music relié</div><div class="sb">En attente du prochain son</div></div>${td}</button>`;return;}
+  if(lbOnly&&(!NP||NP.idle)){let r=null;for(let i=ALL.length-1;i>=0&&i>ALL.length-400;i--)if((ALL[i].svc==='am')!==AMS.sp()){r=ALL[i];break;}
+    mini.innerHTML=r?`<button class="mi" data-kind="tr" data-key="${esc(r.k)}">${art(r.tr,'sq','sm','',IKT(r))}<div class="mid"><div class="nm">${esc(ttl(r.tr))}</div><div class="sb">Dernier son · <time data-ago="${r.t+r.ms}">${agoTxt(r.t+r.ms)}</time></div></div>${td}</button>`:`<button class="mi" ${AMS.sp()?'data-livesheet':'data-amsheet'}><div class="art sq sm" style="background:var(--fill2)"><span style="font-size:20px">♪</span></div><div class="mid"><div class="nm">${AMS.name()} relié</div><div class="sb">En attente du prochain son</div></div>${td}</button>`;return;}
   if(!NP||NP.idle){mini.innerHTML=`<button class="mi" data-npopen><div class="art sq sm" style="background:var(--fill2)"><span style="font-size:20px">♪</span></div><div class="mid"><div class="nm">À l'arrêt</div><div class="sb">Rien en lecture sur ${L.refresh&&amLiveOn()?'Spotify ni Apple Music':L.refresh?'Spotify':'Apple Music'}</div></div>${td}</button>`;return;}
   const prog=Math.min(NP.dur,NP.prog+(NP.playing?Date.now()-NP.at:0));
   const rk=npRank();
@@ -10626,13 +10629,13 @@ document.addEventListener('click',e=>{const T=e.target;
 
 let liveDenied=false;
 function emptyState(){
-  const message=$('#eMsg'),on=!!L.refresh;
+  const message=$('#eMsg'),on=!!L.refresh||AMS.sp();
   $('#eSpotLabel').textContent=on?'Connecté · Synchroniser mes écoutes':'Se met à jour à chaque ouverture';
-  $('#eAm small').textContent=AMS.on()?'Relié · En attente d’écoutes':'Gratuit, en 3 étapes';
+  $('#eAm small').textContent=AMS.on()&&!AMS.sp()?'Relié · En attente d’écoutes':'Gratuit, en 3 étapes';
   let text='',warn=false;
-  if(!INFRAME&&liveDenied){
+  if(!INFRAME&&(liveDenied||L.deny)&&!on){
     warn=true;
-    text='Spotify refuse l’accès à ce compte. Le propriétaire d’Ondes doit l’autoriser dans les réglages de son application Spotify. Tu peux importer ton historique ici.';
+    text=(SP_WHY[L.deny]||SP_WHY.x)+' Touche Spotify pour la solution gratuite.';
   }else if(!INFRAME&&liveErr){
     warn=true;
     text=liveErr;
@@ -10751,6 +10754,7 @@ function liveNote(){
   if(AMS.err)return box('La synchro n’a pas marché',esc(AMS.err),go);
   if(AMS.late())return box('ListenBrainz est saturé',`${nf.format(AMS.lagQ)} écoutes attendent chez lui, pour tout le monde. Les tiennes ne sont pas perdues : elles s’ajouteront toutes seules, tu n’as rien à faire.`,go);
   if(Date.now()-AMS.nowAt<18e5)return box('Ton son en cours est bien reçu','ListenBrainz met parfois du temps à ranger les écoutes terminées. Elles s’ajouteront ici toutes seules.',go);
+  if(AMS.sp())return box(g?'Dernière écoute reçue '+esc(g):'En attente de ta première écoute','ListenBrainz relève Spotify tout seul, parfois avec plusieurs heures de retard. Si rien n’arrive depuis un jour, reconnecte Spotify là-bas.',go+`<a class="btn ghost" href="${LB_SP}" target="_blank" rel="noopener">ListenBrainz</a>`);
   return box(g?'Dernière écoute reçue '+esc(g):'En attente de ta première écoute','Ouvre FastScrobbler, elle rattrape les sons passés. Si elle les a déjà envoyés, c’est ListenBrainz qui a du retard : ils arriveront tout seuls.',go+`<a class="btn ghost" href="${FS_APP}" target="_blank" rel="noopener">FastScrobbler</a>`);}
 function pageDay(pg){
   const t=TODAY(),d=pg.d!=null?pg.d:t,first0=ALL.length?ALL[0].d:t;
@@ -11850,7 +11854,7 @@ function setRow(o){
   return o.href?`<a class="srow" href="${o.href}" target="_blank" rel="noopener">${inner}</a>`:`<button type="button" class="srow${o.danger?' danger':''}" ${o.attr||''}>${inner}</button>`;
 }
 function pageSettings(){
-  const live=!!(L&&L.refresh&&L.cid),nm=live&&L.name?esc(L.name):'',ids=Object.keys(HIDE||{}),svc=SVC(),amOn=amLiveOn(),amHow=window.AMS?AMS.how():'';
+  const lbS=!!(window.AMS&&AMS.sp()),live=!!(L&&L.refresh&&L.cid)||lbS,nm=live&&!lbS&&L.name?esc(L.name):'',ids=Object.keys(HIDE||{}),svc=SVC(),amOn=amLiveOn()&&!lbS,amHow=window.AMS?AMS.how():'';
   let curP='';try{curP=profiles.length>1?profName(active):(profiles[0]||{}).name||''}catch(e){}
   const who=isDemo?'Démo':curP||(nm||'Toi'),plays=ALL.filter(r=>r.ms>=PLAY).length;
   const since=ALL.length?new Date(ALL[0].t).toLocaleDateString('fr-FR',{month:'short',year:'numeric'}):'';
@@ -11861,7 +11865,7 @@ function pageSettings(){
   const head=`<button type="button" class="sprof" data-setact="accounts"><span class="sav">${esc(ini)}</span><span class="stx"><b>${esc(who.replace(/^Live\s*·\s*/,''))}</b><small>${ALL.length?`${plu(plays,'écoute')}${since?' · depuis '+esc(since):''}`:'Pas encore d’écoutes'}</small></span>${SET_IC.chev}</button>`;
   const listen=`<div class="sgroup">
     ${svcLinked().length===1?'':`<div class="sopt"><div class="setk" style="margin-top:0">${svcLinked().length?'Ouvrir en priorité avec':'Mon appli de musique'}</div><div class="segset">${[['apple','Apple Music'],['spotify','Spotify']].map(([k,l])=>`<button type="button" data-svc="${k}" class="${svc===k?'on':''}">${l}</button>`).join('')}</div></div>`}
-    ${(svc==='apple'?['am','sp']:['sp','am']).map(k=>k==='sp'?setRow({ic:SET_IC.sp,tone:'sp',t:'Spotify',s:live?(nm?nm+' · ':'')+'synchro à chaque ouverture':'Suivre tes écoutes en direct',attr:'data-setact="login"',right:pill(live,live?'Relié':'Relier')}):setRow({ic:SET_IC.am,tone:'am',t:'Apple Music',s:amOn?esc(amHow):'Gratuit, en 3 étapes',attr:'data-amsheet',right:pill(amOn,amOn?'Relié':'Relier')})).join('')}
+    ${(svc==='apple'?['am','sp']:['sp','am']).map(k=>k==='sp'?setRow({ic:SET_IC.sp,tone:'sp',t:'Spotify',s:lbS?esc(amHow):live?L.deny?'Bloqué par Spotify, touche pour la solution':(nm?nm+' · ':'')+'synchro à chaque ouverture':L.deny?'Bloqué par Spotify, touche pour la solution':'Suivre tes écoutes en direct',attr:'data-setact="login"',right:pill(live,live?'Relié':'Relier')}):setRow({ic:SET_IC.am,tone:'am',t:'Apple Music',s:amOn?esc(amHow):'Gratuit, en 3 étapes',attr:'data-amsheet',right:pill(amOn,amOn?'Relié':'Relier')})).join('')}
     ${tg({k:'k-pink',ic:SET_IC.play,t:'Lecteur en direct',s:'Le son en cours en bas de l’écran. Coupe-le si tu viens juste pour tes stats.',id:'liveUiSw',on:liveUI()})}
   </div>`;
   const look=`<div class="sgroup">
@@ -11887,7 +11891,7 @@ function pageSettings(){
     ${setRow({ic:SET_IC.web,tone:'k-gray',t:'Ouvrir le site',s:'plusao.github.io/Onde',href:'https://plusao.github.io/Onde/'})}
     <div class="sstate"><i class="sic k-gray">${SET_IC.lock}</i><span class="stx"><b>Tes données restent ici</b><small>Tout est stocké sur ce téléphone, Ondes n’envoie rien ailleurs</small></span></div></div>
     <div class="sgroup">${setRow({ic:SET_IC.bin,t:'Effacer toutes les données',s:'Écoutes, profils, réglages et connexions',attr:'data-setact="clear"',danger:true,tone:'red',chev:false})}</div>
-    <p class="sver">Ondes · v121</p>`;
+    <p class="sver">Ondes · v122</p>`;
   return `<div class="settings s2">${head}<h3 class="shd">Écoute</h3>${listen}<h3 class="shd">Apparence</h3>${look}<h3 class="shd">Tes données</h3>${data}<h3 class="shd">À propos</h3>${about}</div>`;
 }
 document.addEventListener('change',e=>{if(e.target.id!=='liveUiSw')return;const on=e.target.checked;lsSet('ondes-nolive',on?'0':'1');if(!on){NP=null;try{renderNP();}catch(err){}}else{NP=amNow();try{pollNow();}catch(err){}AMS.lbNow();}renderNow();toast(on?'Lecteur en direct affiché':'Lecteur en direct masqué');});
@@ -12204,11 +12208,15 @@ importFiles=async function(list){
 
 /* --- Live Apple Music : MusicKit (web) et app iPhone --- */
 window.AMS={
-  dev:'',user:'',pid:null,last:[],nat:false,natOk:false,cur:null,timers:[],err:'',lb:'',lbAt:0,lbW:0,lbPid:null,lbProg:'',
-  load(){try{const j=JSON.parse(lsGet('ondes.am')||'{}');this.dev=j.dev||'';this.user=j.user||'';this.pid=j.pid||null;this.last=j.last||[];this.cur=j.cur||null;this.lb=j.lb||'';this.lbAt=j.lbAt||0;this.lbW=j.lbW||0;this.lbPid=j.lbPid||null;}catch(e){}},
-  save(){lsSet('ondes.am',JSON.stringify({dev:this.dev,user:this.user,pid:this.pid,last:this.last.slice(0,60),cur:this.cur,lb:this.lb,lbAt:this.lbAt,lbW:this.lbW,lbPid:this.lbPid}));},
+  dev:'',user:'',pid:null,last:[],nat:false,natOk:false,cur:null,timers:[],err:'',lb:'',lbAt:0,lbW:0,lbPid:null,lbProg:'',lbK:'',lbKA:0,
+  load(){try{const j=JSON.parse(lsGet('ondes.am')||'{}');this.dev=j.dev||'';this.user=j.user||'';this.pid=j.pid||null;this.last=j.last||[];this.cur=j.cur||null;this.lb=j.lb||'';this.lbAt=j.lbAt||0;this.lbW=j.lbW||0;this.lbPid=j.lbPid||null;this.lbK=j.lbK||'';this.lbKA=j.lbKA||0;}catch(e){}},
+  save(){lsSet('ondes.am',JSON.stringify({dev:this.dev,user:this.user,pid:this.pid,last:this.last.slice(0,60),cur:this.cur,lb:this.lb,lbAt:this.lbAt,lbW:this.lbW,lbPid:this.lbPid,lbK:this.lbK,lbKA:this.lbKA}));},
   mk(){return!!(this.dev&&this.user)&&!INFRAME;},
   lbOn(){return!!this.lb&&!INFRAME;},
+  /* v122 : ListenBrainz relève aussi Spotify, sans Premium. lbK dit quel service il suit pour toi : ton choix, puis l'écoute la plus récente */
+  sp(){return this.lbOn()&&this.lbK==='sp'&&!this.natOk&&!this.mk();},name(){return svcName(this.sp()?'spotify':'apple');},
+  setK(k){this.lbK=k;this.lbKA=Date.now();this.save();},
+  spPid(){return L.pid&&profiles.some(p=>p.id===L.pid)?L.pid:this.pid;},
   on(){return this.natOk||this.lbOn()||this.mk();},
   how(){return[this.natOk?'titre en cours via l’app iPhone':'',this.lbOn()?'via ListenBrainz · '+this.lb:this.mk()?'MusicKit, derniers sons':''].filter(Boolean).join(' · ');},
   async target(){
@@ -12228,9 +12236,9 @@ window.AMS={
     saveProfile(pid).then(ok=>{if(ok)return;this.lbW=0;this.save();toast('Écoutes reçues mais pas encore enregistrées, Ondes réessaie. Stockage plein ?',6000);});},
   /* v120 : dire clairement d'où vient le trou quand rien n'arrive */
   nowAt:0,probeAt:0,
-  lastGot(){let m=0;for(const r of PD[this.pid]||[])if(r.svc==='am'&&r.src==='live'&&r.t>m)m=r.t;return m;},
+  lastGot(){let m=0;const S=this.sp();for(const id of new Set([this.pid,S?this.spPid():this.pid]))for(const r of PD[id]||[])if(r.src==='live'&&(S||r.svc==='am')&&r.t>m)m=r.t;return m;},
   gotTxt(){const t=this.lastGot();if(!t)return'';const k=dn(Date.now())-dn(t);return(k<=0?'aujourd’hui':k===1?'hier':k<7?new Date(t).toLocaleDateString('fr-FR',{weekday:'long'}):'le '+new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))+' à '+hhmm(t);},
-  none(){const t=this.lastGot();this.lag();return this.err||(this.late()?AMS_LATE:'')||(this.lbOn()&&t&&Date.now()-t>3*36e5?`Rien de nouveau sur ListenBrainz depuis ${this.gotTxt()}. Ouvre FastScrobbler pour rattraper.`:'Déjà à jour');},
+  none(){const t=this.lastGot();this.lag();return this.err||(this.late()?AMS_LATE:'')||(this.lbOn()&&t&&Date.now()-t>3*36e5?`Rien de nouveau sur ListenBrainz depuis ${this.gotTxt()}.${this.sp()?'':' Ouvre FastScrobbler pour rattraper.'}`:'Déjà à jour');},
   /* v121 : ListenBrainz dit combien d'écoutes attendent chez lui, pour tout le monde. Au-dessus de 20 000, c'est lui qui est en retard, pas toi */
   lagQ:0,lagAt:0,late(){return this.lagQ>2e4;},
   async lag(){if(!this.lbOn()||!navigator.onLine||Date.now()-this.lagAt<6e5)return;this.lagAt=Date.now();const c=new AbortController(),to=setTimeout(()=>c.abort(),12000),was=this.late();
@@ -12274,12 +12282,12 @@ window.AMS={
     for(const r of N)if(r.ms&&need.has(tk(r))&&r.ms>(dur.get(tk(r))||0))dur.set(tk(r),r.ms);
     for(const r of N)if(!r.ms)r.ms=dur.get(tk(r))||195000;
     /* si le son suivant démarre avant la fin, tu l'as passé : on compte le temps réel */
-    for(let i=0;i<N.length-1;i++){const g=N[i+1].t-N[i].t;if(g>=30000&&g<N[i].ms-3000){N[i].ms=g;N[i].re='endplay';}}
+    for(let i=0;i<N.length-1;i++){if(N[i].svc!=='am')continue;/* Spotify donne l'heure de fin, pas celle du début */const g=N[i+1].t-N[i].t;if(g>=30000&&g<N[i].ms-3000){N[i].ms=g;N[i].re='endplay';}}
     const same=(a,b)=>{a=nz(a);b=nz(b);return a===b||a.includes(b)||b.includes(a);};let added=0;
     for(const r of N){
       if(r.svc==='am'&&r.t>=lo&&r.t<=hi)continue;
       const k=tk(r),a=idx.get(k)||[],tol=Math.min(90000,Math.max(20000,r.ms*.6));
-      if(a.some(o=>(Math.abs(o.t-r.t)<tol||(o.svc!=='am'&&Math.abs(o.t-o.ms-r.t)<tol))&&same(o.ar0||o.ar,r.ar)))continue;
+      if(r.svc!=='am'?a.some(o=>{const g=Math.abs(o.t-r.t);return(o.src==='live'?g<2000:g<90000||Math.abs(g-r.ms)<30000)&&same(o.ar0||o.ar,r.ar);}):a.some(o=>(Math.abs(o.t-r.t)<tol||(o.svc!=='am'&&Math.abs(o.t-o.ms-r.t)<tol))&&same(o.ar0||o.ar,r.ar)))continue;
       a.push(r);idx.set(k,a);base.push(r);added++;}
     if(added)base.sort((a,b)=>a.t-b.t);
     return added;},
@@ -12297,23 +12305,30 @@ window.AMS={
       const nx=max!==null&&mn+1>=max?mn:mn+1;if(max!==null&&nx>=max){full=true;break;}max=nx;}}
     catch(e){fail=e;}
     this.lbProg='';if(this.lb!==who)return 0;
-    if(got.length){added=this.lbMerge(pid,got);}
-    if(!fail){this.err='';if(full){if(top)this.lbAt=Math.min(now,top*1000);this.lbPid=pid;if(first||wide)this.lbW=now;}lsSet('ondes.sync.am',String(now));}
+    let sid=pid;
+    if(got.length){
+      /* chaque écoute va dans le profil de son service, pour ne rien compter deux fois */
+      const isSp=x=>{const r=this.lbRec(x);return!!r&&r.svc!=='am';},nw=got.reduce((m,x)=>+x.listened_at>+m.listened_at?x:m,got[0]);
+      if(+nw.listened_at*1000>this.lbKA){const k=isSp(nw)?'sp':'am';if(k!==this.lbK){this.lbK=k;svcSync();}}
+      sid=this.spPid()||pid;if(sid===pid)added=this.lbMerge(pid,got);
+      else{const S=got.filter(isSp),s=new Set(S);added=this.lbMerge(pid,got.filter(x=>!s.has(x)));const n=S.length?this.lbMerge(sid,S):0;if(!n)sid=pid;else added+=n;}}
+    if(!fail){this.err='';if(full){if(top)this.lbAt=Math.min(now,top*1000);this.lbPid=pid;if(first||wide)this.lbW=now;}lsSet(this.sp()?'ondes.sync.sp':'ondes.sync.am',String(now));}
     else this.err=this.lbErr(fail);
-    this.save();if(added)await this.commit(pid);else renderNow();this.lbPaint();return added;},
-  lbPaint(){if($('#sheet').hidden||$('#sheetIn h3')?.textContent!=='Apple Music'||(document.activeElement||{}).id==='lbIn')return;const o=document.querySelectorAll('#sheetIn details').length?[...document.querySelectorAll('#sheetIn details')].map(x=>x.open):[],y=$('#sheet .in').scrollTop;sheetAM();document.querySelectorAll('#sheetIn details').forEach((x,i)=>{if(o[i])x.open=true;});$('#sheet .in').scrollTop=y;},
-  async lbLink(v){
+    this.save();if(added){if(sid!==pid)await this.commit(sid);await this.commit(pid);}else renderNow();this.lbPaint();return added;},
+  lbSheet(){if(this.sp())sheetLive();else sheetAM();},
+  lbPaint(){if($('#sheet').hidden||$('#sheetIn h3')?.textContent!==this.name()||(document.activeElement||{}).id==='lbIn')return;const o=document.querySelectorAll('#sheetIn details').length?[...document.querySelectorAll('#sheetIn details')].map(x=>x.open):[],y=$('#sheet .in').scrollTop;this.lbSheet();document.querySelectorAll('#sheetIn details').forEach((x,i)=>{if(o[i])x.open=true;});$('#sheet .in').scrollTop=y;},
+  async lbLink(v,k){
     v=String(v||'').trim();const m=/listenbrainz\.org\/user\/([^/?#\s]+)/i.exec(v);if(m){try{v=decodeURIComponent(m[1]);}catch(e){v=m[1];}}v=v.replace(/^@/,'').trim();
     if(!v){toast('Écris ton pseudo ListenBrainz');return false;}
-    if(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v)){toast('Ça, c’est ton jeton : il va dans FastScrobbler. Ici, mets juste ton pseudo.',6500);return false;}
+    if(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v)){toast('Ça, c’est ton jeton. Ici, mets juste ton pseudo.',6500);return false;}
     if(v.length>64||/[\/\\?#]/.test(v)){toast('Ce pseudo n’est pas valide',4000);return false;}
     if(INFRAME){toast('La liaison marche sur ta version en ligne',5000);return false;}
     let n=0;try{n=+(await this.lbGet('user/'+encodeURIComponent(v)+'/listen-count')).count||0;}catch(e){toast(this.lbErr(e,v),6000);return false;}
-    this.lb=v;this.lbAt=0;this.lbW=0;this.err='';this.save();svcSync();
-    this.lbProg=n?`${plu(n,'écoute')} à récupérer…`:'';sheetAM();
+    this.lb=v;this.lbAt=0;this.lbW=0;this.err='';this.setK(k==='sp'?'sp':'am');if(k==='sp'){lsSet('ondes-svc','spotify');L.access=null;L.refresh=null;L.exp=0;livePersist();}svcSync();
+    this.lbProg=n?`${plu(n,'écoute')} à récupérer…`:'';this.lbSheet();
     const add=await this.sync(true);this.start();refresh78();renderNow();
-    toast(this.err||(add?`Apple Music relié · ${nf.format(add)} écoute${add>1?'s':''} récupérée${add>1?'s':''}`:'Apple Music relié'),this.err?6000:4000);return true;},
-  lbUnlink(){this.lb='';this.lbAt=0;this.lbW=0;this.lbPid=null;this.err='';if(AMNP&&AMNP.lb){if(NP===AMNP)NP=null;AMNP=null;}this.save();this.start();svcSync();renderNow();refresh78();},
+    toast(this.err||(add?`${this.name()} relié · ${nf.format(add)} écoute${add>1?'s':''} récupérée${add>1?'s':''}`:this.name()+' relié'),this.err?6000:4000);return true;},
+  lbUnlink(){this.lb='';this.lbK='';this.lbKA=0;this.lbAt=0;this.lbW=0;this.lbPid=null;this.err='';if(AMNP&&AMNP.lb){if(NP===AMNP)NP=null;AMNP=null;}this.save();this.start();svcSync();renderNow();refresh78();},
   /* titre en cours, si l'app l'envoie : affichage seul, sans boutons de lecture */
   async lbNow(){
     if(!this.lbOn()||this.natOk||this.lbBusy||document.hidden||!navigator.onLine||!liveUI()||isDemo)return;this.lbBusy=true;const who=this.lb;
@@ -12323,8 +12338,8 @@ window.AMS={
       this.nowAt=Date.now();const key=nz(r.tr)+'|'+nz(r.ar);if(AMNP&&AMNP.lb===key){if(!NP||(NP.idle&&NP!==AMNP)){NP=AMNP;renderNow();try{renderNP();}catch(e){}}return;}
       if(AMNP&&AMNP.lb)this.sync(true).catch(()=>{});
       const ca=arCanon(r.ar),cr={tr:trCanon(r.tr,ca),ar:ca},ik=IKT(cr);
-      const np=AMNP={u:'',tr:r.tr,ar:r.ar,arAll:x.track_metadata.artist_name,al:r.al,img:IMG.get(ik)||'',dur:r.ms||195000,prog:0,playing:true,at:Date.now(),svc:'am',lb:key};
-      if(!(NP&&!NP.idle&&NP.svc!=='am'&&NP.playing))NP=np;renderNow();try{renderNP();}catch(e){}
+      const np=AMNP={u:'',tr:r.tr,ar:r.ar,arAll:x.track_metadata.artist_name,al:r.al,img:IMG.get(ik)||'',dur:r.ms||195000,prog:0,playing:true,at:Date.now(),svc:r.svc,lb:key};if(r.u)np.u=r.u;
+      if(!(NP&&!NP.idle&&NP.svc!=='am'&&!NP.lb&&NP.playing))NP=np;renderNow();try{renderNP();}catch(e){}
       if(!np.img)lookup(ik).then(u=>{if(!u)return;imgSet(ik,u);if(AMNP===np){np.img=u;if(NP===np){renderNow();try{renderNP();}catch(e){}}}}).catch(()=>{});
     }catch(e){}finally{this.lbBusy=false;}},
   /* MusicKit : la page charge le script d'Apple seulement pour la connexion */
@@ -12347,7 +12362,7 @@ window.AMS={
       if(!r.ok){this.err='Synchronisation Apple Music interrompue. Réessaie plus tard.';return null}let j;try{j=await r.json();}catch(e){this.err='Réponse Apple Music illisible.';return null;}const d=j&&j.data||[];out.push(...d);if(d.length<10)break;}
     this.err='';return out;},
   async sync(silent){if(this.pendingSync)return this.pendingSync;
-    this.pendingSync=(this.lbOn()?this.lbRun({wide:silent===2}).then(n=>{if(!silent&&n)toast(`+${n} écoute${n>1?'s':''} Apple Music`);return n;}):this.syncOnce(silent)).finally(()=>this.pendingSync=null);return this.pendingSync;},
+    this.pendingSync=(this.lbOn()?this.lbRun({wide:silent===2}).then(n=>{if(!silent&&n)toast(`+${n} écoute${n>1?'s':''} ${this.name()}`);return n;}):this.syncOnce(silent)).finally(()=>this.pendingSync=null);return this.pendingSync;},
   async syncOnce(silent){
     if(!this.mk())return 0;const account=this.user;const items=await this.recent();if(account!==this.user)return 0;if(!items){this.err=this.err||'Impossible de joindre Apple Music.';renderNow();return 0;}lsSet('ondes.sync.am',String(Date.now()));
     const ids=items.map(x=>x.id),prev=this.last;let fresh;
@@ -12417,10 +12432,12 @@ document.addEventListener('click',async e=>{const T=e.target;
   if(v!==AMS.dev){if(AMS.user)AMS.logout();AMS.dev=v;AMS.err='';AMS.save();refresh78()}toast(v?'Jeton enregistré':'Jeton retiré');sheetAM();return;}
   if(T.closest('[data-amin]')){closeSheet();AMS.login();return;}
   if(T.closest('[data-amout]')){AMS.logout();AMS.err='';refresh78();sheetAM();toast('Apple Music déconnecté');return;}
-  if(T.closest('[data-amsync]')){closeSheet();toast('Synchronisation…',15000);const n=await AMS.sync(2);toast(n?`+${plu(n,'écoute')} Apple Music`:AMS.none(),5000);return;}
+  if(T.closest('[data-amsync]')){closeSheet();toast('Synchronisation…',15000);const n=await AMS.sync(2);toast(n?`+${plu(n,'écoute')} ${AMS.name()}`:AMS.none(),5000);return;}
   const ln=T.closest('[data-amlink]');if(ln){AMS.pid=ln.dataset.amlink;AMS.save();sheetAM();if(AMS.lbOn())AMS.sync(true).catch(()=>{});return;}
-  if(T.closest('[data-lblink]')){const b=T.closest('[data-lblink]'),i=$('#lbIn');if(b.disabled)return;b.disabled=true;b.textContent='Je vérifie…';i&&i.blur();const ok=await AMS.lbLink(i?i.value:'');if(!ok&&b.isConnected){b.disabled=false;b.textContent='Relier';}return;}
-  if(T.closest('[data-lbout]')){AMS.lbUnlink();sheetAM();toast('Apple Music délié. Tes écoutes restent dans Ondes.',4000);return;}
+  if(T.closest('[data-lblink]')){const b=T.closest('[data-lblink]'),i=$('#lbIn');if(b.disabled)return;b.disabled=true;b.textContent='Je vérifie…';i&&i.blur();const ok=await AMS.lbLink(i?i.value:'',b.dataset.lblink);if(!ok&&b.isConnected){b.disabled=false;b.textContent='Relier';}return;}
+  if(T.closest('[data-lbout]')){const n=AMS.name(),s=AMS.sp();AMS.lbUnlink();if(s)sheetLive();else sheetAM();toast(n+' délié. Tes écoutes restent dans Ondes.',4000);return;}
+  /* ListenBrainz déjà relié pour Apple Music : on lui dit juste de suivre Spotify */
+  if(T.closest('[data-lbsp]')){AMS.setK('sp');lsSet('ondes-svc','spotify');L.access=null;L.refresh=null;L.exp=0;livePersist();AMS.lbW=0;AMS.start();svcSync();refresh78();renderNow();sheetLive();toast('Synchronisation…',15000);const n=await AMS.sync(2);toast(n?`+${plu(n,'écoute')}`:AMS.err||'Relié. Tes écoutes Spotify arrivent dès que ListenBrainz les reçoit.',5000);return;}
 },true);
 const palettes78=[['dark','Prune','#120b1c','#ffc46b','#ff8fb8'],['light','Clair','#eef1f8','#c2410c','#db2777'],['neon','Néon','#04060f','#ff3ea5','#31e7ff'],['couchant','Couchant','#160907','#ffd166','#ff5a7a'],['jungle','Jungle','#05120b','#d6f75f','#2ad4c0'],['minuit','Minuit','#070b1d','#ffd25e','#8ea6ff'],['ocean','Océan','#061722','#73eadc','#94bdff'],['peche','Pêche','#fff3ec','#ea580c','#be185d'],['menthe','Menthe','#ecf8f2','#059669','#2563eb'],['contrast','Contraste','#000','#ffef66','#8bfaff'],['auto','Système','#eef1f8','#120b1c','#120b1c']];
 function appearance78(noMo){return `<div class="palettes" role="group" aria-label="Thème">${palettes78.map(([id,n,bg,a,b])=>`<button data-tone="${id}" aria-pressed="${themePref()===id}"><i class="pal${id==='auto'?' auto':''}" style="--pb:${bg};--pa:${a};--pc:${b}"><u></u></i>${n}</button>`).join('')}</div>${noMo?'':`<label class="motion"><input type="checkbox" data-glass-pref ${glassPref()?'checked':''}>Liquid glass</label><label class="motion"><input type="checkbox" data-still-pref ${navMotion.matches?'checked':''} ${motionSystem.matches?'disabled':''}>Réduire les animations ${motionSystem.matches?'(système)':''}</label>`}`;}
@@ -12451,23 +12468,44 @@ function exportGuide(s){
 }
 function canSpotify(){return NATIVE||(!INFRAME&&location.origin===new URL(REDIRECT_URI).origin&&isSecureContext)}
 function webLink78(){return `<a class="action" href="${REDIRECT_URI}" target="_blank" rel="noopener">Ouvrir Ondes en ligne ↗</a>`}
+const ext78=(h,t)=>`<a href="${h}" target="_blank" rel="noopener">${t}</a>`;
+/* Spotify sans Premium : ListenBrainz relève tes écoutes, Ondes lit ListenBrainz */
+function lbSpHtml(){
+ const has=AMS.lbOn();
+ return `<ol class="amsteps">${has?'':`<li><b>Crée ton compte</b> sur ${ext78(LB_WEB,'ListenBrainz')}, ou connecte-toi si tu en as déjà un.</li>`}
+  <li><b>Ouvre ${ext78(LB_SP,'tes services ListenBrainz')}</b>, bloc Spotify, et choisis l’option « record » (enregistrer tes écoutes). Accepte avec le compte Spotify que tu écoutes.</li>
+  <li>${has?`<b>Reviens ici</b> et valide. Ton pseudo « ${esc(AMS.lb)} » est déjà connu.`:'<b>Écris ton pseudo ListenBrainz ici</b>, et c’est relié.'}</li></ol>
+  ${has?'<button class="action" data-lbsp>C’est fait, suivre Spotify</button>':'<div class="lbrow"><input class="tin" id="lbIn" type="text" placeholder="Ton pseudo" aria-label="Pseudo ListenBrainz" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" maxlength="200"><button class="btn" data-lblink="sp">Relier</button></div>'}
+  <p class="fine">Marche avec Spotify gratuit. Les écoutes peuvent arriver avec du retard, et un historique ListenBrainz est public.</p>`;}
 function sheetLive(){
- const ok=canSpotify(), linked=!!L.refresh;
- sheet(`<h3>Spotify</h3><div class="guide">
- ${linked?`<p><b>Connecté${L.name?' · '+esc(L.name):''}</b></p>`:''}
+ const ok=canSpotify(),lbS=AMS.sp(),linked=!!L.refresh&&!lbS,deny=!lbS&&L.deny||'',t=AMS.lastGot();
+ const direct=`<button class="action ${linked||deny?'minor':''}" data-connect78>${linked?'Reconnecter Spotify':deny?'Réessayer la connexion directe':'Continuer avec Spotify'}</button>`;
+ const dash='https://developer.spotify.com/dashboard';
+ const body=lbS?`<div class="amok"><i class="sic sp">${SET_IC.sp}</i><span class="stx"><b>Relié · ${esc(AMS.lb)}</b><small>${AMS.lbProg?esc(AMS.lbProg):t?`Dernière écoute reçue : ${esc(agoLong(t))}`:'En attente de ta première écoute'}</small></span></div>
+ ${AMS.err?`<p role="alert">${esc(AMS.err)}</p>`:''}
+ <button class="action" data-amsync>Synchroniser maintenant</button>
+ <details><summary>Il manque des écoutes ?</summary><p>ListenBrainz relève Spotify tout seul, parfois avec plusieurs heures de retard. Si rien n’arrive depuis un jour, ouvre ${ext78(LB_SP,'tes services ListenBrainz')}, désactive Spotify puis réactive-le. Spotify demande aussi de reconnecter tous les 6 mois.</p></details>
+ <button class="action minor" data-lbout>Délier</button>`
+ :!ok?`<p>Pour que Spotify te ramène au bon endroit, lance la connexion depuis le site Ondes. Sur ce site, choisis à nouveau Spotify.</p>${webLink78()}`
+ :deny?`<p role="alert"><b>${esc(SP_WHY[deny]||SP_WHY.x)}</b></p>
+ <h4>Sans Premium, gratuit</h4>${lbSpHtml()}
+ <details><summary>${deny==='user'?'Autoriser ce compte':'J’ai Spotify Premium'}</summary>${deny==='user'?`<ol><li>Ouvre ${ext78(dash,'le tableau de bord Spotify')} avec le compte qui a créé l’app.</li><li>Choisis l’app, puis User Management.</li><li>Ajoute le nom et l’email exact du compte à relier.</li></ol>`:`<p>Il faut Premium sur le compte qui a créé l’app, pas seulement sur celui que tu écoutes. Après l’abonnement, Spotify peut mettre quelques heures à débloquer.</p><p>Autre compte avec Premium ? Crée une app dans ${ext78(dash,'son tableau de bord')}, avec l’adresse de retour plus bas, et colle son Client ID dans les réglages développeur.</p>`}${direct}</details>`
+ :`${linked?`<p><b>Connecté${L.name?' · '+esc(L.name):''}</b></p>`:''}
  ${liveErr?`<p role="alert">${esc(liveErr)}</p>`:''}
- ${ok?`<p>Ondes récupère jusqu’à 50 écoutes récentes par synchronisation et affiche le titre en cours.</p>
+ <p>Ondes récupère jusqu’à 50 écoutes récentes par synchronisation et affiche le titre en cours.</p>
  ${linked?'<button class="action" data-livesync>Synchroniser maintenant</button>':'<p>Spotify te demandera aussi l’accès à tes tops, aux commandes de lecture et à la création de playlists. Après validation, tu reviendras ici.</p>'}
- <button class="action ${linked?'minor':''}" data-connect78>${linked?'Reconnecter Spotify':'Continuer avec Spotify'}</button>`:`<p>Pour que Spotify te ramène au bon endroit, lance la connexion depuis le site Ondes. Sur ce site, choisis à nouveau Spotify.</p>${webLink78()}`}
+ ${direct}${linked?'':`<details><summary>Ça bloque, ou pas de Premium ?</summary>${lbSpHtml()}</details>`}`;
+ sheet(`<h3>Spotify</h3><div class="guide">
+ ${body}
  <p>Pour retrouver tes anciens titres et tes statistiques sur plusieurs années, importe ton historique.</p>
  <button class="action minor" data-impsheet>Importer un ZIP ou un JSON</button>${exportGuide('spotify')}
- ${profiles.length?`<details><summary>Profil de synchronisation · ${esc(profiles.find(p=>p.id===L.pid)?.name||'Automatique')}</summary>${profiles.map(p=>`<button class="opt ${L.pid===p.id?'on':''}" data-linkp="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</details>`:''}
- ${ok?`<details><summary>Réglages développeur</summary><label>Client ID Spotify<input class="tin" id="cidIn" value="${esc(L.cid||SPOT_CID)}"></label><button class="btn ghost" data-cidsave>Enregistrer</button><div class="newp"><input class="tin" aria-label="Adresse de retour" readonly value="${esc(redirectUri())}"><button class="btn ghost" data-copyuri>Copier</button></div></details>`:''}
+ ${profiles.length>1&&!lbS?`<details><summary>Profil de synchronisation · ${esc(profiles.find(p=>p.id===L.pid)?.name||'Automatique')}</summary>${profiles.map(p=>`<button class="opt ${L.pid===p.id?'on':''}" data-linkp="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</details>`:''}
+ ${ok&&!lbS?`<details><summary>Réglages développeur</summary><label>Client ID Spotify<input class="tin" id="cidIn" value="${esc(L.cid||SPOT_CID)}"></label><button class="btn ghost" data-cidsave>Enregistrer</button><div class="newp"><input class="tin" aria-label="Adresse de retour" readonly value="${esc(redirectUri())}"><button class="btn ghost" data-copyuri>Copier</button></div></details>`:''}
  ${linked?'<button class="action minor" data-liveout>Déconnecter Spotify</button>':''}</div>`);
 }
-const LB_WEB='https://listenbrainz.org/',FS_APP='https://apps.apple.com/app/id6759501541';
+const LB_WEB='https://listenbrainz.org/',LB_SP=LB_WEB+'settings/music-services/details/',FS_APP='https://apps.apple.com/app/id6759501541';
 function sheetAM(){
- const nat=AMS.native(),mk=AMS.mk(),lb=AMS.lbOn(),ext=(h,t)=>`<a href="${h}" target="_blank" rel="noopener">${t}</a>`;
+ const nat=AMS.native(),mk=AMS.mk(),lb=AMS.lbOn()&&!AMS.sp(),ext=(h,t)=>`<a href="${h}" target="_blank" rel="noopener">${t}</a>`;
  const t=+(lsGet('ondes.sync.am')||0),lastAm=lb?(PD[AMS.pid]||[]).reduce((m,r)=>r.svc==='am'&&r.t>m?r.t:m,0):0;
  const status=lb?`<div class="amok"><i class="sic am">${SET_IC.am}</i><span class="stx"><b>Relié · ${esc(AMS.lb)}</b><small>${AMS.lbProg?esc(AMS.lbProg):AMS.pendingSync&&!t?'Récupération en cours…':lastAm?`Dernière écoute reçue : ${esc(agoLong(lastAm))}`:'En attente de ta première écoute'}</small></span></div>
   <button class="action" data-amsync>Synchroniser maintenant</button>

@@ -1,7 +1,7 @@
-// Ondes v121
+// Ondes v122
 const scope = new URL(self.registration.scope);
 const page = new URL('index.html', scope).href;
-const shellCache = 'ondes-121-' + scope.pathname;
+const shellCache = 'ondes-122-' + scope.pathname;
 // v102 : les pochettes gardent le même cache d'une version à l'autre
 const assetCache = 'ondes-art-' + scope.pathname;
 const zipScript = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
